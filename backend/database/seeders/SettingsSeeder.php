@@ -13,11 +13,11 @@ class SettingsSeeder extends Seeder
             'telegram_url' => 'https://t.me/',
             'site_description' => 'Qaraqalpaq tilindegi programmalastırıw sabaqlıqları hám anıqlamalıqları.',
             'popular_searches' => [
-                ['label' => '<a>', 'path' => '/aniqlamaliqlar/html/a'],
-                ['label' => 'flexbox', 'path' => '/izlew?q=flexbox'],
-                ['label' => 'fetch()', 'path' => '/izlew?q=fetch'],
-                ['label' => 'echo', 'path' => '/izlew?q=echo'],
-                ['label' => 'std::vector', 'path' => '/izlew?q=vector'],
+                ['label' => '<a>', 'path' => '/reference/html/a'],
+                ['label' => 'flexbox', 'path' => '/search?q=flexbox'],
+                ['label' => 'fetch()', 'path' => '/search?q=fetch'],
+                ['label' => 'echo', 'path' => '/search?q=echo'],
+                ['label' => 'std::vector', 'path' => '/search?q=vector'],
             ],
         ];
 

@@ -25,7 +25,7 @@ it('finds a lesson by an ASCII query and builds its frontend path', function () 
     expect($results)->toHaveCount(1)
         ->and($results[0]->type)->toBe('lesson')
         ->and($results[0]->title)->toBe('Ózgeriwshiler hám maǵlıwmat túrleri')
-        ->and($results[0]->path)->toBe('/sabaqliqlar/cpp-sabaqligi/ozgeriwshiler-ham-magliwmat-turleri');
+        ->and($results[0]->path)->toBe('/tutorials/cpp-sabaqligi/ozgeriwshiler-ham-magliwmat-turleri');
 });
 
 it('finds a lesson by an uppercase query', function () {
@@ -60,5 +60,5 @@ it('filters results by type', function () {
 
     expect($results)->toHaveCount(1)
         ->and($results[0]->type)->toBe('article')
-        ->and($results[0]->path)->toStartWith('/maqalalar/');
+        ->and($results[0]->path)->toStartWith('/articles/');
 });

@@ -3,12 +3,13 @@ import { paths } from "./paths";
 
 describe("paths", () => {
   it("builds the same URLs as the backend search results", () => {
-    expect(paths.lesson("cpp-sabaqligi", "kirispe")).toBe("/sabaqliqlar/cpp-sabaqligi/kirispe");
-    expect(paths.referenceEntry("html", "a")).toBe("/aniqlamaliqlar/html/a");
-    expect(paths.article("x")).toBe("/maqalalar/x");
-    expect(paths.recipe("x")).toBe("/retseptler/x");
-    expect(paths.task("x")).toBe("/amaliyat/x");
-    expect(paths.language("cpp")).toBe("/tiller/cpp");
-    expect(paths.search("a b")).toBe("/izlew?q=a+b");
+    expect(paths.lesson("cpp-sabaqligi", "kirispe")).toBe("/tutorials/cpp-sabaqligi/kirispe");
+    expect(paths.referenceEntry("html", "a")).toBe("/reference/html/a");
+    expect(paths.article("x")).toBe("/articles/x");
+    expect(paths.recipe("x")).toBe("/recipes/x");
+    expect(paths.task("x")).toBe("/practice/x");
+    expect(paths.language("cpp")).toBe("/languages/cpp");
+    expect(paths.search("a b")).toBe("/search?q=a+b");
+    expect(paths.page("about")).toBe("/about");
   });
 });

@@ -3,7 +3,7 @@ import { t } from "@/lib/i18n/kaa";
 /** Oddiy GET forma — JS'siz ham ishlaydi. */
 export function SearchBox({ id, large = false, defaultValue }: { id: string; large?: boolean; defaultValue?: string }) {
   return (
-    <form role="search" action="/izlew" className="flex w-full gap-2">
+    <form role="search" action="/search" className="flex w-full gap-2">
       <label htmlFor={id} className="sr-only">{t.search.label}</label>
       <input
         id={id}

@@ -120,7 +120,7 @@ describe('settings, home and search', function () {
         $this->getJson('/api/v1/search?q=ozgeriwshi')
             ->assertOk()
             ->assertJsonPath('data.query', 'ozgeriwshi')
-            ->assertJsonPath('data.results.0.path', '/sabaqliqlar/cpp-sabaqligi/ozgeriwshiler')
+            ->assertJsonPath('data.results.0.path', '/tutorials/cpp-sabaqligi/ozgeriwshiler')
             ->assertJsonStructure(['data' => ['query', 'results' => [['type', 'title', 'snippet', 'path']]]]);
     });
 

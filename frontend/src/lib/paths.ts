@@ -1,21 +1,23 @@
-/** Frontend manzillari — backend SearchResult.path bilan bir xil bo'lishi shart. */
+/** Frontend manzillari (inglizcha) — backend SearchResult.path bilan bir xil bo'lishi shart. */
 const e = encodeURIComponent;
 
 export const paths = {
   home: () => "/",
-  language: (lang: string) => `/tiller/${e(lang)}`,
-  courses: () => "/sabaqliqlar",
-  course: (course: string) => `/sabaqliqlar/${e(course)}`,
-  lesson: (course: string, lesson: string) => `/sabaqliqlar/${e(course)}/${e(lesson)}`,
-  references: () => "/aniqlamaliqlar",
-  referenceIndex: (lang: string) => `/aniqlamaliqlar/${e(lang)}`,
-  referenceEntry: (lang: string, entry: string) => `/aniqlamaliqlar/${e(lang)}/${e(entry)}`,
-  articles: () => "/maqalalar",
-  article: (slug: string) => `/maqalalar/${e(slug)}`,
-  recipes: () => "/retseptler",
-  recipe: (slug: string) => `/retseptler/${e(slug)}`,
-  tasks: () => "/amaliyat",
-  task: (slug: string) => `/amaliyat/${e(slug)}`,
+  language: (lang: string) => `/languages/${e(lang)}`,
+  courses: () => "/tutorials",
+  course: (course: string) => `/tutorials/${e(course)}`,
+  lesson: (course: string, lesson: string) => `/tutorials/${e(course)}/${e(lesson)}`,
+  references: () => "/reference",
+  referenceIndex: (lang: string) => `/reference/${e(lang)}`,
+  referenceEntry: (lang: string, entry: string) => `/reference/${e(lang)}/${e(entry)}`,
+  articles: () => "/articles",
+  article: (slug: string) => `/articles/${e(slug)}`,
+  recipes: () => "/recipes",
+  recipe: (slug: string) => `/recipes/${e(slug)}`,
+  tasks: () => "/practice",
+  task: (slug: string) => `/practice/${e(slug)}`,
   page: (slug: string) => `/${e(slug)}`,
-  search: (q: string) => `/izlew?${new URLSearchParams({ q })}`,
+  login: () => "/login",
+  register: () => "/register",
+  search: (q: string) => `/search?${new URLSearchParams({ q })}`,
 };

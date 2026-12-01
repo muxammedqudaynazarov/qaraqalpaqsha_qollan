@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { t } from "@/lib/i18n/kaa";
+import { paths } from "@/lib/paths";
 import { Logo } from "./Logo";
 import { SearchBox } from "./SearchBox";
 
 const NAV = [
-  ["/sabaqliqlar", t.nav.sabaqliqlar],
-  ["/aniqlamaliqlar", t.nav.aniqlamaliqlar],
-  ["/maqalalar", t.nav.maqalalar],
-  ["/amaliyat", t.nav.amaliyat],
-  ["/retseptler", t.nav.retseptler],
+  [paths.courses(), t.nav.sabaqliqlar],
+  [paths.references(), t.nav.aniqlamaliqlar],
+  [paths.articles(), t.nav.maqalalar],
+  [paths.tasks(), t.nav.amaliyat],
+  [paths.recipes(), t.nav.retseptler],
 ] as const;
 
 export function Header({ telegramUrl }: { telegramUrl?: string | null }) {

@@ -103,9 +103,9 @@ class SampleContentSeeder extends Seeder
     private function pages(): void
     {
         $pages = [
-            'haqqinda' => 'Biz haqqımızda',
-            'jardem' => 'Járdem',
-            'materiallardi-paydalaniw' => 'Materiallardı paydalanıw',
+            'about' => 'Biz haqqımızda',
+            'help' => 'Járdem',
+            'terms' => 'Materiallardı paydalanıw',
         ];
 
         foreach ($pages as $slug => $title) {

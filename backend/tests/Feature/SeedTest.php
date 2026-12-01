@@ -16,7 +16,10 @@ it('seeds the catalogue and sample content that the API serves', function () {
         ->assertJsonPath('data.course.title', 'C++ sabaqlıǵı');
     $this->getJson('/api/v1/languages/html/reference/a')->assertOk()->assertJsonPath('data.title', '<a>');
     expect(SqlDataset::where('slug', 'student')->value('setup_sql'))->toContain('CREATE TABLE student');
-    expect(Setting::get('popular_searches'))->not->toBeEmpty();
+    expect(Setting::get('popular_searches'))->not->toBeEmpty()
+        ->and(collect(Setting::get('popular_searches'))->pluck('path')->every(fn ($p) => str_starts_with($p, '/reference/') || str_starts_with($p, '/search?')))->toBeTrue();
+    $this->getJson('/api/v1/pages/about')->assertNotFound(); // qoralama, lekin slug inglizcha
+    expect(\App\Models\Page::pluck('slug')->sort()->values()->all())->toBe(['about', 'help', 'terms']);
 });
 
 it('can run twice without duplicating rows', function () {

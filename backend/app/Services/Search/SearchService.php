@@ -67,32 +67,32 @@ class SearchService
                 fn () => PublicContent::lessons()->with('course'),
                 fn (Lesson $l, float $s) => new SearchResult(
                     'lesson', $l->title, $this->snippet($l->summary, $l->body_html),
-                    "/sabaqliqlar/{$l->course->slug}/{$l->slug}", $s,
+                    "/tutorials/{$l->course->slug}/{$l->slug}", $s,
                 ),
             ],
             'reference' => [
                 fn () => PublicContent::referenceEntries()->with('language'),
                 fn (ReferenceEntry $e, float $s) => new SearchResult(
                     'reference', $e->title, $this->snippet($e->summary, $e->body_html),
-                    "/aniqlamaliqlar/{$e->language->slug}/{$e->slug}", $s,
+                    "/reference/{$e->language->slug}/{$e->slug}", $s,
                 ),
             ],
             'article' => [
                 fn () => PublicContent::articles(),
                 fn (Article $a, float $s) => new SearchResult(
-                    'article', $a->title, $this->snippet($a->excerpt, $a->body_html), "/maqalalar/{$a->slug}", $s,
+                    'article', $a->title, $this->snippet($a->excerpt, $a->body_html), "/articles/{$a->slug}", $s,
                 ),
             ],
             'recipe' => [
                 fn () => PublicContent::recipes(),
                 fn (Recipe $r, float $s) => new SearchResult(
-                    'recipe', $r->title, $this->snippet(null, $r->body_html), "/retseptler/{$r->slug}", $s,
+                    'recipe', $r->title, $this->snippet(null, $r->body_html), "/recipes/{$r->slug}", $s,
                 ),
             ],
             'task' => [
                 fn () => PublicContent::tasks(),
                 fn (Task $t, float $s) => new SearchResult(
-                    'task', $t->title, $this->snippet(null, $t->body_html), "/amaliyat/{$t->slug}", $s,
+                    'task', $t->title, $this->snippet(null, $t->body_html), "/practice/{$t->slug}", $s,
                 ),
             ],
         ];

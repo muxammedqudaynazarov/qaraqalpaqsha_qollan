@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { t } from "@/lib/i18n/kaa";
+import { paths } from "@/lib/paths";
 
 export function Footer({ telegramUrl }: { telegramUrl?: string | null }) {
   const col = "flex min-w-[160px] flex-1 flex-col gap-2.5 text-[15px]";
@@ -14,20 +15,20 @@ export function Footer({ telegramUrl }: { telegramUrl?: string | null }) {
         </div>
         <nav aria-label={t.footer.tutorials} className={col}>
           <h2 className="text-sm font-bold">{t.footer.tutorials}</h2>
-          <Link className={link} href="/sabaqliqlar">{t.nav.sabaqliqlar}</Link>
-          <Link className={link} href="/amaliyat">{t.nav.amaliyat}</Link>
-          <Link className={link} href="/retseptler">{t.nav.retseptler}</Link>
+          <Link className={link} href={paths.courses()}>{t.nav.sabaqliqlar}</Link>
+          <Link className={link} href={paths.tasks()}>{t.nav.amaliyat}</Link>
+          <Link className={link} href={paths.recipes()}>{t.nav.retseptler}</Link>
         </nav>
         <nav aria-label={t.footer.references} className={col}>
           <h2 className="text-sm font-bold">{t.footer.references}</h2>
-          <Link className={link} href="/aniqlamaliqlar">{t.nav.aniqlamaliqlar}</Link>
-          <Link className={link} href="/maqalalar">{t.nav.maqalalar}</Link>
+          <Link className={link} href={paths.references()}>{t.nav.aniqlamaliqlar}</Link>
+          <Link className={link} href={paths.articles()}>{t.nav.maqalalar}</Link>
         </nav>
         <nav aria-label={t.footer.about} className={col}>
           <h2 className="text-sm font-bold">{t.footer.about}</h2>
-          <Link className={link} href="/haqqinda">{t.footer.aboutUs}</Link>
-          <Link className={link} href="/jardem">{t.footer.help}</Link>
-          <Link className={link} href="/materiallardi-paydalaniw">{t.footer.materials}</Link>
+          <Link className={link} href={paths.page("about")}>{t.footer.aboutUs}</Link>
+          <Link className={link} href={paths.page("help")}>{t.footer.help}</Link>
+          <Link className={link} href={paths.page("terms")}>{t.footer.materials}</Link>
           {telegramUrl && <a className={link} href={telegramUrl} rel="noopener noreferrer" target="_blank">{t.nav.telegram}</a>}
         </nav>
       </div>

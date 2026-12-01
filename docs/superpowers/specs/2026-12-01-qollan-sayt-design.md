@@ -219,21 +219,25 @@ Admin API (`/api/admin`): login/logout/me, har bir kontent turi uchun CRUD, `sub
 
 ### 5.5 Frontend (Next.js)
 
-**Ochiq sahifalar** (server komponentlari, `fetch` + `revalidate` + tag'lar):
+**Ochiq sahifalar** (manzillar inglizcha, matnlar qoraqalpoqcha — foydalanuvchi qarori 2026-12-01):
 
 ```
 /                                         Bas bet
-/tiller/[lang]                            til sahifasi (kurslar, ma'lumotnoma, maqolalar)
-/sabaqliqlar  ·  /sabaqliqlar/[course]  ·  /sabaqliqlar/[course]/[lesson]
-/aniqlamaliqlar  ·  /aniqlamaliqlar/[lang]  ·  /aniqlamaliqlar/[lang]/[entry]
-/maqalalar  ·  /maqalalar/[slug]
-/retseptler  ·  /retseptler/[slug]
-/amaliyat  ·  /amaliyat/[slug]
-/izlew?q=
-/redaktor                                 kod redaktori (barcha runner tillari + SQL)
-/[page]                                   statik sahifalar (haqqinda, jardem…)
-/sitemap.xml  ·  /robots.txt  ·  /api/revalidate
+/languages/[lang]                         til sahifasi
+/tutorials  ·  /tutorials/[course]  ·  /tutorials/[course]/[lesson]
+/reference  ·  /reference/[lang]  ·  /reference/[lang]/[entry]
+/articles  ·  /articles/[slug]
+/recipes  ·  /recipes/[slug]
+/practice  ·  /practice/[slug]
+/search?q=
+/authors/[slug]                           muallif sahifasi (admin panel bosqichi)
+/login  ·  /register  ·  /admin/*         (admin panel bosqichi)
+/editor                                   kod redaktori (runner bosqichi)
+/[page]                                   statik sahifalar (about, help, terms)
+/sitemap.xml  ·  /robots.txt  ·  /api/revalidate  ·  /sandbox
 ```
+
+Eski qoraqalpoqcha manzillar (`/sabaqliqlar`, `/aniqlamaliqlar`, …) yangilariga 308 bilan yo'naltiriladi.
 
 - Kontent HTML'i `html-react-parser` bilan React'ga aylantiriladi: kod bloklari serverda
   **Shiki** bilan ranglanadi (brauzerga JS yuborilmaydi); `data-runnable` belgili HTML/CSS/JS
