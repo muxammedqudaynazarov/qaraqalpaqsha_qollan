@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Difficulty;
+use App\Models\Concerns\HasContentStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Task extends Model
+{
+    use HasContentStatus, HasFactory;
+
+    protected $guarded = ['id', 'search_text'];
+
+    protected $casts = ['difficulty' => Difficulty::class];
+
+    public function searchableText(): array
+    {
+        return [$this->title, static::plainText($this->body_html)];
+    }
+
+    public function language(): BelongsTo
+    {
+        return $this->belongsTo(Language::class);
+    }
+}
