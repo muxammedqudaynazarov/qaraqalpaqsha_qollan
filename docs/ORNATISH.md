@@ -1,6 +1,9 @@
 # qollan.uz — serverga o'rnatish qo'llanmasi
 
-Ubuntu 24.04 LTS server uchun (VPS, kamida 2 GB RAM). Barcha buyruqlar `sudo` huquqli foydalanuvchi nomidan.
+Ubuntu 24.04 / Debian 12–13 server uchun (VPS, kamida 2 GB RAM). Buyruqlar `sudo` bilan yozilgan; `root` bo'lsangiz `sudo` ni tashlab yozing.
+
+**PHP versiyasi:** PHP 8.3 yoki undan yangi. Buyruq qatoridagi `php` va PHP-FPM **bir xil versiyada** bo'lishi shart.
+Versiyani `php -v` bilan bilib oling va quyidagi buyruqlarda `8.3` o'rniga shu versiyani yozing (masalan, `php8.5-fpm`).
 
 Tuzilma: **Nginx** → `qollan.uz` (Next.js, `127.0.0.1:3000`) va `api.qollan.uz` (Laravel, PHP-FPM).
 Next.js API'ni server ichidagi `127.0.0.1:8081` orqali o'qiydi; Laravel kesh yangilash uchun
@@ -119,7 +122,7 @@ cd /var/www/qollan
 sudo git pull
 sudo bash scripts/setup.sh prod
 sudo systemctl restart qollan-frontend
-sudo systemctl reload php8.3-fpm
+sudo systemctl reload php8.3-fpm   # php -v dagi versiya
 ```
 
 ## 9. Cloudflare (ixtiyoriy)
@@ -131,7 +134,7 @@ sudo systemctl reload php8.3-fpm
 
 ```bash
 sudo nano /var/www/qollan/backend/.env     # TRUSTED_PROXIES=173.245.48.0/20,103.21.244.0/22,...
-cd /var/www/qollan/backend && sudo php artisan optimize && sudo systemctl reload php8.3-fpm
+cd /var/www/qollan/backend && sudo php artisan optimize && sudo systemctl reload php8.3-fpm   # php -v dagi versiya
 ```
 
 ## 10. Zaxira nusxa (backup)

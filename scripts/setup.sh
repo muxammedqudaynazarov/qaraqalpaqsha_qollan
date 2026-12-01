@@ -43,6 +43,8 @@ as_postgres() {  # buyruqni postgres foydalanuvchisi nomidan bajaradi
   else (cd /tmp && su postgres -c "$(printf '%q ' "$@")"); fi
 }
 
+PHP_VERSION=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;' 2>/dev/null || echo 8.3)
+
 host_of() { printf '%s' "$1" | sed -E 's#^[a-z]+://##; s#[:/].*$##'; }
 
 # --- 1. talablar ---------------------------------------------------------------
@@ -186,7 +188,8 @@ fi
 if [ "$MODE" = prod ]; then
   step "6/7 Nginx va systemd fayllari (deploy/generated/)"
   RUN_USER=${RUN_USER:-www-data}
-  PHP_FPM_SOCK=${PHP_FPM_SOCK:-/run/php/php8.3-fpm.sock}
+  PHP_FPM_SOCK=${PHP_FPM_SOCK:-/run/php/php${PHP_VERSION}-fpm.sock}
+  [ -S "$PHP_FPM_SOCK" ] || echo "Diqqat: $PHP_FPM_SOCK topilmadi — php${PHP_VERSION}-fpm o'rnatilganini va ishlayotganini tekshiring."
   mkdir -p "$ROOT/deploy/generated"
   for template in "$ROOT/deploy/nginx/qollan.conf" "$ROOT/deploy/systemd/qollan-frontend.service"; do
     sed -e "s#__ROOT__#$ROOT#g" -e "s#__SITE_HOST__#$SITE_HOST#g" -e "s#__API_HOST__#$API_HOST#g" \
@@ -215,6 +218,6 @@ Endi (bir marta) quyidagilarni bajaring — batafsil: docs/ORNATISH.md
   sudo cp deploy/generated/qollan-frontend.service /etc/systemd/system/
   sudo systemctl daemon-reload && sudo systemctl enable --now qollan-frontend
   sudo certbot --nginx -d $SITE_HOST -d www.$SITE_HOST -d $API_HOST
-Yangilashdan keyin: sudo systemctl restart qollan-frontend && sudo systemctl reload php8.3-fpm
+Yangilashdan keyin: sudo systemctl restart qollan-frontend && sudo systemctl reload php${PHP_VERSION}-fpm
 EOF
 fi

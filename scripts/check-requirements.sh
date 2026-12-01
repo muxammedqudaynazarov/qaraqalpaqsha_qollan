@@ -40,12 +40,15 @@ optional() {
   fi
 }
 
+SUDO="sudo "; [ "$(id -u)" = 0 ] && SUDO=""
+PV=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;' 2>/dev/null || echo "8.3")
+
 printf "${BOLD}Qollan — talablar tekshiruvi${RESET}\n"
 if [ -r /etc/os-release ]; then . /etc/os-release; printf "Tizim: %s\n" "${PRETTY_NAME:-aniqlanmadi}"; fi
 
 section "1. Backend (Laravel)"
 require "PHP" "8.3" "php -r 'echo PHP_MAJOR_VERSION.\".\".PHP_MINOR_VERSION.\".\".PHP_RELEASE_VERSION;'" \
-  "sudo apt install php8.3-cli php8.3-fpm  (Ubuntu 24.04)"
+  "${SUDO}apt install php8.3-cli php8.3-fpm"
 
 if command -v php >/dev/null 2>&1; then
   modules=$(php -m 2>/dev/null | tr '[:upper:]' '[:lower:]')
@@ -56,30 +59,30 @@ if command -v php >/dev/null 2>&1; then
   if [ ${#missing[@]} -eq 0 ]; then
     ok "PHP kengaytmalari" "hammasi bor"
   else
-    bad "PHP kengaytmalari" "yo'q: ${missing[*]}" \
-      "sudo apt install php8.3-pgsql php8.3-mbstring php8.3-xml php8.3-curl php8.3-intl php8.3-zip"
+    bad "PHP kengaytmalari" "yo'q: ${missing[*]} (PHP ${PV} uchun)" \
+      "${SUDO}apt install php${PV}-pgsql php${PV}-mbstring php${PV}-xml php${PV}-curl php${PV}-intl php${PV}-zip"
   fi
 fi
 
 require "Composer" "2.2" "composer --version --no-ansi 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1" \
-  "https://getcomposer.org/download/ (yoki: sudo apt install composer)"
+  "https://getcomposer.org/download/ (yoki: ${SUDO}apt install composer)"
 
 section "2. Ma'lumotlar bazasi (PostgreSQL)"
 require "PostgreSQL (psql)" "14" "psql --version | grep -oE '[0-9]+(\.[0-9]+)?' | head -n1" \
-  "sudo apt install postgresql postgresql-contrib  (16 tavsiya etiladi)"
+  "${SUDO}apt install postgresql postgresql-contrib"
 if command -v pg_isready >/dev/null 2>&1; then
   if pg_isready -q 2>/dev/null; then ok "PostgreSQL serveri" "ishlayapti"
-  else bad "PostgreSQL serveri" "javob bermayapti" "sudo systemctl enable --now postgresql"; fi
+  else bad "PostgreSQL serveri" "javob bermayapti" "${SUDO}systemctl enable --now postgresql"; fi
 fi
 
 section "3. Frontend (Next.js)"
 require "Node.js" "20.9" "node --version | tr -d v" \
-  "Node.js 22 LTS: https://nodejs.org yoki NodeSource (curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install nodejs)"
+  "curl -fsSL https://deb.nodesource.com/setup_22.x | ${SUDO:+sudo -E }bash - && ${SUDO}apt install -y nodejs"
 require "npm" "10" "npm --version" "Node.js bilan birga o'rnatiladi"
 
 section "4. Umumiy"
-require "git" "2.0" "git --version | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1" "sudo apt install git"
-require "openssl" "1.1" "openssl version | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1" "sudo apt install openssl"
+require "git" "2.0" "git --version | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1" "${SUDO}apt install git"
+require "openssl" "1.1" "openssl version | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1" "${SUDO}apt install openssl"
 
 mem_mb=$(awk '/MemTotal/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 0)
 if [ "${mem_mb:-0}" -ge 1900 ]; then ok "Operativ xotira" "${mem_mb} MB"
@@ -90,9 +93,17 @@ if [ "${disk_mb:-0}" -ge 3000 ]; then ok "Bo'sh disk" "${disk_mb} MB"
 else warn "Bo'sh disk" "${disk_mb:-?} MB" "kamida 3 GB bo'sh joy tavsiya etiladi"; fi
 
 section "5. Prod server (ixtiyoriy)"
-optional "Nginx" "nginx -v 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+'" "veb-server (prod)" "sudo apt install nginx"
-optional "PHP-FPM" "ls /usr/sbin/php-fpm8.3 >/dev/null 2>&1 && echo php-fpm8.3" "Laravel'ni Nginx orqali ishlatish (prod)" "sudo apt install php8.3-fpm"
-optional "Certbot" "certbot --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+'" "bepul HTTPS sertifikat (prod)" "sudo apt install certbot python3-certbot-nginx"
+optional "Nginx" "nginx -v 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+'" "veb-server (prod)" "${SUDO}apt install nginx"
+# PHP-FPM buyruq qatoridagi PHP bilan bir xil versiyada bo'lishi shart (kengaytmalar va kod bir xil ishlashi uchun).
+other_fpm=$(ls /usr/sbin/php-fpm* 2>/dev/null | sed 's#.*/##' | grep -v "php-fpm${PV}$" | tr '\n' ' ')
+if [ -x "/usr/sbin/php-fpm${PV}" ]; then
+  ok "PHP-FPM" "php-fpm${PV}"
+elif [ -n "$other_fpm" ]; then
+  warn "PHP-FPM" "php-fpm${PV} yo'q (bor: ${other_fpm% }) — CLI PHP ${PV} bilan bir xil bo'lishi kerak" "${SUDO}apt install php${PV}-fpm"
+else
+  warn "PHP-FPM" "topilmadi — Laravel'ni Nginx orqali ishlatish (prod)" "${SUDO}apt install php${PV}-fpm"
+fi
+optional "Certbot" "certbot --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+'" "bepul HTTPS sertifikat (prod)" "${SUDO}apt install certbot python3-certbot-nginx"
 
 section "6. Keyingi bosqichlar (hozir shart emas)"
 optional "Docker" "docker --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+'" "kod ishga tushirish servisi (runner)" "https://docs.docker.com/engine/install/ubuntu/"
