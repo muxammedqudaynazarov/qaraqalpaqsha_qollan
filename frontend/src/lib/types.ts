@@ -1,0 +1,97 @@
+/** Laravel `/api/v1` javoblarining shakllari (backend API Resource'lari bilan bir xil). */
+export type LanguageRef = { slug: string; name: string };
+
+export type Language = LanguageRef & {
+  short_description: string | null;
+  category_label: string | null;
+  sample_snippet: string | null;
+};
+
+export type LanguageDetail = Language & {
+  courses: { slug: string; title: string; description: string | null; level: string | null; lessons_count: number }[];
+  reference_groups: { slug: string; title: string; entries_count: number }[];
+};
+
+export type Nav = { slug: string; title: string; position?: number } | null;
+
+export type Course = {
+  slug: string;
+  title: string;
+  description: string | null;
+  level: string | null;
+  language: LanguageRef;
+  lessons_count: number;
+  lessons?: { slug: string; position: number; title: string; summary: string | null }[];
+};
+
+export type Lesson = {
+  slug: string;
+  position: number;
+  title: string;
+  summary: string | null;
+  body_html: string;
+  published_at: string | null;
+  course: { slug: string; title: string; lessons_count: number; language: LanguageRef };
+  prev: Nav;
+  next: Nav;
+};
+
+export type ReferenceIndex = {
+  language: LanguageRef;
+  groups: { slug: string; title: string; entries: { slug: string; title: string; summary: string | null }[] }[];
+};
+
+export type ReferenceEntry = {
+  slug: string;
+  title: string;
+  summary: string | null;
+  syntax: string | null;
+  body_html: string;
+  browser_support: Record<string, string> | null;
+  group: { slug: string; title: string };
+  language: LanguageRef;
+  related: { slug: string; title: string }[];
+  prev: Nav;
+  next: Nav;
+};
+
+export type Article = {
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  published_at: string | null;
+  cover_url: string | null;
+  languages: LanguageRef[];
+  body_html?: string;
+};
+
+export type Recipe = { slug: string; title: string; language: LanguageRef | null; body_html?: string };
+
+export type Task = {
+  slug: string;
+  title: string;
+  difficulty: "ansat" | "orta" | "quramali";
+  language: LanguageRef | null;
+  body_html?: string;
+  solution_html?: string | null;
+};
+
+export type Page = { slug: string; title: string; body_html: string };
+
+export type Settings = {
+  telegram_url: string | null;
+  site_description: string | null;
+  popular_searches: { label: string; path: string }[];
+};
+
+export type Home = {
+  languages: Language[];
+  latest_articles: Article[];
+  recipes: Recipe[];
+  tasks: Task[];
+  settings: Settings;
+};
+
+export type SearchResult = { type: "lesson" | "reference" | "article" | "recipe" | "task"; title: string; snippet: string; path: string };
+
+export type Paginated<T> = { data: T[]; meta: { current_page: number; last_page: number; per_page: number; total: number } };
