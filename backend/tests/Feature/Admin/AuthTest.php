@@ -103,3 +103,14 @@ it('allows credentialed CORS only from the frontend origin', function () {
         ->options('/api/admin/me');
     expect($response->headers->get('Access-Control-Allow-Origin'))->toBeNull();
 });
+
+it('refuses logins that do not come from the frontend, before checking the password', function () {
+    $user = staff();
+
+    $this->withHeaders(['Origin' => 'https://evil.test'])
+        ->postJson('/api/admin/login', ['email' => $user->email, 'password' => 'durıs-parol-123'])
+        ->assertForbidden();
+    $this->withHeaders(['Origin' => 'https://evil.test'])
+        ->postJson('/api/admin/login', ['email' => $user->email, 'password' => 'qáte'])
+        ->assertForbidden();
+});

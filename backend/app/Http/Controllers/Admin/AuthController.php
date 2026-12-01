@@ -13,6 +13,9 @@ class AuthController extends Controller
 {
     public function login(Request $request): StaffResource
     {
+        // Sessiya faqat frontend (SANCTUM_STATEFUL_DOMAINS) so'rovlarida ochiladi; boshqalarga parol tekshirilmaydi.
+        abort_unless($request->hasSession(), 403, 'Admin panelge tek sayt arqalı kiriń.');
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
