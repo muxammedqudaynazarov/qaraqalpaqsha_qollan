@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ContentRenderer } from "@/components/content/ContentRenderer";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { api } from "@/lib/api";
+import { t } from "@/lib/i18n/kaa";
+import { paths } from "@/lib/paths";
+import { container } from "@/lib/server";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const recipe = await api.recipe((await params).slug);
+  return recipe ? { title: recipe.title } : {};
+}
+
+export default async function RecipePage({ params }: Props) {
+  const recipe = await api.recipe((await params).slug);
+  if (!recipe) notFound();
+
+  return (
+    <article className={`${container} max-w-[860px] py-10`}>
+      <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.recipes, href: paths.recipes() }, { label: recipe.title }]} />
+      <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight">{recipe.title}</h1>
+      <div className="mt-8"><ContentRenderer html={recipe.body_html ?? ""} /></div>
+    </article>
+  );
+}

@@ -46,3 +46,13 @@ export function parseCodeBlock(node: DOMNode): CodeBlockInfo | null {
 
 export const isBrowserLang = (lang: string): lang is BrowserLang => (BROWSER_LANGS as readonly string[]).includes(lang);
 export const isServerLang = (lang: string) => (SERVER_LANGS as readonly string[]).includes(lang);
+
+/** "Usı bette" mundarijasi uchun `id` li h2 sarlavhalar. */
+export function extractHeadings(html: string): { id: string; label: string }[] {
+  const out: { id: string; label: string }[] = [];
+  for (const m of html.matchAll(/<h2\s+id="([a-z][a-z0-9-]*)"[^>]*>([\s\S]*?)<\/h2>/g)) {
+    const label = m[2].replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+    if (label) out.push({ id: m[1], label });
+  }
+  return out;
+}

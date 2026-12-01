@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { api } from "@/lib/api";
+import { t } from "@/lib/i18n/kaa";
+import { paths } from "@/lib/paths";
+import { container } from "@/lib/server";
+
+type Props = { params: Promise<{ course: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const course = await api.course((await params).course);
+  return course ? { title: course.title, description: course.description ?? undefined } : {};
+}
+
+export default async function CoursePage({ params }: Props) {
+  const course = await api.course((await params).course);
+  if (!course) notFound();
+  const lessons = course.lessons ?? [];
+
+  return (
+    <div className={`${container} py-10`}>
+      <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.courses, href: paths.courses() }, { label: course.title }]} />
+      <h1 className="mt-4 text-4xl font-extrabold tracking-tight">{course.title}</h1>
+      {course.description && <p className="mt-2 max-w-3xl text-lg text-muted">{course.description}</p>}
+      {lessons[0] && (
+        <Link href={paths.lesson(course.slug, lessons[0].slug)} className="mt-6 inline-flex h-12 items-center rounded-xl bg-accent px-6 font-semibold text-white no-underline hover:bg-accent-dark hover:text-white">
+          {t.course.start}
+        </Link>
+      )}
+      <h2 className="mt-10 text-2xl font-extrabold">{t.course.contents}</h2>
+      <ol className="mt-4 max-w-3xl">
+        {lessons.map((l) => (
+          <li key={l.slug} className="flex gap-4 border-t border-line py-4">
+            <span className="w-8 flex-none font-mono text-sm text-subtle">{String(l.position).padStart(2, "0")}</span>
+            <div>
+              <Link href={paths.lesson(course.slug, l.slug)} className="font-semibold text-ink no-underline hover:text-accent">{l.title}</Link>
+              {l.summary && <p className="mt-1 text-[15px] text-muted">{l.summary}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
