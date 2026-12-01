@@ -43,3 +43,18 @@ it('publishes the OpenAPI document', function () {
         ->assertOk()
         ->assertJsonStructure(['openapi', 'paths']);
 });
+
+it('rate-limits each client separately when TRUSTED_PROXIES is set', function () {
+    putenv('TRUSTED_PROXIES=*');
+    $_ENV['TRUSTED_PROXIES'] = $_SERVER['TRUSTED_PROXIES'] = '*';
+    $this->refreshApplication();
+    config(['qollan.public_api_per_minute' => 1]);
+
+    $this->getJson('/api/v1/health', ['X-Forwarded-For' => '203.0.113.1'])->assertOk();
+    $this->getJson('/api/v1/health', ['X-Forwarded-For' => '203.0.113.2'])->assertOk();
+    $this->getJson('/api/v1/health', ['X-Forwarded-For' => '203.0.113.1'])->assertTooManyRequests();
+})->after(function () {
+    putenv('TRUSTED_PROXIES');
+    unset($_ENV['TRUSTED_PROXIES'], $_SERVER['TRUSTED_PROXIES']);
+    \Illuminate\Http\Middleware\TrustProxies::flushState();
+});
