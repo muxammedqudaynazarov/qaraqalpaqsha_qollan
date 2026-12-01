@@ -127,15 +127,26 @@ sudo systemctl reload php8.3-fpm   # php -v dagi versiya
 
 ## 9. Cloudflare (ixtiyoriy)
 
-- **Server O'zbekistonda (TAS-IX):** Cloudflare'ni faqat DNS uchun ishlating (kulrang bulut), proksini hujum bo'lganda yoqing.
-- **Server chet elda:** proksini yoqing, SSL rejimi — **Full (strict)**.
-- Proksi yoqilganda `backend/.env` ga Cloudflare IP oraliqlarini yozing (ro'yxat: https://www.cloudflare.com/ips/),
-  aks holda hamma foydalanuvchi bitta IP bo'lib ko'rinadi va limitlar noto'g'ri ishlaydi:
+1. Cloudflare'da **Add a domain** → `qollan.uz` → **Free** reja.
+2. Domen ro'yxatdan o'tgan joyda (registrator paneli) NS serverlarni Cloudflare bergan ikkita NS ga almashtiring.
+   DNSSEC yoqilgan bo'lsa, avval uni o'chiring.
+3. **DNS → Records:** `A @`, `A www`, `A api` → server IP (IPv6 bo'lsa `AAAA` ham). Boshida hammasi **DNS only** (kulrang bulut).
+4. Serverda sertifikat oling (5-bo'lim, `certbot`).
+5. **SSL/TLS → Overview:** rejim **Full (strict)**. *Flexible* tanlamang — sayt cheksiz qayta yo'naltirishga tushadi.
+6. **SSL/TLS → Edge Certificates:** Always Use HTTPS — On, Minimum TLS Version — 1.2.
+7. **Speed → Optimization:** **Rocket Loader — Off**. **Scrape Shield:** Email Address Obfuscation — Off.
+   Web Analytics avtomatik qo'shilmasin. Bular sahifaga skript qo'shadi va saytning CSP himoyasi ularni to'sadi.
+8. Proksini (to'q sariq bulut) yoqish:
+   - **Server O'zbekistonda (TAS-IX):** odatda **DNS only** qoldiring; proksini faqat hujum paytida yoqing.
+   - **Server chet elda:** `qollan.uz`, `www`, `api` uchun proksini yoqing.
+9. Proksi yoqilganda serverda bir marta (keyin oyiga bir marta):
 
 ```bash
-sudo nano /var/www/qollan/backend/.env     # TRUSTED_PROXIES=173.245.48.0/20,103.21.244.0/22,...
-cd /var/www/qollan/backend && sudo php artisan optimize && sudo systemctl reload php8.3-fpm   # php -v dagi versiya
+cd /var/www/qollan && sudo bash scripts/cloudflare-realip.sh
 ```
+
+Skript Cloudflare'ning joriy IP ro'yxatini yuklab, Nginx'ga haqiqiy mijoz IP'sini ko'rsatadi
+(`CF-Connecting-IP`). Shunda limitlar va loglar to'g'ri ishlaydi; `backend/.env` dagi `TRUSTED_PROXIES` bo'sh qoladi.
 
 ## 10. Zaxira nusxa (backup)
 
