@@ -10,6 +10,12 @@ return [
     // Frontend (Next.js) manzili: admin API CORS va cookie uchun.
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
 
+    // Next.js keshini yangilash (spec 5.1): bo'sh bo'lsa yuborilmaydi.
+    'frontend' => [
+        'revalidate_url' => env('FRONTEND_REVALIDATE_URL'),
+        'revalidate_secret' => env('FRONTEND_REVALIDATE_SECRET'),
+    ],
+
     // Birinchi admin (seed): ikkalasi ham berilgan bo'lsa yaratiladi.
     'admin' => [
         'name' => env('ADMIN_NAME', 'Admin'),

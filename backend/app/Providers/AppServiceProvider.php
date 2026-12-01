@@ -3,9 +3,15 @@
 namespace App\Providers;
 
 use App\Enums\ContentType;
+use App\Models\Course;
+use App\Models\Language;
+use App\Models\ReferenceGroup;
+use App\Models\Setting;
 use App\Models\User;
+use App\Observers\RevalidateObserver;
 use App\Observers\RevisionObserver;
 use App\Policies\ContentPolicy;
+use App\Support\FrontendRevalidator;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -19,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->singleton(FrontendRevalidator::class);
     }
 
     public function boot(): void
@@ -30,7 +36,10 @@ class AppServiceProvider extends ServiceProvider
 
         foreach (ContentType::cases() as $type) {
             Gate::policy($type->modelClass(), ContentPolicy::class);
-            $type->modelClass()::observe(RevisionObserver::class);
+            $type->modelClass()::observe([RevisionObserver::class, RevalidateObserver::class]);
+        }
+        foreach ([Language::class, Course::class, ReferenceGroup::class, Setting::class] as $structure) {
+            $structure::observe(RevalidateObserver::class);
         }
 
         Gate::define('manage-users', fn (User $user) => $user->is_active && $user->isAdmin());
