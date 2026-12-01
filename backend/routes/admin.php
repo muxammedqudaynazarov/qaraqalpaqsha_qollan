@@ -16,7 +16,13 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
         Route::put('me/password', [Admin\AuthController::class, 'changePassword'])->name('me.password');
 
         Route::middleware(EnsurePasswordChanged::class)->group(function () {
-            Route::get('dashboard', fn () => response()->json(['data' => []]))->name('dashboard');
+            Route::get('dashboard', Admin\DashboardController::class)->name('dashboard');
+            Route::get('settings', [Admin\SettingsController::class, 'show'])->name('settings.show');
+            Route::put('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
+            Route::get('users', [Admin\UserController::class, 'index'])->name('users.index');
+            Route::post('users', [Admin\UserController::class, 'store'])->name('users.store');
+            Route::put('users/{id}', [Admin\UserController::class, 'update'])->whereNumber('id')->name('users.update');
+            Route::post('users/{id}/reset-password', [Admin\UserController::class, 'resetPassword'])->whereNumber('id')->name('users.reset-password');
 
             Route::apiResource('languages', Admin\LanguageController::class)->parameters(['languages' => 'id']);
             Route::apiResource('courses', Admin\CourseController::class)->parameters(['courses' => 'id']);

@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Setting;
+use App\Support\PublicSettings;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+
+class SettingsController extends Controller
+{
+    public function show(): JsonResponse
+    {
+        Gate::authorize('manage-users');
+
+        return response()->json(['data' => PublicSettings::all()]);
+    }
+
+    public function update(Request $request): JsonResponse
+    {
+        Gate::authorize('manage-users');
+        $data = $request->validate([
+            'telegram_url' => ['sometimes', 'nullable', 'url:https', 'max:255'],
+            'site_description' => ['sometimes', 'nullable', 'string', 'max:300'],
+            'popular_searches' => ['sometimes', 'array', 'max:10'],
+            'popular_searches.*.label' => ['required', 'string', 'max:40'],
+            'popular_searches.*.path' => ['required', 'string', 'max:200', 'regex:/^\/(?!\/)/'],
+        ]);
+
+        foreach ($data as $key => $value) {
+            Setting::put($key, $key === 'popular_searches'
+                ? array_map(fn ($i) => ['label' => $i['label'], 'path' => $i['path']], $value)
+                : $value);
+        }
+
+        return response()->json(['data' => PublicSettings::all()]);
+    }
+}

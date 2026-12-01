@@ -33,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
             $type->modelClass()::observe(RevisionObserver::class);
         }
 
+        Gate::define('manage-users', fn (User $user) => $user->is_active && $user->isAdmin());
         Gate::define('manage-structure', fn (User $user) => $user->is_active && $user->canReview());
 
         RateLimiter::for('public-api', fn (Request $request) => Limit::perMinute(
