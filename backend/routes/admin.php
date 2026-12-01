@@ -1,0 +1,22 @@
+<?php
+
+use App\Http\Controllers\Admin;
+use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\EnsureStaffIsActive;
+use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
+
+// Prefiks: /api/admin, nom: admin.* (bootstrap/app.php)
+Route::middleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
+    Route::post('login', [Admin\AuthController::class, 'login'])->middleware('throttle:admin-login')->name('login');
+
+    Route::middleware(['auth:sanctum', EnsureStaffIsActive::class])->group(function () {
+        Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
+        Route::get('me', [Admin\AuthController::class, 'me'])->name('me');
+        Route::put('me/password', [Admin\AuthController::class, 'changePassword'])->name('me.password');
+
+        Route::middleware(EnsurePasswordChanged::class)->group(function () {
+            Route::get('dashboard', fn () => response()->json(['data' => []]))->name('dashboard');
+        });
+    });
+});

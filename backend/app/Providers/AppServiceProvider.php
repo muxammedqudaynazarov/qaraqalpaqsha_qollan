@@ -23,6 +23,11 @@ class AppServiceProvider extends ServiceProvider
             config('qollan.public_api_per_minute')
         )->by($request->ip()));
 
+        // Admin login: email + IP bo'yicha daqiqasiga 5 urinish (spec 6).
+        RateLimiter::for('admin-login', fn (Request $request) => Limit::perMinute(5)->by(
+            mb_strtolower((string) $request->input('email')).'|'.$request->ip()
+        ));
+
         // OpenAPI hujjati ochiq: mobil ilova va boshqa dasturchilar uchun (spec 5.1).
         Gate::define('viewApiDocs', fn ($user = null) => true);
 

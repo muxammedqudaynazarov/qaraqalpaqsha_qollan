@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Language;
+use Illuminate\Http\Middleware\TrustProxies;
 
 it('limits public API requests per IP', function () {
     config(['qollan.public_api_per_minute' => 3]);
@@ -56,5 +57,5 @@ it('rate-limits each client separately when TRUSTED_PROXIES is set', function ()
 })->after(function () {
     putenv('TRUSTED_PROXIES');
     unset($_ENV['TRUSTED_PROXIES'], $_SERVER['TRUSTED_PROXIES']);
-    \Illuminate\Http\Middleware\TrustProxies::flushState();
+    TrustProxies::flushState();
 });

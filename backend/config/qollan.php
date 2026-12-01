@@ -7,6 +7,9 @@ return [
     // Ochiq GET javoblarini kesh qilish vaqti (soniya).
     'public_cache_seconds' => (int) env('PUBLIC_CACHE_SECONDS', 60),
 
+    // Frontend (Next.js) manzili: admin API CORS va cookie uchun.
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
+
     // Birinchi admin (seed): ikkalasi ham berilgan bo'lsa yaratiladi.
     'admin' => [
         'name' => env('ADMIN_NAME', 'Admin'),
