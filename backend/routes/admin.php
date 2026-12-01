@@ -18,6 +18,14 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
         Route::middleware(EnsurePasswordChanged::class)->group(function () {
             Route::get('dashboard', fn () => response()->json(['data' => []]))->name('dashboard');
 
+            Route::apiResource('languages', Admin\LanguageController::class)->parameters(['languages' => 'id']);
+            Route::apiResource('courses', Admin\CourseController::class)->parameters(['courses' => 'id']);
+            Route::apiResource('reference-groups', Admin\ReferenceGroupController::class)->parameters(['reference-groups' => 'id']);
+            Route::apiResource('sql-datasets', Admin\SqlDatasetController::class)->parameters(['sql-datasets' => 'id']);
+            Route::get('media', [Admin\MediaController::class, 'index'])->name('media.index');
+            Route::post('media', [Admin\MediaController::class, 'store'])->name('media.store');
+            Route::delete('media/{id}', [Admin\MediaController::class, 'destroy'])->whereNumber('id')->name('media.destroy');
+
             Route::get('content/{type}', [Admin\ContentController::class, 'index'])->name('content.index');
             Route::post('content/{type}', [Admin\ContentController::class, 'store'])->name('content.store');
             Route::get('content/{type}/{id}', [Admin\ContentController::class, 'show'])->whereNumber('id')->name('content.show');

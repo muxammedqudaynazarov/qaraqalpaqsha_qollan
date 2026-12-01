@@ -33,6 +33,8 @@ class AppServiceProvider extends ServiceProvider
             $type->modelClass()::observe(RevisionObserver::class);
         }
 
+        Gate::define('manage-structure', fn (User $user) => $user->is_active && $user->canReview());
+
         RateLimiter::for('public-api', fn (Request $request) => Limit::perMinute(
             config('qollan.public_api_per_minute')
         )->by($request->ip()));
