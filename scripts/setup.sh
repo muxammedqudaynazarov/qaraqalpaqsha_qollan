@@ -21,6 +21,8 @@ BACKEND="$ROOT/backend"
 FRONTEND="$ROOT/frontend"
 ENV_FILE="$BACKEND/.env"
 
+trap 'printf "\033[31mXato:\033[0m %s-qatorda to%sxtadi: %s\n" "$LINENO" "'"'"'" "$BASH_COMMAND" >&2' ERR
+
 step() { printf "\n\033[1m==> %s\033[0m\n" "$1"; }
 die()  { printf "\033[31mXato:\033[0m %s\n" "$1" >&2; exit 1; }
 
@@ -141,7 +143,7 @@ if [ "$MODE" = prod ]; then composer install --no-dev --optimize-autoloader --no
 else composer install --no-progress; fi
 
 [ -n "$(get_env "$ENV_FILE" APP_KEY)" ] || php artisan key:generate --force
-php artisan optimize:clear >/dev/null   # eski (masalan prod) keshlar qolib ketmasin
+php artisan config:clear   # yangi .env o'qilsin (bazaga tegmaydi — jadvallar hali bo'lmasligi mumkin)
 php artisan migrate --force
 
 languages=$(PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -tAc "SELECT count(*) FROM languages")
@@ -155,11 +157,14 @@ fi
 php artisan storage:link >/dev/null 2>&1 || true
 
 if [ "$MODE" = prod ]; then
+  php artisan optimize:clear
   php artisan optimize
   if [ "$(id -u)" = 0 ] && id www-data >/dev/null 2>&1; then
     chown -R www-data:www-data storage bootstrap/cache
     chown www-data:www-data "$ENV_FILE"   # PHP-FPM o'qiy olishi uchun (600 — boshqalar o'qiy olmaydi)
   fi
+else
+  php artisan optimize:clear   # eski (masalan prod) keshlar qolib ketmasin
 fi
 
 # --- 5. Next.js ------------------------------------------------------------------
