@@ -1,9 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\V1;
+use App\Http\Middleware\PublicCacheHeaders;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->name('v1.')->group(function () {
+Route::prefix('v1')->name('v1.')->middleware(['throttle:public-api', PublicCacheHeaders::class])->group(function () {
     Route::get('health', fn () => response()->json(['status' => 'ok']))->name('health');
 
     Route::get('home', V1\HomeController::class)->name('home');
