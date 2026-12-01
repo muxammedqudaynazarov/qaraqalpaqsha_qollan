@@ -1,6 +1,6 @@
 # qollan.uz — loyiha dizayni
 
-Sana: 2026-12-01 · Holat: tasdiqlash kutilmoqda
+Sana: 2026-12-01 · Holat: tasdiqlangan (kod ishga tushirish, MySQL sandbox va JS xavfsizligi qo'shilgan holda)
 
 ## 1. Maqsad va nima uchun
 
@@ -25,17 +25,25 @@ ranglari sokinroq qilinadi (7-bo'lim).
 - SEO: sahifalar serverda render qilinadi, `sitemap.xml`, `robots.txt`, meta va OpenGraph teglar,
   ASCII slug'lar.
 - HTML/CSS/JS misollari uchun brauzer ichida "Ózińiz sınap kóriń" (xavfsiz iframe).
+- C, C++, C#, Python, PHP, Node.js kodini serverda haqiqiy ishga tushirish (izolyatsiyalangan
+  "runner" servisi, 5.6-bo'lim).
+- SQL so'rovlarini haqiqiy MySQL'da bajarib ko'rish (alohida SQL sandbox, 5.7-bo'lim).
+  Saytning o'z ma'lumotlari PostgreSQL'da qoladi — bu ikki baza bir-biriga ulanmaydi.
 
 **Maqsad emas (1-versiyada yo'q)**
 - Forum (o'rniga Telegram havolasi).
 - O'quvchilar uchun ro'yxatdan o'tish, progress saqlash, izohlar. Login faqat xodimlar uchun.
-- PHP/C#/C++/Python kodini serverda ishga tushirish (muallif yozgan "Nátiyje" ko'rsatiladi).
+- Foydalanuvchi kodini havola orqali ulashish (share link) — 1-versiyada yo'q, chunki bu
+  playground'ni XSS/fishing uchun ishlatish yo'lini ochadi (keyin alohida domen bilan qo'shiladi).
+- Kodni avtomatik baholash (online judge: testlar bilan tekshirish) — keyingi versiyada.
 - Kirill yozuvi (UI matnlari bitta faylda yig'iladi, keyin qo'shish oson bo'ladi).
 - Mobil ilovaning o'zi, to'lovlar, reklama, kontentni fayldan ommaviy import qilish.
 
 **Anti-maqsadlar (texnik ishlasa ham muvaffaqiyatsizlik hisoblanadi)**
 - Volontyor yozgan kontent tekshiruvsiz nashr bo'lishi.
 - Volontyor kiritgan HTML orqali XSS.
+- Foydalanuvchi kodi (server runner, SQL sandbox, JS oynasi) orqali serverga, bazaga, boshqa
+  foydalanuvchilarga yoki sayt sessiyalariga kirish; serverni bepul hisoblash resursi sifatida suiiste'mol qilish.
 - Kontentning yo'qolishi (tahrir tarixi saqlanmasligi).
 - Sahifalar Google'da indekslanmasligi yoki sekin ochilishi.
 
@@ -52,6 +60,11 @@ ranglari sokinroq qilinadi (7-bo'lim).
 | Sokin ranglar | Foydalanuvchi |
 | Domen: qollan.uz (sayt), api.qollan.uz (API) | Domen — foydalanuvchi; subdomen — mening taklifim |
 | Hammasi Docker Compose'da, istalgan VPS'ga | Mening taklifim |
+| C, C++, C#, Python (va PHP, Node.js) kodini serverda ishga tushirish | Foydalanuvchi |
+| SQL mashqlari uchun alohida MySQL | Foydalanuvchi |
+| C# uchun Mono o'rniga .NET SDK | Mening taklifim: Mono'ning `mcs` kompilyatori faqat C# 6 gacha to'liq, C# 7 qisman; Mono 2024-yilda WineHQ'ga topshirilgan. .NET — zamonaviy C# |
+| Runner: o'zimizning kichik servis + Docker + gVisor (`runsc`) | Mening taklifim (4-bo'lim, runner yondashuvlari) |
+| JS oynasi: `sandbox` iframe + CSP + sikl himoyasi | Foydalanuvchi xavfsizlikni talab qildi; tafsilotlar — mening taklifim |
 
 UI tili: qoraqalpoq (lotin): á, ǵ, ı, ń, ó, ú harflari bilan. Shriftlar `latin-ext` subset bilan yuklanadi.
 
@@ -66,12 +79,24 @@ UI tili: qoraqalpoq (lotin): á, ǵ, ı, ń, ó, ú harflari bilan. Shriftlar `l
    Rad etildi: sayt trafikni asosan qidiruvdan oladi.
 4. **Markdown fayllar + statik generator** — rad etildi: kontentni volontyorlar admin panel orqali kiritadi.
 
+**Kodni ishga tushirish (runner) yondashuvlari**
+1. **O'zimizning runner servisi + Docker + gVisor** — tanlandi. Har bir run uchun yangi
+   konteyner gVisor (foydalanuvchi maydonidagi yadro) ostida, tarmoqsiz, limitlar bilan.
+   Imtiyozli (privileged) konteyner kerak emas, tillar konfiguratsiya orqali qo'shiladi.
+2. **Piston (MIT)** — tayyor, lekin `isolate` uchun API konteyneri privileged rejimda ishlaydi
+   (konteyner buzilsa, xost xavf ostida), MySQL qo'llamaydi, loyiha faolligi past.
+3. **Judge0** — kuchli, lekin GPL-3, og'ir (bir nechta servis) va bizga kerak bo'lmagan
+   online-judge funksiyalari ko'p.
+4. **Brauzerda (WebAssembly: Pyodide, sql.js)** — server xavfi yo'q, lekin MySQL dialekti,
+   C#/C++ to'liq kompilyatorlari yo'q. Rad etildi: foydalanuvchi haqiqiy MySQL/gcc/C# so'radi.
+
 ## 5. Arxitektura
 
 ```
 repo/
   backend/    Laravel 12, PHP 8.3+, PostgreSQL
   frontend/   Next.js (App Router), TypeScript, Tailwind CSS
+  runner/     kod ishga tushirish servisi (Node.js/TypeScript) + til image'lari
   docker/     docker-compose (dev va prod), Caddy/Nginx konfiguratsiyasi
   docs/       dizayn va rejalar
 ```
@@ -79,7 +104,14 @@ repo/
 ```
 Brauzer ──► qollan.uz (Next.js) ──server-side fetch──► api.qollan.uz/api/v1 (Laravel) ──► PostgreSQL
    │                                                          ▲
-   └── /admin (React, brauzerda) ──cookie (Sanctum SPA)───────┘ /api/admin
+   ├── /admin (React, brauzerda) ──cookie (Sanctum SPA)───────┘ /api/admin
+   ├── JS oynasi: <iframe sandbox> (faqat brauzerda, serverga tegmaydi)
+   └── "Iske túsiriw" ──► POST /api/v1/run ──► Laravel (limit, Turnstile, navbat)
+                                                    │ ichki tarmoq + maxfiy kalit
+                                                    ▼
+                                    runner servisi (alohida xost tavsiya etiladi)
+                                     ├── har run: yangi konteyner, gVisor, tarmoqsiz
+                                     └── SQL: alohida MySQL (faqat runner ko'radi)
 Mobil ilova (kelajakda) ───────────────────────────────────► /api/v1
 Laravel (kontent nashr qilinganda) ──POST /api/revalidate──► Next.js (kesh yangilanadi)
 ```
@@ -127,6 +159,8 @@ topshiriqlar, statik sahifalar): `status` (`draft` | `in_review` | `published`),
 | `media` | path, original_name, mime, size, width, height, uploaded_by |
 | `revisions` | polimorf (revisionable_type, revisionable_id), snapshot (JSONB), user_id, created_at — har saqlashda yoziladi |
 | `settings` | key, value (telegram_url, sayt tavsifi, bosh sahifa matnlari) |
+| `sql_datasets` | slug, title, description, setup_sql (MySQL uchun CREATE TABLE + INSERT), is_active — SQL misollari shu ma'lumotlar to'plami ustida ishlaydi (masalan "kitapxana") |
+| `code_runs` | language, ip_hash, status, duration_ms, created_at — faqat statistika va suiiste'molni kuzatish uchun (kodning o'zi saqlanmaydi) |
 
 Slug'lar: unikal (kurs ichida dars, til ichida yozuv), qoraqalpoq harflari ASCII'ga o'giriladi.
 
@@ -169,7 +203,14 @@ GET /api/v1/recipes?language=  ·  GET /api/v1/recipes/{slug}
 GET /api/v1/tasks?language=&difficulty=  ·  GET /api/v1/tasks/{slug}
 GET /api/v1/pages/{slug}
 GET /api/v1/search?q=&type=
+GET  /api/v1/run/languages                         ishga tushirish mumkin bo'lgan tillar va versiyalar
+POST /api/v1/run          {language, code, stdin, turnstile_token}
+POST /api/v1/sql/run      {dataset, sql, turnstile_token}
+GET  /api/v1/sql/datasets/{slug}                   jadvallar tuzilmasi (o'quvchiga ko'rsatish uchun)
 ```
+
+`/run` va `/sql/run` — yagona yozish endpoint'lari: IP bo'yicha qattiq limit, Turnstile tekshiruvi
+(prod'da yoqilgan, mobil ilova uchun keyin alohida kalit), javob sinxron (navbatda kutib, natijani qaytaradi).
 
 Admin API (`/api/admin`): login/logout/me, har bir kontent turi uchun CRUD, `submit`,
 `approve`, `reject`, `unpublish` amallari, `media` yuklash, `revisions` ko'rish/tiklash,
@@ -188,6 +229,7 @@ Admin API (`/api/admin`): login/logout/me, har bir kontent turi uchun CRUD, `sub
 /retseptler  ·  /retseptler/[slug]
 /amaliyat  ·  /amaliyat/[slug]
 /izlew?q=
+/redaktor                                 kod redaktori (barcha runner tillari + SQL)
 /[page]                                   statik sahifalar (haqqinda, jardem…)
 /sitemap.xml  ·  /robots.txt  ·  /api/revalidate
 ```
@@ -195,7 +237,12 @@ Admin API (`/api/admin`): login/logout/me, har bir kontent turi uchun CRUD, `sub
 - Kontent HTML'i `html-react-parser` bilan React'ga aylantiriladi: kod bloklari serverda
   **Shiki** bilan ranglanadi (brauzerga JS yuborilmaydi); `data-runnable` belgili HTML/CSS/JS
   bloklari yoniga "Ózińiz sınap kóriń" tugmasi qo'yiladi → modal: CodeMirror muharriri +
-  `<iframe sandbox="allow-scripts" srcdoc>` natija. `div[data-type="output"]` — "Nátiyje" bloki.
+  `<iframe sandbox="allow-scripts" srcdoc>` natija (5.8). `div[data-type="output"]` — "Nátiyje" bloki.
+- `data-runnable` belgili C/C++/C#/Python/PHP/Node.js bloklari: "Iske túsiriw" → modal:
+  CodeMirror (kodni o'zgartirish mumkin) + stdin maydoni + natija paneli → `POST /api/v1/run`.
+- `language-sql` + `data-dataset="kitapxana"` bloklari: "Sorawdı orınlaw" → jadval tuzilmasi
+  ko'rinadi, natija jadval ko'rinishida → `POST /api/v1/sql/run`.
+- Alohida "Kod redaktorı" sahifasi `/redaktor` (til tanlash, bo'sh muharrir, xuddi shu runner).
 - Barcha UI matnlari bitta faylda (`frontend/src/lib/i18n/kaa.ts`) — qoraqalpoq tilini biluvchi
   odam tekshirishi va keyin Kirill qo'shilishi oson bo'ladi.
 
@@ -205,15 +252,84 @@ va tahrirlash sahifasi, tekshiruv navbati, versiyalar tarixi, media kutubxonasi,
 foydalanuvchilar, sozlamalar. Ma'lumot olish: TanStack Query.
 
 **TipTap muharriri**: sarlavhalar, ro'yxatlar, havola, qalin/kursiv/inline code, jadval, rasm
-(media kutubxonasidan), kod bloki (til tanlash + "ishga tushiriladigan" belgisi),
+(media kutubxonasidan), kod bloki (til tanlash + "ishga tushiriladigan" belgisi + SQL uchun
+dataset tanlash + JS uchun "tarmoqqa ruxsat" belgisi),
 "Nátiyje" bloki, "Eskertpe"/"Keńes" bloklari, "Tapsırma" bloki (yechimi `<details>` ichida
 yashirin). Natija HTML ko'rinishida backend'ga yuboriladi.
 
 Bosh sahifadagi "Kóp izlenetuǵın" havolalari va Telegram manzili `settings` dan olinadi.
 
+### 5.6 Server kodni ishga tushirish (runner)
+
+**Tillar (1-versiya)** — har biri alohida Docker image, konfiguratsiya fayli orqali:
+
+| Til | Image ichidagi vosita | Kompilyatsiya / ishga tushirish |
+|---|---|---|
+| C | gcc | `gcc -O2 -std=c17 main.c -o main -lm` → `./main` |
+| C++ | g++ | `g++ -O2 -std=c++20 main.cpp -o main` → `./main` |
+| C# | .NET SDK (LTS) | Roslyn `csc` bilan bitta faylni kompilyatsiya → `dotnet main.dll` |
+| Python | python3 | `python3 -B main.py` |
+| PHP | php-cli | `php main.php` |
+| JavaScript | Node.js (LTS) | `node main.js` |
+
+**Bitta run qanday ishlaydi**
+1. Laravel so'rovni tekshiradi (til ro'yxatda bormi, kod ≤ 64 KB, stdin ≤ 16 KB, limit, Turnstile)
+   va runner'ga ichki tarmoq orqali maxfiy kalit (HMAC) bilan yuboradi.
+2. Runner navbatga qo'yadi (bir vaqtda ko'pi bilan N ta run, navbat to'lsa — "band" javobi).
+3. Har run uchun **yangi konteyner**: `--runtime=runsc` (gVisor), `--network=none`,
+   `--read-only` root, `/tmp` va ish papkasi `tmpfs` (≤ 64 MB, `noexec` emas faqat ish papkasida),
+   `--memory=256m` (swap yo'q), `--cpus=0.5`, `--pids-limit=64`, `--cap-drop=ALL`,
+   `--security-opt=no-new-privileges`, `--user=65534` (nobody), `ulimit` (fayl hajmi, ochiq fayllar).
+4. Vaqt limiti: kompilyatsiya ≤ 10 s, ishga tushirish ≤ 5 s (wall), oshsa — konteyner o'ldiriladi.
+5. stdout/stderr har biri ≤ 64 KB gacha kesiladi; javob: stdout, stderr, exit code, vaqt,
+   "vaqt tugadi" / "xotira yetmadi" belgilari.
+6. Konteyner va uning fayllari darhol o'chiriladi. Kod saqlanmaydi (faqat `code_runs` statistikasi).
+
+**Izolyatsiya darajalari**: gVisor (xost yadrosiga to'g'ridan-to'g'ri syscall yo'q) → tarmoqsiz
+konteyner → resurs limitlari → runner servisining o'zi foydalanuvchi kodini bajarmaydi, faqat
+konteyner ochadi → runner xosti alohida VPS bo'lishi tavsiya etiladi (unda saytning bazasi va
+maxfiy kalitlari yo'q). Runner faqat ichki tarmoqdan yoki IP allowlist + HMAC orqali qabul qiladi.
+Dev muhitida gVisor bo'lmasa `runc` bilan ishlaydi va ogohlantirish chiqaradi.
+
+### 5.7 SQL sandbox (MySQL)
+- Alohida MySQL 8.4 konteyneri, faqat runner ko'radi; internetga va PostgreSQL'ga ulanmaydi.
+- Har run uchun: admin ulanishi `s_<tasodifiy>` bazasini va `u_<tasodifiy>` foydalanuvchisini
+  yaratadi (faqat shu bazaga: SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX,
+  CREATE VIEW, SHOW VIEW, CREATE TEMPORARY TABLES), tanlangan `sql_datasets.setup_sql` ni yuklaydi,
+  keyin o'quvchining SQL'i shu foydalanuvchi nomidan bajariladi va oxirida baza ham, foydalanuvchi ham o'chiriladi.
+- Taqiqlangan imtiyozlar: FILE, PROCESS, SUPER, CREATE USER, CREATE ROUTINE, EVENT, TRIGGER.
+  Server sozlamalari: `local_infile=0`, `secure_file_priv=NULL` (fayl o'qish/yozish o'chiq).
+- Limitlar: `max_execution_time=3000`, umumiy wall vaqt 5 s (oshsa `KILL`), har bir natija
+  ≤ 500 qator, `cte_max_recursion_depth=1000`, foydalanuvchiga `MAX_USER_CONNECTIONS 1`,
+  MySQL konteyneriga xotira/CPU limiti, eskirgan `s_*` bazalarni tozalovchi fon vazifasi.
+- Natija: har bir so'rov uchun ustunlar + qatorlar yoki "N qator o'zgardi" yoki xato matni.
+
+### 5.8 JS oynasi ("Ózińiz sınap kóriń") xavfsizligi
+- Kod faqat `<iframe sandbox="allow-scripts" srcdoc>` ichida ishlaydi. `allow-same-origin`
+  **berilmaydi** → iframe "opaque" origin'da: qollan.uz cookie'lari, localStorage, admin sessiyasi,
+  asosiy sahifa DOM'iga kirish yo'q. `allow-top-navigation`, `allow-popups`, `allow-forms`,
+  `allow-modals`, `allow-downloads` berilmaydi (sahifani boshqa saytga yo'naltirish, oyna ochish,
+  fishing imkoni yo'q). `alert/confirm/prompt` va `console` o'zimizning konsol paneliga yo'naltiriladi.
+- iframe ichida CSP: `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline';
+  img-src data: blob:; connect-src 'none'` — tashqariga so'rov yo'q. `fetch()` darslari uchun
+  muharrir blokni `data-network="true"` deb belgilasa, faqat `connect-src https:` ochiladi.
+- iframe'dan kelgan `postMessage` faqat `event.source === iframe.contentWindow` bo'lsa qabul
+  qilinadi, sxema tekshiriladi, konsol chiqishi faqat matn sifatida (`textContent`) ko'rsatiladi.
+- Cheksiz sikl himoyasi: kod ishga tushishdan oldin `for/while/do` sikllariga vaqt tekshiruvi
+  qo'shiladi (acorn parser bilan); 3 s dan oshsa to'xtatiladi; "Toqtatıw" tugmasi iframe'ni butunlay qayta yaratadi.
+- Foydalanuvchi kodi havola orqali ulashilmaydi (1-versiya) → saqlangan/yansitilgan XSS yo'li yo'q.
+- Asosiy saytda xavfsizlik sarlavhalari: CSP (nonce bilan `script-src`, `object-src 'none'`,
+  `base-uri 'self'`, `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (kamera, mikrofon,
+  geolokatsiya o'chiq), HSTS.
+
 ## 6. Deploy va xavfsizlik
-- Docker Compose: `postgres`, `backend` (php-fpm + nginx), `frontend` (Next.js standalone),
-  `caddy` (avtomatik HTTPS, qollan.uz → frontend, api.qollan.uz → backend).
+- Docker Compose: `postgres`, `redis` (navbat, kesh, limitlar), `backend` (php-fpm + nginx),
+  `frontend` (Next.js standalone), `caddy` (avtomatik HTTPS, qollan.uz → frontend,
+  api.qollan.uz → backend). Runner uchun alohida compose: `runner` + `mysql-sandbox` + til image'lari;
+  runner xostida Docker + gVisor (`runsc`) o'rnatilgan bo'lishi kerak.
+- Bitta VPS'da ham ishlaydi (runner gVisor bilan), lekin prod uchun runner'ni ikkinchi kichik VPS'ga
+  qo'yish tavsiya etiladi.
 - Kundalik `pg_dump` zaxira nusxasi alohida volume'ga; tiklash yo'riqnomasi README'da.
 - Cloudflare: DNS uchun ishlatiladi. Proksi (DDoS himoyasi) server chet elda bo'lsa yoqiladi;
   server O'zbekistonda (TAS-IX) bo'lsa, faqat hujum paytida yoqiladi. Hosting joyi deploy paytida hal qilinadi.
@@ -234,8 +350,14 @@ qoralamasi, `.env` dagi ma'lumotlar bilan birinchi admin foydalanuvchi.
 
 ## 9. Testlar
 - Backend: Pest feature testlari — har bir ochiq endpoint (faqat nashr qilingan kontent qaytadi),
-  rollar va policy'lar, holat o'tishlari, HTML tozalash (XSS urinishlari), qidiruv normallashtirish.
-- Frontend: Vitest — slug/normallashtirish va kontent parser'i; build va typecheck CI'da.
+  rollar va policy'lar, holat o'tishlari, HTML tozalash (XSS urinishlari), qidiruv normallashtirish,
+  `/run` limitlari va validatsiyasi (runner soxta HTTP bilan).
+- Runner: Vitest + haqiqiy Docker bilan integratsion testlar — har bir til "salom dunyo",
+  cheksiz sikl (vaqt tugashi), fork-bomba (pids limiti), katta xotira, tarmoqqa ulanish urinishi,
+  fayl tizimiga yozish urinishi, katta chiqish (kesilishi); SQL: `INTO OUTFILE`, `LOAD DATA`,
+  boshqa bazaga kirish, `SLEEP()` — hammasi rad etilishi/to'xtatilishi kerak.
+- Frontend: Vitest — slug/normallashtirish, kontent parser'i, sikl himoyasi transformatsiyasi;
+  build va typecheck CI'da.
 
 ## 10. Quruvchiga qoldirilgan qarorlar
 Paketlarning aniq versiyalari, Docker image tafsilotlari, limit raqamlari, admin panel UI
