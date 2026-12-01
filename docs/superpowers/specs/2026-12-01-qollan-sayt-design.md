@@ -94,7 +94,7 @@ UI tili: qoraqalpoq (lotin): á, ǵ, ı, ń, ó, ú harflari bilan. Shriftlar `l
 
 ```
 repo/
-  backend/    Laravel 12, PHP 8.3+, PostgreSQL
+  backend/    Laravel 13, PHP 8.3+, PostgreSQL
   frontend/   Next.js (App Router), TypeScript, Tailwind CSS
   runner/     kod ishga tushirish servisi (Node.js/TypeScript) + til image'lari
   docker/     docker-compose (dev va prod), Caddy/Nginx konfiguratsiyasi
@@ -159,7 +159,7 @@ topshiriqlar, statik sahifalar): `status` (`draft` | `in_review` | `published`),
 | `media` | path, original_name, mime, size, width, height, uploaded_by |
 | `revisions` | polimorf (revisionable_type, revisionable_id), snapshot (JSONB), user_id, created_at — har saqlashda yoziladi |
 | `settings` | key, value (telegram_url, sayt tavsifi, bosh sahifa matnlari) |
-| `sql_datasets` | slug, title, description, setup_sql (MySQL uchun CREATE TABLE + INSERT), is_active — SQL misollari shu ma'lumotlar to'plami ustida ishlaydi (masalan "kitapxana") |
+| `sql_datasets` | slug, title, description, setup_sql (MySQL uchun CREATE TABLE + INSERT), is_active — har bir mavzu uchun jadval(lar), masalan `student` |
 | `code_runs` | language, ip_hash, status, duration_ms, created_at — faqat statistika va suiiste'molni kuzatish uchun (kodning o'zi saqlanmaydi) |
 
 Slug'lar: unikal (kurs ichida dars, til ichida yozuv), qoraqalpoq harflari ASCII'ga o'giriladi.
@@ -205,7 +205,8 @@ GET /api/v1/pages/{slug}
 GET /api/v1/search?q=&type=
 GET  /api/v1/run/languages                         ishga tushirish mumkin bo'lgan tillar va versiyalar
 POST /api/v1/run          {language, code, stdin, turnstile_token}
-POST /api/v1/sql/run      {dataset, sql, turnstile_token}
+POST /api/v1/sql/run      {dataset, sql, sandbox_token?, turnstile_token} → natija + sandbox_token
+POST /api/v1/sql/reset    {sandbox_token}                       nusxani asl holiga qaytarish
 GET  /api/v1/sql/datasets/{slug}                   jadvallar tuzilmasi (o'quvchiga ko'rsatish uchun)
 ```
 
@@ -240,7 +241,7 @@ Admin API (`/api/admin`): login/logout/me, har bir kontent turi uchun CRUD, `sub
   `<iframe sandbox="allow-scripts" srcdoc>` natija (5.8). `div[data-type="output"]` — "Nátiyje" bloki.
 - `data-runnable` belgili C/C++/C#/Python/PHP/Node.js bloklari: "Iske túsiriw" → modal:
   CodeMirror (kodni o'zgartirish mumkin) + stdin maydoni + natija paneli → `POST /api/v1/run`.
-- `language-sql` + `data-dataset="kitapxana"` bloklari: "Sorawdı orınlaw" → jadval tuzilmasi
+- `language-sql` + `data-dataset="student"` bloklari: "Sorawdı orınlaw" → jadval tuzilmasi
   ko'rinadi, natija jadval ko'rinishida → `POST /api/v1/sql/run`.
 - Alohida "Kod redaktorı" sahifasi `/redaktor` (til tanlash, bo'sh muharrir, xuddi shu runner).
 - Barcha UI matnlari bitta faylda (`frontend/src/lib/i18n/kaa.ts`) — qoraqalpoq tilini biluvchi
@@ -293,10 +294,16 @@ Dev muhitida gVisor bo'lmasa `runc` bilan ishlaydi va ogohlantirish chiqaradi.
 
 ### 5.7 SQL sandbox (MySQL)
 - Alohida MySQL 8.4 konteyneri, faqat runner ko'radi; internetga va PostgreSQL'ga ulanmaydi.
-- Har run uchun: admin ulanishi `s_<tasodifiy>` bazasini va `u_<tasodifiy>` foydalanuvchisini
-  yaratadi (faqat shu bazaga: SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX,
-  CREATE VIEW, SHOW VIEW, CREATE TEMPORARY TABLES), tanlangan `sql_datasets.setup_sql` ni yuklaydi,
-  keyin o'quvchining SQL'i shu foydalanuvchi nomidan bajariladi va oxirida baza ham, foydalanuvchi ham o'chiriladi.
+- Har bir mavzuning o'z jadvali bor (masalan `student`): uning asl tavsifi (`setup_sql`)
+  **PostgreSQL**'dagi `sql_datasets` jadvalida saqlanadi. MySQL'da hech qanday doimiy ma'lumot yo'q.
+- **O'quvchi sessiyasi**: birinchi so'rovda admin ulanishi `s_<tasodifiy>` bazasini va
+  `u_<tasodifiy>` foydalanuvchisini yaratadi (faqat shu bazaga: SELECT, INSERT, UPDATE, DELETE,
+  CREATE, DROP, ALTER, INDEX, CREATE VIEW, SHOW VIEW, CREATE TEMPORARY TABLES) va dataset'ni
+  yuklaydi; brauzerga tasodifiy `sandbox_token` qaytadi. Keyingi so'rovlar (shu token bilan)
+  o'sha nusxada ishlaydi — o'quvchi `student` ustida xohlagan amalni bajaradi, lekin faqat
+  o'z nusxasini o'zgartiradi. "Qayta tiklaw" — nusxani asl holiga qaytaradi.
+  15 daqiqa harakatsizlikdan keyin baza va foydalanuvchi avtomatik o'chiriladi.
+  Bir IP uchun bir vaqtda ko'pi bilan 3 ta sessiya.
 - Taqiqlangan imtiyozlar: FILE, PROCESS, SUPER, CREATE USER, CREATE ROUTINE, EVENT, TRIGGER.
   Server sozlamalari: `local_infile=0`, `secure_file_priv=NULL` (fayl o'qish/yozish o'chiq).
 - Limitlar: `max_execution_time=3000`, umumiy wall vaqt 5 s (oshsa `KILL`), har bir natija
