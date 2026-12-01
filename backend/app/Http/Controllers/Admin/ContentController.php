@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\ContentStatus;
+use App\Enums\ContentType;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\Admin\ContentResource;
+use App\Models\ReferenceEntry;
+use App\Models\ReferenceGroup;
+use App\Support\ContentSanitizer;
+use App\Support\PublicContent;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+/** Barcha kontent turlari uchun yagona CRUD (spec 5.4 admin, reja Task 4). */
+class ContentController extends Controller
+{
+    public function index(Request $request, ContentType $type): AnonymousResourceCollection
+    {
+        $class = $type->modelClass();
+        $this->authorize('viewAny', $class);
+        $request->validate(['status' => ['nullable', Rule::enum(ContentStatus::class)]]);
+
+        $user = $request->user();
+        $items = $class::query()->with(['author', 'reviewer'])
+            ->when(! $user->canReview() || $request->boolean('mine'), fn (Builder $q) => $q->where('author_id', $user->id))
+            ->when($request->string('status')->value(), fn (Builder $q, string $s) => $q->where('status', $s))
+            ->when($request->string('language')->value(), fn (Builder $q, string $slug) => $type->filterByLanguage($q, $slug))
+            ->when($request->string('q')->value(), fn (Builder $q, string $term) => $q->where(
+                'title', 'ILIKE', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%'
+            ))
+            ->orderByDesc('updated_at')->orderByDesc('id')
+            ->paginate(PublicContent::perPage($request))
+            ->withQueryString();
+
+        return ContentResource::collection($items);
+    }
+
+    public function store(Request $request, ContentType $type): JsonResponse
+    {
+        $class = $type->modelClass();
+        $this->authorize('create', $class);
+        $data = $request->validate($type->rules(creating: true));
+
+        $model = new $class;
+        $model->author_id = $request->user()->id;
+        $model->status = ContentStatus::Draft;
+
+        return (new ContentResource($this->persist($request, $type, $model, $data)))
+            ->response()->setStatusCode(201);
+    }
+
+    public function show(ContentType $type, int $id): ContentResource
+    {
+        $model = $this->find($type, $id);
+        $this->authorize('view', $model);
+
+        return new ContentResource($model);
+    }
+
+    public function update(Request $request, ContentType $type, int $id): ContentResource
+    {
+        $model = $this->find($type, $id);
+        $this->authorize('update', $model);
+        $data = $request->validate($type->rules(creating: false));
+
+        if (! $request->user()->canReview()) {
+            unset($data['slug']); // mavjud manzilni faqat muharrir o'zgartiradi
+        }
+
+        return new ContentResource($this->persist($request, $type, $model, $data));
+    }
+
+    public function destroy(ContentType $type, int $id): Response
+    {
+        $model = $this->find($type, $id);
+        $this->authorize('delete', $model);
+        $model->delete();
+
+        return response()->noContent();
+    }
+
+    public static function find(ContentType $type, int $id): Model
+    {
+        return $type->modelClass()::with(['author', 'reviewer'])->findOrFail($id);
+    }
+
+    /** Maydonlarni to'ldiradi, HTML'ni tozalaydi, slug va bog'lanishlarni tekshirib saqlaydi. */
+    private function persist(Request $request, ContentType $type, Model $model, array $data): Model
+    {
+        foreach (['title', ...$type->fields()] as $field) {
+            if (array_key_exists($field, $data)) {
+                $model->{$field} = in_array($field, $type->htmlFields(), true)
+                    ? ContentSanitizer::clean($data[$field])
+                    : $data[$field];
+            }
+        }
+
+        if ($model instanceof ReferenceEntry && $model->isDirty('group_id')) {
+            $model->language_id = ReferenceGroup::whereKey($model->group_id)->value('language_id');
+        }
+
+        if (! empty($data['slug']) && $data['slug'] !== $model->slug) {
+            if ($model->isSlugTaken($data['slug'])) {
+                throw ValidationException::withMessages(['slug' => 'Bul mánzil (slug) bánt.']);
+            }
+            $model->slug = $data['slug'];
+        }
+
+        $this->guardRelatedEntries($model, $data);
+
+        DB::transaction(function () use ($type, $model, $data) {
+            $model->save();
+            foreach ($type->syncFields() as $input => $relation) {
+                if (array_key_exists($input, $data)) {
+                    $model->{$relation}()->sync($data[$input] ?? []);
+                }
+            }
+        });
+
+        return $model->fresh(['author', 'reviewer']);
+    }
+
+    private function guardRelatedEntries(Model $model, array $data): void
+    {
+        if (! $model instanceof ReferenceEntry || empty($data['related_ids'])) {
+            return;
+        }
+
+        $foreign = ReferenceEntry::whereIn('id', $data['related_ids'])
+            ->where('language_id', '!=', $model->language_id)->exists();
+
+        if ($foreign) {
+            throw ValidationException::withMessages(['related_ids' => 'Baylanıslı jazıwlar tek usı tilden bolıwı kerek.']);
+        }
+    }
+}

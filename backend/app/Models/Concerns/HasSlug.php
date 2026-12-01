@@ -31,14 +31,14 @@ trait HasSlug
         $base = $base !== '' ? $base : 'item';
         $slug = $base;
 
-        for ($i = 2; $this->slugTaken($slug); $i++) {
+        for ($i = 2; $this->isSlugTaken($slug); $i++) {
             $slug = "{$base}-{$i}";
         }
 
         return $slug;
     }
 
-    private function slugTaken(string $slug): bool
+    public function isSlugTaken(string $slug): bool
     {
         return $this->slugScope()
             ->where('slug', $slug)

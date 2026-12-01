@@ -17,6 +17,12 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
 
         Route::middleware(EnsurePasswordChanged::class)->group(function () {
             Route::get('dashboard', fn () => response()->json(['data' => []]))->name('dashboard');
+
+            Route::get('content/{type}', [Admin\ContentController::class, 'index'])->name('content.index');
+            Route::post('content/{type}', [Admin\ContentController::class, 'store'])->name('content.store');
+            Route::get('content/{type}/{id}', [Admin\ContentController::class, 'show'])->whereNumber('id')->name('content.show');
+            Route::put('content/{type}/{id}', [Admin\ContentController::class, 'update'])->whereNumber('id')->name('content.update');
+            Route::delete('content/{type}/{id}', [Admin\ContentController::class, 'destroy'])->whereNumber('id')->name('content.destroy');
         });
     });
 });

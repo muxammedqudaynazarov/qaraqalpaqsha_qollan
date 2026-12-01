@@ -8,7 +8,9 @@ use App\Models\Page;
 use App\Models\Recipe;
 use App\Models\ReferenceEntry;
 use App\Models\Task;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\Rule;
 
 /** Admin panelda boshqariladigan kontent turlari (URL: /api/admin/content/{type}). */
 enum ContentType: string
@@ -48,5 +50,87 @@ enum ContentType: string
     public function htmlFields(): array
     {
         return $this === self::Tasks ? ['body_html', 'solution_html'] : ['body_html'];
+    }
+
+    /** Sarlavha va slug'dan tashqari tahrirlanadigan ustunlar (ContentResource `fields` ham shular). */
+    public function fields(): array
+    {
+        return match ($this) {
+            self::Lessons => ['course_id', 'position', 'summary', 'body_html'],
+            self::ReferenceEntries => ['group_id', 'summary', 'syntax', 'body_html', 'browser_support', 'sort_order'],
+            self::Articles => ['excerpt', 'body_html', 'cover_media_id'],
+            self::Recipes => ['language_id', 'body_html'],
+            self::Tasks => ['language_id', 'difficulty', 'body_html', 'solution_html'],
+            self::Pages => ['body_html'],
+        };
+    }
+
+    /** Ko'p-ko'p bog'lanishlar: so'rov maydoni => model munosabati. */
+    public function syncFields(): array
+    {
+        return match ($this) {
+            self::ReferenceEntries => ['related_ids' => 'related'],
+            self::Articles => ['language_ids' => 'languages'],
+            default => [],
+        };
+    }
+
+    /** Yaratish ($creating) yoki tahrirlash uchun validatsiya qoidalari. */
+    public function rules(bool $creating): array
+    {
+        $required = $creating ? 'required' : 'sometimes';
+        $html = ['nullable', 'string', 'max:500000'];
+
+        $common = [
+            'title' => [$required, 'string', 'max:255'],
+            'slug' => [$this === self::Pages && $creating ? 'required' : 'nullable', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+            'body_html' => $html,
+        ];
+
+        return $common + match ($this) {
+            self::Lessons => [
+                'course_id' => [$required, 'integer', 'exists:courses,id'],
+                'position' => ['nullable', 'integer', 'min:0', 'max:10000'],
+                'summary' => ['nullable', 'string', 'max:500'],
+            ],
+            self::ReferenceEntries => [
+                'group_id' => [$required, 'integer', 'exists:reference_groups,id'],
+                'summary' => ['nullable', 'string', 'max:255'],
+                'syntax' => ['nullable', 'string', 'max:2000'],
+                'browser_support' => ['nullable', 'array'],
+                'browser_support.*' => ['string', 'in:full,partial,none'],
+                'sort_order' => ['nullable', 'integer'],
+                'related_ids' => ['nullable', 'array', 'max:20'],
+                'related_ids.*' => ['integer', 'exists:reference_entries,id'],
+            ],
+            self::Articles => [
+                'excerpt' => ['nullable', 'string', 'max:500'],
+                'cover_media_id' => ['nullable', 'integer', 'exists:media,id'],
+                'language_ids' => ['nullable', 'array', 'max:10'],
+                'language_ids.*' => ['integer', 'exists:languages,id'],
+            ],
+            self::Recipes => [
+                'language_id' => ['nullable', 'integer', 'exists:languages,id'],
+            ],
+            self::Tasks => [
+                'language_id' => ['nullable', 'integer', 'exists:languages,id'],
+                'difficulty' => [$required, Rule::enum(Difficulty::class)],
+                'solution_html' => $html,
+            ],
+            self::Pages => [],
+        };
+    }
+
+    /** Admin ro'yxatini til slug'i bo'yicha filtrlash. */
+    public function filterByLanguage(Builder $query, string $slug): Builder
+    {
+        $bySlug = fn (Builder $q) => $q->where('slug', $slug);
+
+        return match ($this) {
+            self::Lessons => $query->whereHas('course.language', $bySlug),
+            self::ReferenceEntries, self::Recipes, self::Tasks => $query->whereHas('language', $bySlug),
+            self::Articles => $query->whereHas('languages', $bySlug),
+            self::Pages => $query,
+        };
     }
 }
