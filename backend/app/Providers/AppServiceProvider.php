@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Enums\ContentType;
+use App\Policies\ContentPolicy;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -19,6 +21,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        foreach (ContentType::cases() as $type) {
+            Gate::policy($type->modelClass(), ContentPolicy::class);
+        }
+
         RateLimiter::for('public-api', fn (Request $request) => Limit::perMinute(
             config('qollan.public_api_per_minute')
         )->by($request->ip()));

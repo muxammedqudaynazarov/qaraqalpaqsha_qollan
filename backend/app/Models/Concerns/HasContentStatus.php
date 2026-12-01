@@ -32,6 +32,9 @@ trait HasContentStatus
             'status' => ContentStatus::class,
             'published_at' => 'datetime',
         ]);
+
+        // Yangi kontent doim qoralama sifatida boshlanadi (DB standarti bilan bir xil).
+        $this->attributes['status'] ??= ContentStatus::Draft->value;
     }
 
     /** @return array<int, string|null> */

@@ -34,4 +34,15 @@ class User extends Authenticatable
             'must_change_password' => 'boolean',
         ];
     }
+
+    /** Muharrir yoki admin: kontentni tekshiradi va istalganini tahrirlaydi. */
+    public function canReview(): bool
+    {
+        return in_array($this->role, [Role::Admin, Role::Editor], true);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === Role::Admin;
+    }
 }
