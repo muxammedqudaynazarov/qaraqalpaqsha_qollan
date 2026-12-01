@@ -3,10 +3,12 @@
 namespace App\Models\Concerns;
 
 use App\Enums\ContentStatus;
+use App\Models\Revision;
 use App\Models\User;
 use App\Support\Kaa;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
  * Kontent modellari uchun umumiy holat, nashr vaqti va qidiruv matni (spec 5.2, 5.3).
@@ -46,6 +48,11 @@ trait HasContentStatus
             ->where($this->qualifyColumn('status'), ContentStatus::Published->value)
             ->whereNotNull($this->qualifyColumn('published_at'))
             ->where($this->qualifyColumn('published_at'), '<=', now());
+    }
+
+    public function revisions(): MorphMany
+    {
+        return $this->morphMany(Revision::class, 'revisionable');
     }
 
     public function author(): BelongsTo

@@ -3,10 +3,13 @@
 namespace App\Providers;
 
 use App\Enums\ContentType;
+use App\Models\User;
+use App\Observers\RevisionObserver;
 use App\Policies\ContentPolicy;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -21,8 +24,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Polimorf bog'lanishlarda klass nomi emas, barqaror kalit saqlanadi.
+        Relation::morphMap(['users' => User::class] + collect(ContentType::cases())
+            ->mapWithKeys(fn (ContentType $t) => [$t->value => $t->modelClass()])->all());
+
         foreach (ContentType::cases() as $type) {
             Gate::policy($type->modelClass(), ContentPolicy::class);
+            $type->modelClass()::observe(RevisionObserver::class);
         }
 
         RateLimiter::for('public-api', fn (Request $request) => Limit::perMinute(

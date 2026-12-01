@@ -23,6 +23,11 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
             Route::get('content/{type}/{id}', [Admin\ContentController::class, 'show'])->whereNumber('id')->name('content.show');
             Route::put('content/{type}/{id}', [Admin\ContentController::class, 'update'])->whereNumber('id')->name('content.update');
             Route::delete('content/{type}/{id}', [Admin\ContentController::class, 'destroy'])->whereNumber('id')->name('content.destroy');
+            Route::post('content/{type}/{id}/{action}', Admin\ContentWorkflowController::class)
+                ->whereNumber('id')->whereIn('action', Admin\ContentWorkflowController::actions())->name('content.action');
+            Route::get('content/{type}/{id}/revisions', [Admin\RevisionController::class, 'index'])->whereNumber('id')->name('content.revisions');
+            Route::post('content/{type}/{id}/revisions/{revision}/restore', [Admin\RevisionController::class, 'restore'])
+                ->whereNumber(['id', 'revision'])->name('content.revisions.restore');
         });
     });
 });
