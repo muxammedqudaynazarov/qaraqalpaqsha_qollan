@@ -59,3 +59,13 @@ it('rate-limits each client separately when TRUSTED_PROXIES is set', function ()
     unset($_ENV['TRUSTED_PROXIES'], $_SERVER['TRUSTED_PROXIES']);
     TrustProxies::flushState();
 });
+
+it('does not rate-limit the site\'s own server (RATE_LIMIT_EXEMPT_IPS)', function () {
+    config(['qollan.public_api_per_minute' => 1, 'qollan.rate_limit_exempt_ips' => ['127.0.0.1']]);
+
+    foreach (range(1, 3) as $_) {
+        $this->getJson('/api/v1/health')->assertOk();
+    }
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->getJson('/api/v1/health')->assertOk();
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->getJson('/api/v1/health')->assertTooManyRequests();
+});

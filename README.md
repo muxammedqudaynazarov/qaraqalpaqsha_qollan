@@ -9,7 +9,17 @@ Qoraqalpoq tilidagi dasturlash darsliklari va ma'lumotnomalari sayti.
 | `docs/superpowers/specs/` | Loyiha dizayni (spec) |
 | `docs/superpowers/plans/` | Bosqichlar rejalari |
 
-## Lokal ishga tushirish
+## Serverga o'rnatish
+
+To'liq qo'llanma: [docs/ORNATISH.md](docs/ORNATISH.md). Qisqacha:
+
+```bash
+bash scripts/check-requirements.sh      # kerakli dasturlarni tekshirish
+sudo SITE_URL=https://qollan.uz API_PUBLIC_URL=https://api.qollan.uz \
+     ADMIN_EMAIL=admin@qollan.uz ADMIN_PASSWORD='...' bash scripts/setup.sh prod
+```
+
+## Lokal ishga tushirish (qo'lda)
 
 Talablar: PHP 8.3+, Composer, PostgreSQL 16, Node.js 22.
 

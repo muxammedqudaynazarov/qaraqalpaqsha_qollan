@@ -1,0 +1,22 @@
+# Qollan — Next.js server (scripts/setup.sh prod tomonidan deploy/generated/ ga to'ldiriladi).
+[Unit]
+Description=Qollan frontend (Next.js)
+After=network.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__ROOT__/frontend/.next/standalone
+EnvironmentFile=__ROOT__/frontend/.env.production.local
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

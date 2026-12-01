@@ -4,6 +4,9 @@ return [
     // Ochiq API: bir IP dan daqiqasiga so'rovlar soni (spec 5.1).
     'public_api_per_minute' => (int) env('PUBLIC_API_PER_MINUTE', 120),
 
+    // Limitdan ozod IP'lar: saytning o'z serveri (Next.js SSR so'rovlari bitta IP'dan keladi).
+    'rate_limit_exempt_ips' => array_values(array_filter(array_map('trim', explode(',', (string) env('RATE_LIMIT_EXEMPT_IPS', ''))))),
+
     // Ochiq GET javoblarini kesh qilish vaqti (soniya).
     'public_cache_seconds' => (int) env('PUBLIC_CACHE_SECONDS', 60),
 

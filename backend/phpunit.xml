@@ -21,6 +21,16 @@
         <env name="APP_ENV" value="testing"/>
         <env name="DB_CONNECTION" value="pgsql"/>
         <env name="DB_DATABASE" value="qollan_test"/>
+        <!-- Testlar dasturchining .env sozlamalariga bog'liq bo'lmasin -->
+        <env name="APP_URL" value="http://localhost"/>
+        <env name="FRONTEND_URL" value="http://localhost:3000"/>
+        <env name="FRONTEND_REVALIDATE_URL" value=""/>
+        <env name="FRONTEND_REVALIDATE_SECRET" value=""/>
+        <env name="RATE_LIMIT_EXEMPT_IPS" value=""/>
+        <env name="TRUSTED_PROXIES" value=""/>
+        <env name="SANCTUM_STATEFUL_DOMAINS" value="localhost"/>
+        <env name="SESSION_DOMAIN" value=""/>
+        <env name="SESSION_SECURE_COOKIE" value="false"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

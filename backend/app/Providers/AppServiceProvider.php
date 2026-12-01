@@ -45,9 +45,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-users', fn (User $user) => $user->is_active && $user->isAdmin());
         Gate::define('manage-structure', fn (User $user) => $user->is_active && $user->canReview());
 
-        RateLimiter::for('public-api', fn (Request $request) => Limit::perMinute(
-            config('qollan.public_api_per_minute')
-        )->by($request->ip()));
+        RateLimiter::for('public-api', fn (Request $request) => in_array($request->ip(), config('qollan.rate_limit_exempt_ips'), true)
+            ? Limit::none()
+            : Limit::perMinute(config('qollan.public_api_per_minute'))->by($request->ip()));
 
         // Admin login: email + IP bo'yicha daqiqasiga 5 urinish (spec 6).
         RateLimiter::for('admin-login', fn (Request $request) => Limit::perMinute(5)->by(
