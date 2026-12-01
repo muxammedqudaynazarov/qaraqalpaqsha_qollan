@@ -15,15 +15,18 @@ const EXTENSIONS = { html: [html()], css: [css()], javascript: [javascript()] };
 
 export function Playground({ language, initialCode, network }: { language: SandboxLanguage; initialCode: string; network: boolean }) {
   const [code, setCode] = useState(initialCode);
-  // Birinchi ochilishda boshlang'ich kod darhol ishga tushadi.
+  // Birinchi ochilishda boshlang'ich kod darhol ishga tushadi. Hujjat iframe "ready" deganda yuboriladi.
   const [srcdoc, setSrcdoc] = useState<string | null>(() => buildSandboxDocument({ language, code: initialCode, network }));
+  const pending = useRef<string | null>(srcdoc);
   const [runId, setRunId] = useState(0);
   const [lines, setLines] = useState<Line[]>([]);
   const frame = useRef<HTMLIFrameElement>(null);
 
   const run = useCallback(() => {
     setLines([]);
-    setSrcdoc(buildSandboxDocument({ language, code, network }));
+    const doc = buildSandboxDocument({ language, code, network });
+    pending.current = doc;
+    setSrcdoc(doc);
     setRunId((n) => n + 1); // iframe har safar yangidan yaratiladi
   }, [language, code, network]);
 
@@ -32,6 +35,11 @@ export function Playground({ language, initialCode, network }: { language: Sandb
       // Faqat o'zimizning iframe'dan va faqat kutilgan sxemadagi xabarlar.
       if (!frame.current || event.source !== frame.current.contentWindow || !isSandboxMessage(event.data)) return;
       const { kind, level = "log", text } = event.data;
+      if (kind === "ready") {
+        // Opaque origin — aniq targetOrigin berib bo'lmaydi; xabar faqat shu iframe oynasiga ketadi.
+        frame.current.contentWindow?.postMessage({ kind: "render", html: pending.current ?? "" }, "*");
+        return;
+      }
       if (kind === "done") return;
       const shown = text.includes(LOOP_LIMIT_MESSAGE) ? t.playground.loopLimit : text;
       setLines((prev) => [...prev.slice(-199), { level: kind === "error" ? "error" : level, text: shown.slice(0, 2000) }]);
@@ -57,7 +65,7 @@ export function Playground({ language, initialCode, network }: { language: Sandb
           <div className="overflow-hidden rounded-xl border border-line bg-white">
             <div className="border-b border-line px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-subtle">{t.playground.result}</div>
             {srcdoc !== null && (
-              <iframe key={runId} ref={frame} title={t.playground.result} srcDoc={srcdoc} {...SANDBOX_ATTRS} className="h-56 w-full" />
+              <iframe key={runId} ref={frame} title={t.playground.result} src={network ? "/sandbox?net=1" : "/sandbox"} {...SANDBOX_ATTRS} className="h-56 w-full" />
             )}
           </div>
           <div className="rounded-xl border border-[#1e2b3f] bg-code">

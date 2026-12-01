@@ -1,6 +1,6 @@
-export type SandboxMessage = { kind: "log" | "error" | "done"; level?: "log" | "info" | "warn" | "error"; text: string };
+export type SandboxMessage = { kind: "ready" | "log" | "error" | "done"; level?: "log" | "info" | "warn" | "error"; text: string };
 
-const KINDS = new Set(["log", "error", "done"]);
+const KINDS = new Set(["ready", "log", "error", "done"]);
 const LEVELS = new Set(["log", "info", "warn", "error"]);
 
 /** iframe'dan kelgan xabar sxemasini tekshiradi; boshqa har qanday ma'lumot rad etiladi. */

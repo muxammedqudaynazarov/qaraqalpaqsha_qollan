@@ -6,6 +6,7 @@ describe("isSandboxMessage", () => {
     expect(isSandboxMessage({ kind: "log", level: "warn", text: "a" })).toBe(true);
     expect(isSandboxMessage({ kind: "error", text: "x" })).toBe(true);
     expect(isSandboxMessage({ kind: "done", text: "" })).toBe(true);
+    expect(isSandboxMessage({ kind: "ready", text: "" })).toBe(true);
   });
 
   it("rejects anything else", () => {
