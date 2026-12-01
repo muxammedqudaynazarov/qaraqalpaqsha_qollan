@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\ReferenceEntry;
+use App\Models\ReferenceGroup;
 use Database\Factories\Concerns\PublishesContent;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -14,7 +15,7 @@ class ReferenceEntryFactory extends Factory
     public function definition(): array
     {
         return [
-            'group_id' => \App\Models\ReferenceGroup::factory(),
+            'group_id' => ReferenceGroup::factory(),
             'title' => fake()->unique()->word(),
             'summary' => fake()->sentence(),
             'body_html' => '<p>'.fake()->paragraph().'</p>',

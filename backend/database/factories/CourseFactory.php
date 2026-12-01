@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Course;
+use App\Models\Language;
 use Database\Factories\Concerns\PublishesContent;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -14,7 +15,7 @@ class CourseFactory extends Factory
     public function definition(): array
     {
         return [
-            'language_id' => \App\Models\Language::factory(),
+            'language_id' => Language::factory(),
             'title' => fake()->unique()->sentence(3),
             'is_published' => true,
         ];

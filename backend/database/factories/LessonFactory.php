@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Course;
 use App\Models\Lesson;
 use Database\Factories\Concerns\PublishesContent;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -14,7 +15,7 @@ class LessonFactory extends Factory
     public function definition(): array
     {
         return [
-            'course_id' => \App\Models\Course::factory(),
+            'course_id' => Course::factory(),
             'title' => fake()->sentence(3),
             'summary' => fake()->sentence(),
             'body_html' => '<p>'.fake()->paragraph().'</p>',

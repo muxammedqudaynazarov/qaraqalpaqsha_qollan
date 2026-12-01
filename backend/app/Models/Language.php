@@ -23,12 +23,12 @@ class Language extends Model
 
     public function courses(): HasMany
     {
-        return $this->hasMany(Course::class)->orderBy('sort_order');
+        return $this->hasMany(Course::class);
     }
 
     public function referenceGroups(): HasMany
     {
-        return $this->hasMany(ReferenceGroup::class)->orderBy('sort_order');
+        return $this->hasMany(ReferenceGroup::class);
     }
 
     public function referenceEntries(): HasMany

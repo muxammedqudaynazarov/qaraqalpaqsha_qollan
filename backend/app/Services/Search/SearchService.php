@@ -8,6 +8,7 @@ use App\Models\Recipe;
 use App\Models\ReferenceEntry;
 use App\Models\Task;
 use App\Support\Kaa;
+use App\Support\PublicContent;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -61,40 +62,35 @@ class SearchService
     /** @return array<string, array{0: Closure(): Builder, 1: Closure(Model, float): SearchResult}> */
     private function sources(): array
     {
-        $visibleLanguage = fn (Builder $q) => $q->where('is_published', true);
-        $optionalLanguage = fn (Builder $q) => $q->where(fn (Builder $w) => $w
-            ->whereNull('language_id')
-            ->orWhereHas('language', $visibleLanguage));
-
         return [
             'lesson' => [
-                fn () => Lesson::published()->with('course')->whereHas('course', fn (Builder $q) => $q->visible()),
+                fn () => PublicContent::lessons()->with('course'),
                 fn (Lesson $l, float $s) => new SearchResult(
                     'lesson', $l->title, $this->snippet($l->summary, $l->body_html),
                     "/sabaqliqlar/{$l->course->slug}/{$l->slug}", $s,
                 ),
             ],
             'reference' => [
-                fn () => ReferenceEntry::published()->with('language')->whereHas('language', $visibleLanguage),
+                fn () => PublicContent::referenceEntries()->with('language'),
                 fn (ReferenceEntry $e, float $s) => new SearchResult(
                     'reference', $e->title, $this->snippet($e->summary, $e->body_html),
                     "/aniqlamaliqlar/{$e->language->slug}/{$e->slug}", $s,
                 ),
             ],
             'article' => [
-                fn () => Article::published(),
+                fn () => PublicContent::articles(),
                 fn (Article $a, float $s) => new SearchResult(
                     'article', $a->title, $this->snippet($a->excerpt, $a->body_html), "/maqalalar/{$a->slug}", $s,
                 ),
             ],
             'recipe' => [
-                fn () => $optionalLanguage(Recipe::published()),
+                fn () => PublicContent::recipes(),
                 fn (Recipe $r, float $s) => new SearchResult(
                     'recipe', $r->title, $this->snippet(null, $r->body_html), "/retseptler/{$r->slug}", $s,
                 ),
             ],
             'task' => [
-                fn () => $optionalLanguage(Task::published()),
+                fn () => PublicContent::tasks(),
                 fn (Task $t, float $s) => new SearchResult(
                     'task', $t->title, $this->snippet(null, $t->body_html), "/amaliyat/{$t->slug}", $s,
                 ),

@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Http\Resources\V1;
+
+use App\Models\ReferenceEntry;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** @mixin ReferenceEntry */
+class ReferenceEntryResource extends JsonResource
+{
+    public function __construct(ReferenceEntry $entry, private ?ReferenceEntry $prev = null, private ?ReferenceEntry $next = null)
+    {
+        parent::__construct($entry);
+    }
+
+    public function toArray(Request $request): array
+    {
+        $nav = fn (?ReferenceEntry $e) => $e ? ['slug' => $e->slug, 'title' => $e->title] : null;
+
+        return [
+            'slug' => $this->slug,
+            'title' => $this->title,
+            'summary' => $this->summary,
+            'syntax' => $this->syntax,
+            'body_html' => $this->body_html,
+            'browser_support' => $this->browser_support,
+            'group' => ['slug' => $this->group->slug, 'title' => $this->group->title],
+            'language' => LanguageResource::ref($this->language),
+            'related' => $this->related->map(fn ($r) => $nav($r))->values(),
+            'prev' => $nav($this->prev),
+            'next' => $nav($this->next),
+        ];
+    }
+}

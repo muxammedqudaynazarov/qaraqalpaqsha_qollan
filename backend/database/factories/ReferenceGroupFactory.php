@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Language;
 use App\Models\ReferenceGroup;
 use Database\Factories\Concerns\PublishesContent;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -14,7 +15,7 @@ class ReferenceGroupFactory extends Factory
     public function definition(): array
     {
         return [
-            'language_id' => \App\Models\Language::factory(),
+            'language_id' => Language::factory(),
             'title' => fake()->unique()->words(2, true),
         ];
     }

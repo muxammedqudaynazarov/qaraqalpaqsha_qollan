@@ -31,6 +31,6 @@ class Course extends Model
 
     public function lessons(): HasMany
     {
-        return $this->hasMany(Lesson::class)->orderBy('position')->orderBy('id');
+        return $this->hasMany(Lesson::class);
     }
 }
