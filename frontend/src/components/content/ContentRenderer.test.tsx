@@ -34,6 +34,10 @@ describe("renderContent", () => {
     expect(out).toContain("[&amp;_pre]:[overflow-wrap:anywhere]");
   });
 
+  it("keeps the alignment chosen in the editor", async () => {
+    expect(await render('<p data-align="center">Orta</p>')).toContain('data-align="center"');
+  });
+
   it("marks server languages as coming soon", async () => {
     const out = await render('<pre><code class="language-cpp" data-runnable="true">int main() {}</code></pre>');
 

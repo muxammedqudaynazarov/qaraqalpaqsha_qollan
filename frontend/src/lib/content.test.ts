@@ -34,3 +34,11 @@ describe("lessonProgress", () => {
     expect(lessonProgress([], "x")).toEqual({ current: 1, total: 1, percent: 100 });
   });
 });
+
+describe("extractHeadings with other attributes", () => {
+  it("finds h2 ids whatever the attribute order", async () => {
+    const { extractHeadings } = await import("./content");
+    expect(extractHeadings('<h2 data-align="center" id="kirispe">Kirispe</h2><h2 id="bas" data-align="right">Bas</h2>'))
+      .toEqual([{ id: "kirispe", label: "Kirispe" }, { id: "bas", label: "Bas" }]);
+  });
+});

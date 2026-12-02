@@ -1,4 +1,4 @@
-import { mergeAttributes, Node, type Extensions } from "@tiptap/core";
+import { Extension, mergeAttributes, Node, type Extensions } from "@tiptap/core";
 import CodeBlock from "@tiptap/extension-code-block";
 import Heading from "@tiptap/extension-heading";
 import Image from "@tiptap/extension-image";
@@ -96,6 +96,29 @@ const HeadingWithId = Heading.extend({
   },
 });
 
+export const ALIGNMENTS = ["left", "center", "right", "justify"] as const;
+export type Alignment = (typeof ALIGNMENTS)[number];
+
+/** Abzas va sarlavhalarni tekislash: `data-align` (backend allowlist'i; `style` saqlanmaydi). */
+export const TextAlign = Extension.create({
+  name: "textAlign",
+  addGlobalAttributes() {
+    return [{
+      types: ["paragraph", "heading"],
+      attributes: {
+        align: {
+          default: null,
+          parseHTML: (el: HTMLElement) => {
+            const value = el.getAttribute("data-align") || el.style.textAlign;
+            return (ALIGNMENTS as readonly string[]).includes(value) ? value : null;
+          },
+          renderHTML: (attrs) => (attrs.align ? { "data-align": attrs.align } : {}),
+        },
+      },
+    }];
+  },
+});
+
 export function buildExtensions(): Extensions {
   return [
     StarterKit.configure({
@@ -105,6 +128,7 @@ export function buildExtensions(): Extensions {
     }),
     HeadingWithId.configure({ levels: [2, 3, 4] }),
     CodeBlockPlus,
+    TextAlign,
     Callout,
     Details,
     DetailsSummary,

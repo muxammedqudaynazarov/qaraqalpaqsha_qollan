@@ -65,3 +65,18 @@ describe("table controls", () => {
     expect(editor.getHTML()).not.toContain("<table");
   });
 });
+
+describe("text alignment", () => {
+  it("aligns the current paragraph and can return it to the default", () => {
+    editor = new Editor({ extensions: buildExtensions(), content: "<p>Mátin</p>" });
+    editor.commands.setTextSelection(2);
+    render(<Toolbar editor={editor} onImage={() => {}} />);
+
+    fireEvent.click(screen.getByRole("button", { name: e.alignCenter }));
+    expect(editor.getHTML()).toBe('<p data-align="center">Mátin</p>');
+    fireEvent.click(screen.getByRole("button", { name: e.alignJustify }));
+    expect(editor.getHTML()).toBe('<p data-align="justify">Mátin</p>');
+    fireEvent.click(screen.getByRole("button", { name: e.alignLeft }));
+    expect(editor.getHTML()).toBe('<p data-align="left">Mátin</p>');
+  });
+});

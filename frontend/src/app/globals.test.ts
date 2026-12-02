@@ -18,3 +18,12 @@ describe("type scale", () => {
     expect(css).toMatch(/html\s*{[^}]*font-size:\s*90%/);
   });
 });
+
+describe("content text alignment", () => {
+  it("justifies paragraphs on wider screens and honours data-align", () => {
+    expect(css).toMatch(/@media \(min-width: 640px\)\s*{[^}]*\.prose-kaa p[^{]*{[^}]*text-align:\s*justify/);
+    for (const a of ["left", "center", "right", "justify"]) {
+      expect(css).toContain(`.prose-kaa [data-align="${a}"] { text-align: ${a}; }`);
+    }
+  });
+});

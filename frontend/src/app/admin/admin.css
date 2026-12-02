@@ -26,3 +26,7 @@
 .tiptap-content p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #94a3b8; float: left; height: 0; pointer-events: none; }
 .tiptap-content .selectedCell { background: #e6f4f2; }
 .tiptap-content table p { margin: 0; }
+.tiptap-content [data-align="left"] { text-align: left; }
+.tiptap-content [data-align="center"] { text-align: center; }
+.tiptap-content [data-align="right"] { text-align: right; }
+.tiptap-content [data-align="justify"] { text-align: justify; }

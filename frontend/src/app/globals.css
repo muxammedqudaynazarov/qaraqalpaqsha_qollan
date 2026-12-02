@@ -30,6 +30,15 @@
 
 /* Kontent (body_html) tipografiyasi */
 .prose-kaa { font-size: 1.0625rem; line-height: 1.75; color: #334155; }
+/* Matn tekislash: kengroq ekranda abzaslar ikki tomondan (telefonda bo'shliqlar katta bo'lmasin — chapdan);
+   muharrirda tanlangan `data-align` ustun turadi. */
+@media (min-width: 640px) {
+  .prose-kaa p, .prose-kaa li { text-align: justify; hyphens: auto; }
+}
+.prose-kaa [data-align="left"] { text-align: left; }
+.prose-kaa [data-align="center"] { text-align: center; }
+.prose-kaa [data-align="right"] { text-align: right; }
+.prose-kaa [data-align="justify"] { text-align: justify; }
 .prose-kaa > * + * { margin-top: 1.1rem; }
 .prose-kaa h2 { margin-top: 2.2rem; font-size: 1.5rem; font-weight: 800; color: var(--color-ink); letter-spacing: -0.01em; }
 .prose-kaa h3 { margin-top: 1.8rem; font-size: 1.25rem; font-weight: 700; color: var(--color-ink); }

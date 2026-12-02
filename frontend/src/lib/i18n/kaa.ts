@@ -270,6 +270,10 @@ export const t = {
     },
     editor: {
       paragraph: "Mátin",
+      alignLeft: "Shepke tegislew",
+      alignCenter: "Ortaǵa tegislew",
+      alignRight: "Ońǵa tegislew",
+      alignJustify: "Eki tárepke tegislew",
       h2: "Sarlawha 2",
       h3: "Sarlawha 3",
       bold: "Qalıń",

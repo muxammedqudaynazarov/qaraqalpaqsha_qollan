@@ -58,3 +58,11 @@ describe('removes dangerous markup', function () {
         expect($html)->not->toContain('evil')->not->toContain('data-runnable');
     });
 });
+
+it('keeps text alignment on paragraphs and headings, only with known values', function () {
+    expect(ContentSanitizer::clean('<p data-align="center">Orta</p>'))->toBe('<p data-align="center">Orta</p>')
+        ->and(ContentSanitizer::clean('<h2 id="bas" data-align="right">Bas</h2>'))->toBe('<h2 id="bas" data-align="right">Bas</h2>')
+        ->and(ContentSanitizer::clean('<p data-align="justify">J</p>'))->toBe('<p data-align="justify">J</p>')
+        ->and(ContentSanitizer::clean('<p data-align="evil">x</p>'))->toBe('<p>x</p>')
+        ->and(ContentSanitizer::clean('<p style="text-align:center">x</p>'))->toBe('<p>x</p>');
+});

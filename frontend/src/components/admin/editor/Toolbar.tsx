@@ -2,7 +2,7 @@
 
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
-import { CALLOUT_KINDS } from "@/lib/admin/editor/extensions";
+import { CALLOUT_KINDS, type Alignment } from "@/lib/admin/editor/extensions";
 import { useStructure } from "@/lib/admin/queries";
 import { t } from "@/lib/i18n/kaa";
 
@@ -16,6 +16,23 @@ function Tool({ label, active, onClick, children, disabled }: { label: string; a
       className={`h-8 min-w-8 rounded-md px-2 text-[0.8125rem] font-medium disabled:opacity-40 ${active ? "bg-accent-soft text-accent-dark" : "text-ink hover:bg-surface"}`}>
       {children}
     </button>
+  );
+}
+
+const ALIGN_TOOLS: [Alignment, string][] = [["left", e.alignLeft], ["center", e.alignCenter], ["right", e.alignRight], ["justify", e.alignJustify]];
+
+/** Tekislash belgisi: to'rt chiziq, uzunligi va joylashuvi tekislashga mos. */
+function AlignIcon({ align }: { align: Alignment }) {
+  const lines: [number, number][] = {
+    left: [[3, 21], [3, 15], [3, 19], [3, 13]],
+    center: [[3, 21], [6, 18], [4, 20], [7, 17]],
+    right: [[3, 21], [9, 21], [5, 21], [11, 21]],
+    justify: [[3, 21], [3, 21], [3, 21], [3, 21]],
+  }[align] as [number, number][];
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      {lines.map(([x1, x2], i) => <path key={i} d={`M${x1} ${5 + i * 4.7}H${x2}`} />)}
+    </svg>
   );
 }
 
@@ -40,6 +57,7 @@ export function Toolbar({ editor, onImage }: { editor: Editor; onImage: () => vo
       table: ed.isActive("table"),
       codeAttrs: ed.getAttributes("codeBlock"),
       callout: ed.isActive("callout") ? (ed.getAttributes("callout").kind as string) : null,
+      align: ((ed.isActive("heading") ? ed.getAttributes("heading").align : ed.getAttributes("paragraph").align) ?? null) as Alignment | null,
       canUndo: ed.can().undo(),
       canRedo: ed.can().redo(),
     }),
@@ -66,6 +84,13 @@ export function Toolbar({ editor, onImage }: { editor: Editor; onImage: () => vo
         <Tool label={e.strike} active={state.strike} onClick={() => c().toggleStrike().run()}><s>S</s></Tool>
         <Tool label={e.code} active={state.code} onClick={() => c().toggleCode().run()}><code>{"<>"}</code></Tool>
         <Tool label={e.link} active={state.link} onClick={setLink}>🔗</Tool>
+        <Sep />
+        {ALIGN_TOOLS.map(([align, label]) => (
+          <Tool key={align} label={label} active={state.align === align}
+            onClick={() => c().updateAttributes(editor.isActive("heading") ? "heading" : "paragraph", { align }).run()}>
+            <AlignIcon align={align} />
+          </Tool>
+        ))}
         <Sep />
         <Tool label={e.bulletList} active={state.bulletList} onClick={() => c().toggleBulletList().run()}>• —</Tool>
         <Tool label={e.orderedList} active={state.orderedList} onClick={() => c().toggleOrderedList().run()}>1.</Tool>

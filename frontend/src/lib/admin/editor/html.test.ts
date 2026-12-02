@@ -42,6 +42,14 @@ describe("editor HTML (matches the backend sanitizer allowlist)", () => {
     expect(roundTrip("<h1>Úlken</h1>")).toBe("<h2>Úlken</h2>");
   });
 
+  it("keeps text alignment on paragraphs and headings as data-align", () => {
+    expect(roundTrip('<p data-align="center">Orta</p>')).toBe('<p data-align="center">Orta</p>');
+    const h2 = new DOMParser().parseFromString(roundTrip('<h2 id="bas" data-align="right">Bas</h2>'), "text/html").querySelector("h2")!;
+    expect([h2.id, h2.getAttribute("data-align"), h2.textContent]).toEqual(["bas", "right", "Bas"]);
+    expect(roundTrip('<p style="text-align: justify">J</p>')).toBe('<p data-align="justify">J</p>');
+    expect(roundTrip("<p>Ápiwayı</p>")).toBe("<p>Ápiwayı</p>");
+  });
+
   it("renders links without target or rel (the backend adds rel)", () => {
     expect(roundTrip('<p><a href="https://qollan.uz">silteme</a></p>')).toBe('<p><a href="https://qollan.uz">silteme</a></p>');
   });

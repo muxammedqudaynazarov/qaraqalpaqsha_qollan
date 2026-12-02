@@ -7,14 +7,15 @@ import { CodeBlock } from "./CodeBlock";
 
 /** Ruxsat etilgan teglar va atributlar (backend tozalaydi; bu — ikkinchi himoya qatlami). */
 const ALLOWED: Record<string, string[]> = {
-  p: [], br: [], hr: [], strong: [], b: [], em: [], i: [], u: [], s: [], sub: [], sup: [], mark: [], kbd: [], code: [],
-  h2: ["id"], h3: ["id"], h4: ["id"], blockquote: [], ul: [], ol: [], li: [],
+  p: ["data-align"], br: [], hr: [], strong: [], b: [], em: [], i: [], u: [], s: [], sub: [], sup: [], mark: [], kbd: [], code: [],
+  h2: ["id", "data-align"], h3: ["id", "data-align"], h4: ["id", "data-align"], blockquote: [], ul: [], ol: [], li: [],
   table: [], thead: [], tbody: [], tfoot: [], tr: [], caption: [], th: ["colspan", "rowspan", "scope"], td: ["colspan", "rowspan"],
   details: [], summary: [], a: ["href", "title", "target"], img: ["src", "alt", "title", "width", "height"], div: [], pre: [],
 };
 /** Ichidagi matn ham ko'rsatilmaydigan teglar. */
 const DROPPED = new Set(["script", "style", "iframe", "object", "embed", "noscript", "template", "svg", "math", "form", "input", "button", "textarea", "select", "link", "meta", "base"]);
 const CALLOUTS = new Set(["output", "tip", "note", "task"]);
+const ALIGNMENTS = new Set(["left", "center", "right", "justify"]);
 
 const safeHref = (href: string) => /^(https?:|mailto:|\/|#)/i.test(href.trim());
 const safeSrc = (src: string) => /^(https?:\/\/|\/)/i.test(src.trim());
@@ -27,6 +28,7 @@ function cleanAttribs(name: string, attribs: Record<string, string>): Record<str
     if (key === "href" && !safeHref(value)) continue;
     if (key === "src" && !safeSrc(value)) continue;
     if (key === "id" && !/^[a-z][a-z0-9-]*$/.test(value)) continue;
+    if (key === "data-align" && !ALIGNMENTS.has(value)) continue;
     out[key] = value;
   }
   if (name === "a" && out.target) out.rel = "noopener noreferrer";

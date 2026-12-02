@@ -50,9 +50,11 @@ export const isServerLang = (lang: string) => (SERVER_LANGS as readonly string[]
 /** "Usı bette" mundarijasi uchun `id` li h2 sarlavhalar. */
 export function extractHeadings(html: string): { id: string; label: string }[] {
   const out: { id: string; label: string }[] = [];
-  for (const m of html.matchAll(/<h2\s+id="([a-z][a-z0-9-]*)"[^>]*>([\s\S]*?)<\/h2>/g)) {
+  for (const m of html.matchAll(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/g)) {
+    const id = /\sid="([a-z][a-z0-9-]*)"/.exec(m[1])?.[1];
+    if (!id) continue;
     const label = m[2].replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
-    if (label) out.push({ id: m[1], label });
+    if (label) out.push({ id, label });
   }
   return out;
 }
