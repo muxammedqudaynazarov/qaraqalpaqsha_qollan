@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AuthorLine } from "@/components/AuthorLine";
 import { ContentRenderer } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { api } from "@/lib/api";
@@ -22,7 +23,10 @@ export default async function ArticlePage({ params }: Props) {
     <article className={`${container} max-w-[860px] py-10`}>
       <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.articles, href: paths.articles() }, { label: article.title }]} />
       <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight">{article.title}</h1>
-      {article.published_at && <p className="mt-3 text-sm text-subtle"><time dateTime={article.published_at}>{new Date(article.published_at).toLocaleDateString("uz-UZ")}</time></p>}
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <AuthorLine authors={article.authors} />
+        {article.published_at && <p className="text-sm text-subtle"><time dateTime={article.published_at}>{new Date(article.published_at).toLocaleDateString("uz-UZ")}</time></p>}
+      </div>
       {article.excerpt && <p className="mt-4 text-lg text-muted">{article.excerpt}</p>}
       <div className="mt-8"><ContentRenderer html={article.body_html ?? ""} /></div>
     </article>

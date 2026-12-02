@@ -11,5 +11,6 @@ describe("paths", () => {
     expect(paths.language("cpp")).toBe("/languages/cpp");
     expect(paths.search("a b")).toBe("/search?q=a+b");
     expect(paths.page("about")).toBe("/about");
+    expect(paths.author("ali-avtor")).toBe("/authors/ali-avtor");
   });
 });

@@ -9,7 +9,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const urls: string[] = ["/", paths.courses(), paths.references(), paths.articles(), paths.recipes(), paths.tasks()];
 
   try {
-    const [languages, courses] = await Promise.all([api.languages(), api.courses()]);
+    const [languages, courses, authors] = await Promise.all([api.languages(), api.courses(), api.authors()]);
+    for (const a of authors ?? []) urls.push(paths.author(a.slug));
     for (const l of languages ?? []) {
       urls.push(paths.language(l.slug), paths.referenceIndex(l.slug));
       const index = await api.reference(l.slug);

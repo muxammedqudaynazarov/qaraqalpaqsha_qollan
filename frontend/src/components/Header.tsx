@@ -27,8 +27,11 @@ export function Header({ telegramUrl }: { telegramUrl?: string | null }) {
             </a>
           )}
         </nav>
-        <div className="w-full sm:ml-auto sm:w-64">
-          <SearchBox id="q-top" />
+        <div className="flex w-full items-center gap-4 sm:ml-auto sm:w-auto">
+          <div className="flex-1 sm:w-64"><SearchBox id="q-top" /></div>
+          <Link href={paths.login()} className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-[15px] font-medium text-[#334155] no-underline hover:border-accent hover:text-accent">
+            {t.nav.login}
+          </Link>
         </div>
       </div>
     </header>

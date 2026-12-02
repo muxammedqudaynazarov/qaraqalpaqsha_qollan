@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AuthorLine } from "@/components/AuthorLine";
 import { ContentRenderer } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PrevNext } from "@/components/ui/PrevNext";
@@ -65,6 +66,7 @@ export default async function LessonPage({ params }: Props) {
           <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.courses, href: paths.courses() }, { label: course.title, href: paths.course(course.slug) }, { label: t.course.lesson(lesson.position) }]} />
           <p className="mt-5 text-sm font-semibold text-accent">{t.course.lesson(lesson.position)}</p>
           <h1 className="mt-1 text-4xl font-extrabold leading-tight tracking-tight">{lesson.title}</h1>
+          <div className="mt-3"><AuthorLine authors={lesson.authors} /></div>
           <div className="mt-6"><ContentRenderer html={lesson.body_html} /></div>
           <PrevNext prev={nav(lesson.prev, t.content.prev)} next={nav(lesson.next, t.content.next)} />
         </article>

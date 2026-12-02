@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AuthorLine } from "@/components/AuthorLine";
 import { ContentRenderer } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
@@ -27,6 +28,7 @@ export default async function TaskPage({ params }: Props) {
         <DifficultyBadge value={task.difficulty} />
         {task.language && <span className="font-mono text-sm text-subtle">{task.language.name}</span>}
       </div>
+      <div className="mt-3"><AuthorLine authors={task.authors} /></div>
       <div className="mt-8"><ContentRenderer html={task.body_html ?? ""} /></div>
       {task.solution_html && (
         <details className="mt-8 rounded-xl border border-line p-5">

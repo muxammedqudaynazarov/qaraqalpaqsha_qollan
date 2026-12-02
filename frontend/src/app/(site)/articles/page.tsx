@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AuthorLine } from "@/components/AuthorLine";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Pagination } from "@/components/ui/Pagination";
 import { api } from "@/lib/api";
@@ -30,6 +31,7 @@ export default async function ArticlesPage({ searchParams }: Props) {
           </div>
           <h2 className="text-xl font-bold"><Link href={paths.article(a.slug)} className="text-ink no-underline hover:text-accent">{a.title}</Link></h2>
           {a.excerpt && <p className="leading-relaxed text-muted">{a.excerpt}</p>}
+          <AuthorLine authors={a.authors} compact />
         </article>
       ))}
       <Pagination page={page} lastPage={result?.meta.last_page ?? 1}

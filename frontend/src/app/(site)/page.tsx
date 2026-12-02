@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AuthorCard } from "@/components/AuthorCard";
+import { AuthorLine } from "@/components/AuthorLine";
 import { LanguageCard } from "@/components/LanguageCard";
 import { ListLink } from "@/components/ListLink";
 import { SearchBox } from "@/components/SearchBox";
@@ -23,7 +25,7 @@ const SAMPLE = `<!DOCTYPE html>
 export default async function Home() {
   const [home, sample] = await Promise.all([api.home(), highlight(SAMPLE, "html")]);
   if (!home) throw new Error("home missing");
-  const { languages, latest_articles: articles, recipes, tasks, settings } = home;
+  const { languages, latest_articles: articles, recipes, tasks, authors, settings } = home;
 
   return (
     <>
@@ -84,6 +86,7 @@ export default async function Home() {
               </div>
               <h3 className="text-xl font-bold leading-snug"><Link href={paths.article(a.slug)} className="text-ink no-underline hover:text-accent">{a.title}</Link></h3>
               {a.excerpt && <p className="leading-relaxed text-muted">{a.excerpt}</p>}
+              <AuthorLine authors={a.authors} compact />
             </article>
           ))}
         </div>
@@ -100,6 +103,16 @@ export default async function Home() {
           </div>
         </aside>
       </section>
+
+      {authors.length > 0 && (
+        <section className={`${container} pb-16`}>
+          <h2 className="text-2xl font-extrabold tracking-tight">{t.authors.title}</h2>
+          <p className="mt-1 text-muted">{t.authors.homeLead}</p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {authors.map((a) => <AuthorCard key={a.slug} author={a} />)}
+          </div>
+        </section>
+      )}
 
       {settings.telegram_url && (
         <section className={`${container} pb-20`}>

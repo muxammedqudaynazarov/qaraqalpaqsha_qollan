@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AuthorLine } from "@/components/AuthorLine";
 import { notFound } from "next/navigation";
 import { ContentRenderer, renderContent } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -59,6 +60,7 @@ export default async function ReferenceEntryPage({ params }: Props) {
           <h1 className="font-mono text-4xl font-medium tracking-tight">{entry.title}</h1>
           {entry.summary && <Chip>{entry.summary}</Chip>}
         </div>
+        <div className="mt-3"><AuthorLine authors={entry.authors} /></div>
         {syntax && (
           <section className="mt-8">
             <h2 id="sintaksis" className="mb-3 text-2xl font-extrabold">{t.reference.syntax}</h2>

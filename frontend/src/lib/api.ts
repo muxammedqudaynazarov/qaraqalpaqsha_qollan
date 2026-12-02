@@ -1,5 +1,5 @@
 import type {
-  Article, Course, Home, Language, LanguageDetail, Lesson, Page, Paginated, Recipe,
+  Article, AuthorDetail, AuthorSummary, Course, Home, Language, LanguageDetail, Lesson, Page, Paginated, Recipe,
   ReferenceEntry, ReferenceIndex, SearchResult, Settings, Task,
 } from "./types";
 
@@ -64,6 +64,8 @@ export const api = {
   recipe: (slug: string) => item<Recipe>(`/recipes/${e(slug)}`, ["recipes", `recipes:${slug}`]),
   tasks: (page = 1, difficulty?: string) => apiGet<Paginated<Task>>(`/tasks${query({ page, difficulty })}`, ["tasks"]),
   task: (slug: string) => item<Task>(`/tasks/${e(slug)}`, ["tasks", `tasks:${slug}`]),
+  authors: () => item<AuthorSummary[]>("/authors", ["authors"]),
+  author: (slug: string) => item<AuthorDetail>(`/authors/${e(slug)}`, ["authors", `authors:${slug}`]),
   page: (slug: string) => item<Page>(`/pages/${e(slug)}`, ["pages", `pages:${slug}`]),
   search: (q: string) => item<{ query: string; results: SearchResult[] }>(`/search${query({ q })}`, ["search"]),
 };

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AuthorLine } from "@/components/AuthorLine";
 import { ContentRenderer } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { api } from "@/lib/api";
@@ -22,6 +23,7 @@ export default async function RecipePage({ params }: Props) {
     <article className={`${container} max-w-[860px] py-10`}>
       <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.recipes, href: paths.recipes() }, { label: recipe.title }]} />
       <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight">{recipe.title}</h1>
+      <div className="mt-3"><AuthorLine authors={recipe.authors} /></div>
       <div className="mt-8"><ContentRenderer html={recipe.body_html ?? ""} /></div>
     </article>
   );

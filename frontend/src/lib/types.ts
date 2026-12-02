@@ -12,6 +12,22 @@ export type LanguageDetail = Language & {
   reference_groups: { slug: string; title: string; entries_count: number }[];
 };
 
+/** Kontent muallifi (backend V1 AuthorResource::ref). */
+export type AuthorRef = { slug: string; name: string; avatar_url: string | null };
+
+export type AuthorSummary = AuthorRef & { bio: string | null; published_count: number };
+
+export type AuthorDetail = AuthorRef & {
+  bio: string | null;
+  links: Partial<Record<"website" | "github" | "telegram", string>>;
+  published_count: number;
+  articles: Article[];
+  lessons: { slug: string; title: string; course: { slug: string; title: string } }[];
+  reference_entries: { slug: string; title: string; language: LanguageRef }[];
+  recipes: Recipe[];
+  tasks: Task[];
+};
+
 export type Nav = { slug: string; title: string; position?: number } | null;
 
 export type Course = {
@@ -31,6 +47,7 @@ export type Lesson = {
   summary: string | null;
   body_html: string;
   published_at: string | null;
+  authors?: AuthorRef[];
   course: { slug: string; title: string; lessons_count: number; language: LanguageRef };
   prev: Nav;
   next: Nav;
@@ -48,6 +65,7 @@ export type ReferenceEntry = {
   syntax: string | null;
   body_html: string;
   browser_support: Record<string, string> | null;
+  authors?: AuthorRef[];
   group: { slug: string; title: string };
   language: LanguageRef;
   related: { slug: string; title: string }[];
@@ -62,16 +80,18 @@ export type Article = {
   published_at: string | null;
   cover_url: string | null;
   languages: LanguageRef[];
+  authors?: AuthorRef[];
   body_html?: string;
 };
 
-export type Recipe = { slug: string; title: string; language: LanguageRef | null; body_html?: string };
+export type Recipe = { slug: string; title: string; language: LanguageRef | null; authors?: AuthorRef[]; body_html?: string };
 
 export type Task = {
   slug: string;
   title: string;
   difficulty: "ansat" | "orta" | "quramali";
   language: LanguageRef | null;
+  authors?: AuthorRef[];
   body_html?: string;
   solution_html?: string | null;
 };
@@ -89,6 +109,7 @@ export type Home = {
   latest_articles: Article[];
   recipes: Recipe[];
   tasks: Task[];
+  authors: AuthorSummary[];
   settings: Settings;
 };
 
