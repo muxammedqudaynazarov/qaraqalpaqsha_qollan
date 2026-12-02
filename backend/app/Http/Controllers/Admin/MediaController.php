@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Media;
+use App\Support\DailyLimits;
 use App\Support\PublicContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,7 @@ class MediaController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        DailyLimits::ensureMedia($request->user());
         $file = $request->validate([
             'file' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
         ])['file'];

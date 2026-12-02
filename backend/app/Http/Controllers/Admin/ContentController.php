@@ -9,6 +9,7 @@ use App\Http\Resources\Admin\ContentResource;
 use App\Models\ReferenceEntry;
 use App\Models\ReferenceGroup;
 use App\Support\ContentSanitizer;
+use App\Support\DailyLimits;
 use App\Support\PublicContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -48,6 +49,7 @@ class ContentController extends Controller
     {
         $class = $type->modelClass();
         $this->authorize('create', $class);
+        DailyLimits::ensureContent($request->user());
         $data = $request->validate($type->rules(creating: true));
 
         $model = new $class;

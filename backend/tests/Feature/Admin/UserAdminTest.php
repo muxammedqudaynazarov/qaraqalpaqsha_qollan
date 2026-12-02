@@ -81,3 +81,18 @@ it('summarises the review queue on the dashboard', function () {
         ->assertJsonPath('data.in_review.articles', 0)
         ->assertJsonPath('data.my_drafts', 1);
 });
+
+describe('users list', function () {
+    it('is paginated and filters by search, role and status', function () {
+        User::factory()->create(['name' => 'Spam Bot', 'email' => 'spam@bot.test', 'role' => Role::Volunteer, 'is_active' => false]);
+        User::factory()->create(['name' => 'Aqılbek', 'email' => 'aqilbek@qollan.uz', 'role' => Role::Volunteer]);
+
+        $this->actingAs($this->admin)->getJson('/api/admin/users?q=bot')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.email', 'spam@bot.test')
+            ->assertJsonPath('meta.total', 1);
+        $this->actingAs($this->admin)->getJson('/api/admin/users?q=QOLLAN')->assertJsonPath('data.0.email', 'aqilbek@qollan.uz');
+        $this->actingAs($this->admin)->getJson('/api/admin/users?role=volunteer&active=0')->assertJsonCount(1, 'data');
+        $this->actingAs($this->admin)->getJson('/api/admin/users?role=editor')->assertJsonCount(1, 'data');
+        $this->actingAs($this->admin)->getJson('/api/admin/users?per_page=2')->assertJsonCount(2, 'data')->assertJsonPath('meta.total', 4);
+    });
+});

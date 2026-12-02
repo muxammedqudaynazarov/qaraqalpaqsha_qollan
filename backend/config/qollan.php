@@ -19,6 +19,12 @@ return [
         'revalidate_secret' => env('FRONTEND_REVALIDATE_SECRET'),
     ],
 
+    // Volontyorlar uchun oxirgi 24 soatdagi limitlar (spec 11).
+    'limits' => [
+        'daily_media' => (int) env('DAILY_MEDIA_LIMIT', 20),
+        'daily_content' => (int) env('DAILY_CONTENT_LIMIT', 50),
+    ],
+
     // Birinchi admin (seed): ikkalasi ham berilgan bo'lsa yaratiladi.
     'admin' => [
         'name' => env('ADMIN_NAME', 'Admin'),

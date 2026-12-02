@@ -6,21 +6,40 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\StaffResource;
 use App\Models\User;
+use App\Support\PublicContent;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-/** Xodimlar hisoblari (faqat admin). Ochiq ro'yxatdan o'tish yo'q (spec 5.3). */
+/** Foydalanuvchilar (faqat admin): qidiruv, rol, bloklash (spec 5.3, 11). */
 class UserController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
         Gate::authorize('manage-users');
+        $request->validate([
+            'role' => ['nullable', Rule::enum(Role::class)],
+            'active' => ['nullable', 'boolean'],
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
 
-        return response()->json(['data' => StaffResource::collection(User::orderBy('name')->get())]);
+        $users = User::query()->with(['author', 'socialAccounts'])
+            ->when($request->string('q')->trim()->value(), function (Builder $q, string $term) {
+                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
+                $q->where(fn (Builder $w) => $w->where('name', 'ILIKE', $like)->orWhere('email', 'ILIKE', $like));
+            })
+            ->when($request->string('role')->value(), fn (Builder $q, string $role) => $q->where('role', $role))
+            ->when($request->filled('active'), fn (Builder $q) => $q->where('is_active', $request->boolean('active')))
+            ->orderByDesc('id')
+            ->paginate(PublicContent::perPage($request))
+            ->withQueryString();
+
+        return StaffResource::collection($users);
     }
 
     public function store(Request $request): JsonResponse
