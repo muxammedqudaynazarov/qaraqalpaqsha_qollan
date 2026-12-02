@@ -4,6 +4,7 @@ import { AuthorLine } from "@/components/AuthorLine";
 import { ContentRenderer } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { api } from "@/lib/api";
+import { authorsMeta } from "@/lib/seo";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
@@ -12,7 +13,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await api.article((await params).slug);
-  return article ? { title: article.title, description: article.excerpt ?? undefined } : {};
+  return article ? { title: article.title, description: article.excerpt ?? undefined, authors: authorsMeta(article.authors) } : {};
 }
 
 export default async function ArticlePage({ params }: Props) {

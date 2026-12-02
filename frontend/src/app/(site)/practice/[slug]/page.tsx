@@ -5,6 +5,7 @@ import { ContentRenderer } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { api } from "@/lib/api";
+import { authorsMeta } from "@/lib/seo";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
@@ -13,7 +14,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const task = await api.task((await params).slug);
-  return task ? { title: task.title } : {};
+  return task ? { title: task.title, authors: authorsMeta(task.authors) } : {};
 }
 
 export default async function TaskPage({ params }: Props) {

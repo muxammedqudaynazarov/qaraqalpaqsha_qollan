@@ -8,6 +8,8 @@ import "./globals.css";
 // Shriftlar o'z serverimizdan (Fontsource, latin-ext bilan: á ǵ ı ń ó ú) — Google'ga so'rov yo'q.
 
 export const metadata: Metadata = {
+  // Nisbiy manzillar (muallif sahifasi havolasi va b.) to'liq URL'ga aylanadi.
+  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
   title: { default: `${t.site.name} — ${t.home.eyebrow}`, template: `%s — ${t.site.name}` },
   description: t.site.tagline,
 };

@@ -7,6 +7,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PrevNext } from "@/components/ui/PrevNext";
 import { Toc } from "@/components/ui/Toc";
 import { api } from "@/lib/api";
+import { authorsMeta } from "@/lib/seo";
 import { extractHeadings, lessonProgress } from "@/lib/content";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
@@ -17,7 +18,7 @@ type Props = { params: Promise<{ course: string; lesson: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { course, lesson } = await params;
   const data = await api.lesson(course, lesson);
-  return data ? { title: `${data.title} · ${data.course.title}`, description: data.summary ?? undefined } : {};
+  return data ? { title: `${data.title} · ${data.course.title}`, description: data.summary ?? undefined, authors: authorsMeta(data.authors) } : {};
 }
 
 export default async function LessonPage({ params }: Props) {
