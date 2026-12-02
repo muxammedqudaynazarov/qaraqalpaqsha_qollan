@@ -18,6 +18,9 @@ class StaffResource extends JsonResource
             'role' => $this->role?->value,
             'is_active' => (bool) $this->is_active,
             'must_change_password' => (bool) $this->must_change_password,
+            'has_password' => $this->password !== null,
+            'providers' => $this->socialAccounts()->pluck('provider')->sort()->values()->all(),
+            'author' => ($author = $this->author) ? ['id' => $author->id, 'slug' => $author->slug] : null,
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

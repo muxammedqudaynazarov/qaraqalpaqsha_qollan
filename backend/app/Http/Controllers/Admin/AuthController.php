@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\StaffResource;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
@@ -47,15 +48,16 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
-    public function me(Request $request): StaffResource
+    public function me(Request $request): JsonResponse
     {
-        return new StaffResource($request->user());
+        return (new StaffResource($request->user()))->response()->setStatusCode(200);
     }
 
     public function changePassword(Request $request): Response
     {
+        // Google/Yandex orqali kelgan (parolsiz) foydalanuvchi parolni birinchi marta o'rnatadi.
         $data = $request->validate([
-            'current_password' => ['required', 'current_password:web'],
+            'current_password' => [$request->user()->password === null ? 'nullable' : 'required', 'current_password:web'],
             'password' => ['required', 'string', 'min:10', 'confirmed'],
         ]);
 

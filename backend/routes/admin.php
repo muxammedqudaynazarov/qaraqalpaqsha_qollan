@@ -9,6 +9,8 @@ use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 // Prefiks: /api/admin, nom: admin.* (bootstrap/app.php)
 Route::middleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
     Route::post('login', [Admin\AuthController::class, 'login'])->middleware('throttle:admin-login')->name('login');
+    Route::post('register', [Admin\RegisterController::class, 'store'])->middleware('throttle:register')->name('register');
+    Route::get('auth/config', [Admin\RegisterController::class, 'config'])->name('auth.config');
 
     Route::middleware(['auth:sanctum', EnsureStaffIsActive::class])->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');

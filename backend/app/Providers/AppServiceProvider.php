@@ -54,6 +54,9 @@ class AppServiceProvider extends ServiceProvider
             mb_strtolower((string) $request->input('email')).'|'.$request->ip()
         ));
 
+        // Ochiq ro'yxatdan o'tish: bir IP dan soatiga 5 ta (spec 11).
+        RateLimiter::for('register', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
+
         // OpenAPI hujjati ochiq: mobil ilova va boshqa dasturchilar uchun (spec 5.1).
         Gate::define('viewApiDocs', fn ($user = null) => true);
 

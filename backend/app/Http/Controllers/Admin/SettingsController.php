@@ -15,7 +15,7 @@ class SettingsController extends Controller
     {
         Gate::authorize('manage-users');
 
-        return response()->json(['data' => PublicSettings::all()]);
+        return response()->json(['data' => self::present()]);
     }
 
     public function update(Request $request): JsonResponse
@@ -27,14 +27,21 @@ class SettingsController extends Controller
             'popular_searches' => ['sometimes', 'array', 'max:10'],
             'popular_searches.*.label' => ['required', 'string', 'max:40'],
             'popular_searches.*.path' => ['required', 'string', 'max:200', 'regex:/^\/(?!\/)/'],
+            'registration_open' => ['sometimes', 'boolean'],
         ]);
 
         foreach ($data as $key => $value) {
             Setting::put($key, $key === 'popular_searches'
                 ? array_map(fn ($i) => ['label' => $i['label'], 'path' => $i['path']], $value)
-                : $value);
+                : ($key === 'registration_open' ? (bool) $value : $value));
         }
 
-        return response()->json(['data' => PublicSettings::all()]);
+        return response()->json(['data' => self::present()]);
+    }
+
+    /** Ochiq sozlamalar + faqat admin ko'radiganlari. */
+    private static function present(): array
+    {
+        return PublicSettings::all() + ['registration_open' => RegisterController::registrationOpen()];
     }
 }
