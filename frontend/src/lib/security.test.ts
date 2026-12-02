@@ -13,6 +13,18 @@ describe("site CSP", () => {
     expect(csp).toContain("frame-src 'self'");
   });
 
+  it("lets the admin panel reach the API and Turnstile", () => {
+    const csp = buildCsp("n", { dev: false, apiOrigin: "https://api.qollan.uz" });
+
+    expect(csp).toContain("connect-src 'self' https://api.qollan.uz https://challenges.cloudflare.com");
+    expect(csp).toContain("frame-src 'self' https://challenges.cloudflare.com");
+  });
+
+  it("ignores an API origin that is not a URL", () => {
+    expect(buildCsp("n", { dev: false, apiOrigin: "javascript:alert(1)" })).not.toContain("javascript:");
+    expect(buildCsp("n", { dev: false, apiOrigin: "https://api.qollan.uz/path?x" })).toContain("https://api.qollan.uz https://challenges");
+  });
+
   it("adds unsafe-eval only in development", () => {
     expect(buildCsp("n", { dev: true })).toContain("'unsafe-eval'");
   });

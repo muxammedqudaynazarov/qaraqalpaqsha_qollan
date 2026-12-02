@@ -2,8 +2,27 @@
 
 const join = (directives: string[]) => directives.join("; ");
 
-/** Asosiy sahifalar: skriptlar faqat so'rov nonce'i bilan; boshqa saytlar bizni iframe'ga ololmaydi. */
-export function buildCsp(nonce: string, { dev }: { dev: boolean }): string {
+const TURNSTILE = "https://challenges.cloudflare.com";
+
+/** Faqat `scheme://host[:port]` (yaroqsiz qiymat CSP'ga tushmaydi). */
+function originOf(url: string | undefined): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Asosiy sahifalar: skriptlar faqat so'rov nonce'i bilan; boshqa saytlar bizni iframe'ga ololmaydi.
+ * `apiOrigin` — admin panel brauzerdan murojaat qiladigan API (spec 11), Turnstile — ro'yxatdan o'tish.
+ */
+export function buildCsp(nonce: string, { dev, apiOrigin }: { dev: boolean; apiOrigin?: string }): string {
+  const api = originOf(apiOrigin);
+  const connect = ["'self'", ...(api ? [api] : []), TURNSTILE, ...(dev ? ["ws:"] : [])].join(" ");
+
   return join([
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
@@ -11,8 +30,8 @@ export function buildCsp(nonce: string, { dev }: { dev: boolean }): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self'${dev ? " ws:" : ""}`,
-    "frame-src 'self'",
+    `connect-src ${connect}`,
+    `frame-src 'self' ${TURNSTILE}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

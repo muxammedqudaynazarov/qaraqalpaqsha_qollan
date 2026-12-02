@@ -4,7 +4,7 @@ import { buildCsp } from "@/lib/security";
 /** Har so'rovga yangi nonce va CSP (Next.js o'z skriptlariga nonce'ni o'zi qo'yadi). */
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === "development" });
+  const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === "development", apiOrigin: process.env.PUBLIC_API_URL });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
