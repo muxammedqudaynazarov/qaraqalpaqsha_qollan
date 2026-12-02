@@ -318,7 +318,9 @@ export const t = {
       close: "Jabıw",
     },
     authorPicker: {
-      search: "Avtordı izlew…",
+      search: "Avtordıń atın jazıń hám Enter basıń…",
+      hint: "Atın qolda jazıń; saytta bar avtor bolsa, usınıslardan saylawıńız da múmkin.",
+      newAuthor: "jańa",
       add: "Qosıw",
       remove: "Alıp taslaw",
       up: "Joqarıǵa",

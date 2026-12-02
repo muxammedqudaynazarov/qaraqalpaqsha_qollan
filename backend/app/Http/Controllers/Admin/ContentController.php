@@ -153,6 +153,10 @@ class ContentController extends Controller
     /** Yaratishda mualliflar berilmasa — yaratuvchining o'zi (spec 11). */
     private function syncAuthors(Request $request, Model $model, array $data, bool $creating): void
     {
+        if (array_key_exists('authors', $data)) {
+            $data['author_ids'] = array_map(fn (array $item) => self::resolveAuthor($item), $data['authors'] ?? []);
+        }
+
         $ids = $data['author_ids'] ?? null;
         if ($creating && empty($ids)) {
             $ids = [Author::forUser($request->user())->id];
@@ -189,6 +193,19 @@ class ContentController extends Controller
 
         $entry->group_id = $parent->group_id;
         $entry->language_id = $parent->language_id;
+    }
+
+    /** `{id}` — mavjud muallif; `{name}` — shu nomdagi muallif (katta-kichik harfsiz) yoki yangi tashqi muallif. */
+    private static function resolveAuthor(array $item): int
+    {
+        if (! empty($item['id'])) {
+            return (int) $item['id'];
+        }
+
+        $name = preg_replace('/\s+/u', ' ', trim((string) $item['name']));
+
+        return Author::whereRaw('lower(name) = ?', [mb_strtolower($name)])->orderBy('id')->value('id')
+            ?? Author::create(['name' => $name])->id;
     }
 
     private function guardRelatedEntries(Model $model, array $data): void

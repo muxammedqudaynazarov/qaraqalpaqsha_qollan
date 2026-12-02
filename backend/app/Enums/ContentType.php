@@ -109,6 +109,11 @@ enum ContentType: string
         $authors = $this->hasAuthors() ? [
             'author_ids' => ['nullable', 'array', 'max:10'],
             'author_ids.*' => ['integer', 'distinct', 'exists:authors,id'],
+            // Qo'lda yozilgan mualliflar (tartib bilan): mavjudi `id`, yangisi `name` bilan.
+            'authors' => ['nullable', 'array', 'max:10'],
+            'authors.*' => ['array:id,name'],
+            'authors.*.id' => ['nullable', 'integer', 'exists:authors,id'],
+            'authors.*.name' => ['required_without:authors.*.id', 'nullable', 'string', 'min:2', 'max:120'],
         ] : [];
 
         return $common + $authors + match ($this) {

@@ -13,7 +13,7 @@ import type { AuthorChip, ContentItem, One } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
 import { useAdmin } from "../AdminProviders";
 import { btn, inputClass, Labeled, Notice } from "../ui";
-import { AuthorPicker } from "./AuthorPicker";
+import { AuthorPicker, toAuthorPayload } from "./AuthorPicker";
 import { FieldInput } from "./FieldInput";
 import { RevisionsPanel } from "./RevisionsPanel";
 import { WorkflowBar, type WorkflowAction } from "./WorkflowBar";
@@ -82,7 +82,7 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
         const value = state.fields[field.name];
         payload[field.name] = field.kind === "rich" && typeof value === "string" ? addHeadingIds(value) : value ?? null;
       }
-      if (spec.hasAuthors && (current || state.authors.length)) payload.author_ids = state.authors.map((a) => a.id);
+      if (spec.hasAuthors && (current || state.authors.length)) payload.authors = toAuthorPayload(state.authors);
 
       if (current) {
         const res = await client.put<One<ContentItem>>(`/content/${type}/${current.id}`, payload);
@@ -130,7 +130,7 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
       </Labeled>
 
       {spec.hasAuthors && (
-        <Labeled label={t.admin.fields.authors} error={error?.field("author_ids")}>
+        <Labeled label={t.admin.fields.authors} error={error?.field("authors") ?? error?.field("authors.0.name")}>
           <AuthorPicker value={state.authors} onChange={(authors) => setState({ ...state, authors })} disabled={!canEdit} />
         </Labeled>
       )}

@@ -111,3 +111,44 @@ describe('authors api', function () {
         $this->actingAs($this->volunteer)->deleteJson("/api/admin/authors/{$this->editor->author->id}")->assertForbidden();
     });
 });
+
+describe('authors typed by hand', function () {
+    it('creates new authors from typed names and keeps the order with existing ones', function () {
+        $known = Author::factory()->create(['name' => 'Ibrayım Yusupov']);
+
+        $this->actingAs($this->volunteer)->postJson('/api/admin/content/articles', [
+            'title' => 'Qolda', 'authors' => [['name' => 'Tóreniyaz Qudaybergenov'], ['id' => $known->id]],
+        ])->assertCreated()
+            ->assertJsonPath('data.authors.0.name', 'Tóreniyaz Qudaybergenov')
+            ->assertJsonPath('data.authors.1.id', $known->id);
+
+        $created = Author::where('name', 'Tóreniyaz Qudaybergenov')->firstOrFail();
+        expect($created->user_id)->toBeNull()->and($created->slug)->toBe('toreniyaz-qudaybergenov');
+    });
+
+    it('reuses an author with the same name instead of making a duplicate', function () {
+        $known = Author::factory()->create(['name' => 'Ibrayım Yusupov']);
+
+        $this->actingAs($this->volunteer)->postJson('/api/admin/content/articles', [
+            'title' => 'Qolda', 'authors' => [['name' => '  ibrayım yusupov ']],
+        ])->assertCreated()->assertJsonPath('data.authors.0.id', $known->id);
+
+        expect(Author::where('name', 'ILIKE', 'ibrayım yusupov')->count())->toBe(1);
+    });
+
+    it('replaces the authors on update and can clear them', function () {
+        $id = $this->actingAs($this->volunteer)->postJson('/api/admin/content/articles', ['title' => 'X'])->json('data.id');
+
+        $this->actingAs($this->volunteer)->putJson("/api/admin/content/articles/{$id}", ['authors' => [['name' => 'Jańa Avtor']]])
+            ->assertOk()->assertJsonCount(1, 'data.authors')->assertJsonPath('data.authors.0.name', 'Jańa Avtor');
+        $this->actingAs($this->volunteer)->putJson("/api/admin/content/articles/{$id}", ['authors' => []])
+            ->assertOk()->assertJsonCount(0, 'data.authors');
+    });
+
+    it('validates typed names', function () {
+        $this->actingAs($this->volunteer)->postJson('/api/admin/content/articles', ['title' => 'X', 'authors' => [['name' => 'A']]])
+            ->assertUnprocessable()->assertJsonValidationErrors('authors.0.name');
+        $this->actingAs($this->volunteer)->postJson('/api/admin/content/articles', ['title' => 'X', 'authors' => [[]]])
+            ->assertUnprocessable();
+    });
+});

@@ -32,7 +32,8 @@ export type AuthorItem = {
   user_id: number | null;
 };
 
-export type AuthorChip = { id: number; slug: string; name: string; avatar_url: string | null };
+/** Kontentdagi muallif: mavjud profil (`id` bilan) yoki qo'lda yozilgan yangi nom (`id` siz). */
+export type AuthorChip = { id?: number; slug?: string; name: string; avatar_url?: string | null };
 
 export type ContentItem = {
   id: number;
