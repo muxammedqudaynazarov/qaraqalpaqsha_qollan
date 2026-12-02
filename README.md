@@ -5,7 +5,7 @@ Qoraqalpoq tilidagi dasturlash darsliklari va ma'lumotnomalari sayti.
 | Papka | Nima |
 |---|---|
 | `backend/` | Laravel 13 API (PostgreSQL): ochiq API `/api/v1`, admin API `/api/admin` |
-| `frontend/` | Next.js 16 ochiq sayt |
+| `frontend/` | Next.js 16: ochiq sayt, `/login`, `/register`, `/admin` paneli |
 | `docs/superpowers/specs/` | Loyiha dizayni (spec) |
 | `docs/superpowers/plans/` | Bosqichlar rejalari |
 
@@ -35,7 +35,7 @@ php artisan serve             # http://localhost:8000  (API hujjati: /docs/api)
 # 2. Frontend (yangi terminalda)
 cd frontend
 npm install
-API_URL=http://localhost:8000 npm run dev   # http://localhost:3000
+API_URL=http://localhost:8000 PUBLIC_API_URL=http://localhost:8000 npm run dev   # http://localhost:3000, admin: /login
 ```
 
 ## Testlar
@@ -50,5 +50,7 @@ cd frontend && npm test && npm run lint && npx tsc --noEmit
 - **backend/.env:** `APP_URL`, `FRONTEND_URL=https://qollan.uz`, `SESSION_DOMAIN=.qollan.uz`,
   `SESSION_SECURE_COOKIE=true`, `SANCTUM_STATEFUL_DOMAINS=qollan.uz`, `TRUSTED_PROXIES`,
   `FRONTEND_REVALIDATE_URL=https://qollan.uz/api/revalidate`, `FRONTEND_REVALIDATE_SECRET`.
-- **frontend:** `API_URL` (ichki manzil), `SITE_URL=https://qollan.uz`, `REVALIDATE_SECRET`
-  (backend'dagi `FRONTEND_REVALIDATE_SECRET` bilan bir xil).
+- **backend/.env (ixtiyoriy):** `GOOGLE_CLIENT_ID/SECRET`, `YANDEX_CLIENT_ID/SECRET`, `TURNSTILE_SITE_KEY/SECRET_KEY`
+  (qanday olish — [ORNATISH.md, 11-bo'lim](docs/ORNATISH.md)), `DAILY_MEDIA_LIMIT`, `DAILY_CONTENT_LIMIT`.
+- **frontend:** `API_URL` (ichki manzil), `PUBLIC_API_URL=https://api.qollan.uz` (brauzer — admin panel),
+  `SITE_URL=https://qollan.uz`, `REVALIDATE_SECRET` (backend'dagi `FRONTEND_REVALIDATE_SECRET` bilan bir xil).

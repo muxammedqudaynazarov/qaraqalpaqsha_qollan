@@ -148,7 +148,61 @@ cd /var/www/qollan && sudo bash scripts/cloudflare-realip.sh
 Skript Cloudflare'ning joriy IP ro'yxatini yuklab, Nginx'ga haqiqiy mijoz IP'sini ko'rsatadi
 (`CF-Connecting-IP`). Shunda limitlar va loglar to'g'ri ishlaydi; `backend/.env` dagi `TRUSTED_PROXIES` bo'sh qoladi.
 
-## 10. Zaxira nusxa (backup)
+## 10. Admin panel
+
+- Kirish: **https://qollan.uz/login** (header'dagi "Kiriw"). Birinchi admin — `setup.sh prod` dagi
+  `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+- Ro'yxatdan o'tish: **https://qollan.uz/register**. Yangi hisob darhol **volontyor** bo'ladi:
+  qoralama yozadi va tekshiruvga yuboradi, nashr qilishni muharrir yoki admin qiladi.
+  Volontyorga kuniga 20 ta rasm va 50 ta yangi material limiti bor.
+- Spam hisob: **Admin → Paydalanıwshılar → Bloklaw**. Spam ko'payib ketsa:
+  **Sazlawlar → "Dizimnen ótiw ashıq"** belgisini olib tashlang (Google/Yandex orqali ham yangi hisob ochilmaydi).
+- Rol berish (redaktor, administrator) ham **Paydalanıwshılar** sahifasida.
+- Mualliflar: har bir foydalanuvchiga avtomatik muallif profili ochiladi (**Profil** sahifasida rasm,
+  qisqacha ma'lumot, havolalar). Sayt xodimi bo'lmagan muallifni **Avtorlar → Jańa qosıw** orqali qo'shing.
+  Muallif saytda faqat kamida bitta nashr qilingan materiali bo'lsa ko'rinadi.
+
+## 11. Google, Yandex orqali kirish va Turnstile (ixtiyoriy)
+
+Kalitlar bo'lmasa ham sayt email va parol bilan ishlaydi; tugmalar kalit qo'shilganda o'zi paydo bo'ladi.
+Menyu nomlari vaqt o'tishi bilan biroz o'zgarishi mumkin.
+
+**Google:**
+
+1. https://console.cloud.google.com → yangi loyiha (masalan "Qollan").
+2. **Google Auth Platform** (APIs & Services → OAuth consent screen): ilova nomi "Qollan", qo'llab-quvvatlash
+   emaili, auditoriya **External**. Keyin **Audience → Publish app** (aks holda faqat test foydalanuvchilar kira oladi).
+3. **Clients → Create client** → turi **Web application**.
+   **Authorized redirect URIs:** `https://api.qollan.uz/auth/google/callback`
+4. Chiqqan **Client ID** va **Client secret** ni saqlang.
+
+**Yandex:**
+
+1. https://oauth.yandex.ru/client/new → ilova nomi "Qollan", platforma **Veb-servislar**.
+2. **Redirect URI:** `https://api.qollan.uz/auth/yandex/callback`
+3. Ruxsatlar: email manziliga kirish, foydalanuvchi rasmi (avatar), login va ism.
+4. **ClientID** va **Client secret** ni saqlang.
+
+**Cloudflare Turnstile** (ro'yxatdan o'tish formasini botlardan himoya qiladi; Cloudflare proksisi shart emas):
+
+1. Cloudflare panelida **Turnstile → Add widget**: nomi "Qollan", hostname `qollan.uz`, rejim **Managed**.
+2. **Site Key** va **Secret Key** ni saqlang.
+
+Kalitlarni serverga yozish (bo'sh qoldirilganlari o'zgarmaydi, keyin ham shu buyruq bilan qo'shish mumkin):
+
+```bash
+cd /var/www/qollan
+sudo GOOGLE_CLIENT_ID='...' GOOGLE_CLIENT_SECRET='...' \
+     YANDEX_CLIENT_ID='...' YANDEX_CLIENT_SECRET='...' \
+     TURNSTILE_SITE_KEY='...' TURNSTILE_SECRET_KEY='...' \
+     bash scripts/setup.sh prod
+sudo systemctl restart qollan-frontend && sudo systemctl reload php8.3-fpm
+```
+
+Yoki `backend/.env` dagi shu qatorlarni qo'lda to'ldirib, `cd backend && sudo -u www-data php artisan optimize` bajaring.
+Tekshirish: `curl https://api.qollan.uz/api/admin/auth/config` → `providers` ro'yxatida `google`, `yandex`.
+
+## 12. Zaxira nusxa (backup)
 
 Har kuni 03:30 da bazani saqlash, 14 kundan eskilarini o'chirish:
 
@@ -162,7 +216,7 @@ sudo -u postgres crontab -e
 Tiklash: `sudo -u postgres pg_restore --clean -d qollan /var/backups/qollan/qollan-YYYY-MM-DD.dump`.
 Yuklangan rasmlar: `backend/storage/app/public/media/` papkasini ham zaxiralang.
 
-## 11. Lokal kompyuterda ishga tushirish (dasturchilar uchun)
+## 13. Lokal kompyuterda ishga tushirish (dasturchilar uchun)
 
 ```bash
 bash scripts/check-requirements.sh
@@ -171,7 +225,7 @@ cd backend && php artisan serve        # 1-terminal: http://localhost:8000
 cd frontend && npm run dev             # 2-terminal: http://localhost:3000
 ```
 
-## 12. Tez-tez uchraydigan muammolar
+## 14. Tez-tez uchraydigan muammolar
 
 | Belgi | Sabab va yechim |
 |---|---|

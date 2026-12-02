@@ -12,6 +12,8 @@
 #   DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT
 #   ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD — faqat birinchi o'rnatishda admin yaratish uchun (.env ga yozilmaydi)
 #   SKIP_DB_CREATE=1             — rol va bazani o'zingiz yaratgan bo'lsangiz
+#   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, YANDEX_CLIENT_ID, YANDEX_CLIENT_SECRET,
+#   TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY — berilsa .env ga yoziladi (berilmasa mavjud qiymat saqlanadi)
 
 set -euo pipefail
 
@@ -96,6 +98,11 @@ set_env "$ENV_FILE" FRONTEND_URL "$SITE_URL"
 set_env "$ENV_FILE" FRONTEND_REVALIDATE_URL "$INTERNAL_SITE_URL/api/revalidate"
 set_env "$ENV_FILE" FRONTEND_REVALIDATE_SECRET "$REVALIDATE_SECRET"
 set_env "$ENV_FILE" RATE_LIMIT_EXEMPT_IPS "127.0.0.1,::1"
+# Google/Yandex kirish va Turnstile kalitlari: faqat berilganda yoziladi, aks holda .env dagi qiymat qoladi.
+for KEY in GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET YANDEX_CLIENT_ID YANDEX_CLIENT_SECRET TURNSTILE_SITE_KEY TURNSTILE_SECRET_KEY; do
+  if [ -n "${!KEY:-}" ]; then set_env "$ENV_FILE" "$KEY" "${!KEY}"
+  elif ! grep -qE "^$KEY=" "$ENV_FILE"; then set_env "$ENV_FILE" "$KEY" ""; fi
+done
 
 if [ "$MODE" = prod ]; then
   set_env "$ENV_FILE" APP_ENV production
@@ -173,6 +180,7 @@ cd "$FRONTEND"
 FRONTEND_ENV=$([ "$MODE" = prod ] && echo .env.production.local || echo .env.local)
 cat > "$FRONTEND_ENV" <<EOF
 API_URL=$INTERNAL_API_URL
+PUBLIC_API_URL=$API_PUBLIC_URL
 SITE_URL=$SITE_URL
 REVALIDATE_SECRET=$REVALIDATE_SECRET
 EOF
