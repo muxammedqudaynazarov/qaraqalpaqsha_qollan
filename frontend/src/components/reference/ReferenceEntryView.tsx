@@ -3,7 +3,6 @@ import { AuthorLine } from "@/components/AuthorLine";
 import { ContentRenderer, renderContent } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Chip } from "@/components/ui/Chip";
-import { PrevNext } from "@/components/ui/PrevNext";
 import { Toc } from "@/components/ui/Toc";
 import { browserIcons } from "@/lib/browserIcons";
 import { extractHeadings } from "@/lib/content";
@@ -16,7 +15,7 @@ import { ReferenceSidebar } from "./ReferenceSidebar";
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Teg yoki atribut sahifasi: chapda accordion sidebar, o'rtada matn, o'ngda "Usı bette". */
+/** Teg yoki atribut sahifasi: chapda accordion sidebar (yagona o'tish yo'li), o'rtada matn, o'ngda "Usı bette". */
 export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEntry; index: ReferenceIndex }) {
   const lang = entry.language.slug;
   const parent = entry.parent;
@@ -24,9 +23,6 @@ export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEnt
     ? await renderContent(`<pre><code class="language-${lang}">${escapeHtml(entry.syntax)}</code></pre>`)
     : null;
 
-  // Teg sahifasida — qo'shni teglar, atribut sahifasida — shu tegning boshqa atributlari.
-  const hrefOf = (slug: string) => (parent ? paths.referenceAttribute(lang, parent.slug, slug) : paths.referenceEntry(lang, slug));
-  const nav = (item: typeof entry.prev, label: string) => (item ? { href: hrefOf(item.slug), label, title: item.title } : null);
   const toc = [
     ...(syntax ? [{ id: "sintaksis", label: t.reference.syntax }] : []),
     ...(entry.browser_support && Object.keys(entry.browser_support).length ? [{ id: "brauzerler", label: t.reference.browsers }] : []),
@@ -85,7 +81,6 @@ export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEnt
             ))}
           </section>
         )}
-        <PrevNext mono prev={nav(entry.prev, t.content.prev)} next={nav(entry.next, t.content.next)} />
       </article>
       <aside className="sticky top-4 hidden min-w-[170px] flex-[0_1_200px] xl:block"><Toc items={toc} /></aside>
     </div>
