@@ -72,7 +72,7 @@ class SampleContentSeeder extends Seeder
             ['title' => 'HTML tegleri', 'sort_order' => 1],
         );
 
-        ReferenceEntry::updateOrCreate(['language_id' => $html->id, 'slug' => 'a'], [
+        $anchor = ReferenceEntry::updateOrCreate(['language_id' => $html->id, 'parent_id' => null, 'slug' => 'a'], [
             'group_id' => $group->id,
             'title' => '<a>',
             'summary' => 'Silteme',
@@ -83,6 +83,27 @@ class SampleContentSeeder extends Seeder
             'status' => ContentStatus::Published,
             'published_at' => now()->subDay(),
         ]);
+
+        // Teg atributlari — alohida sahifalar (htmlbook.ru kabi): /reference/html/a/href …
+        $attributes = [
+            ['href', 'Silteme alıp baratuǵın mánzil (URL).', '<a href="https://qollan.uz">QollanUZ</a>'],
+            ['target', 'Siltemeniń qay jerde ashılatuǵının belgileydi. Mısalı, _blank — jańa aynada.', '<a href="..." target="_blank">…</a>'],
+            ['download', 'Bettiń ornına fayldı júklep aladı.', '<a href="fayl.pdf" download>Júklep alıw</a>'],
+            ['rel', 'Házirgi bet penen siltelgen hújjet arasındaǵı baylanıstı kórsetedi.', '<a href="..." rel="noopener">…</a>'],
+            ['hreflang', 'Siltelgen hújjettiń tilin kórsetedi.', '<a href="..." hreflang="en">…</a>'],
+            ['title', 'Kursor ústine kelgende kórinetuǵın qosımsha tekst.', '<a href="..." title="Qosımsha tekst">…</a>'],
+        ];
+        foreach ($attributes as $i => [$name, $summary, $syntax]) {
+            ReferenceEntry::updateOrCreate(['parent_id' => $anchor->id, 'slug' => $name], [
+                'title' => $name,
+                'summary' => $summary,
+                'syntax' => $syntax,
+                'body_html' => '<p>'.e($summary).'</p>',
+                'sort_order' => $i + 1,
+                'status' => ContentStatus::Published,
+                'published_at' => now()->subDay(),
+            ]);
+        }
     }
 
     private function article(): void
@@ -171,18 +192,6 @@ HTML;
         return <<<'HTML'
 <p><code>&lt;a&gt;</code> tegi silteme jaratıw ushın qollanıladı. Silteme basqa betke, faylǵa, elektron pochta mánziline yamasa usı bettiń belgili bir bólimine alıp barıwı múmkin.</p>
 <p>Siltemeniń mánzili <code>href</code> atributında jazıladı, al tegler arasındaǵı tekst betde basıwǵa bolatuǵın silteme bolıp kórinedi.</p>
-<h2 id="atributlar">Atributlar</h2>
-<table>
-<thead><tr><th>Atribut</th><th>Wazıypası</th></tr></thead>
-<tbody>
-<tr><td><code>href</code></td><td>Silteme alıp baratuǵın mánzil (URL).</td></tr>
-<tr><td><code>target</code></td><td>Siltemeniń qay jerde ashılatuǵının belgileydi. Mısalı, <code>_blank</code> — jańa aynada.</td></tr>
-<tr><td><code>download</code></td><td>Bettiń ornına fayldı júklep aladı.</td></tr>
-<tr><td><code>rel</code></td><td>Házirgi bet penen siltelgen hújjet arasındaǵı baylanıstı kórsetedi.</td></tr>
-<tr><td><code>hreflang</code></td><td>Siltelgen hújjettiń tilin kórsetedi.</td></tr>
-<tr><td><code>title</code></td><td>Kursor ústine kelgende kórinetuǵın qosımsha tekst.</td></tr>
-</tbody>
-</table>
 <h2 id="misal">Mısal</h2>
 <pre><code class="language-html" data-runnable="true">&lt;!DOCTYPE html&gt;
 &lt;html lang="kaa"&gt;

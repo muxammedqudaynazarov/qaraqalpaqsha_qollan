@@ -54,6 +54,9 @@ export const api = {
   reference: (lang: string) => item<ReferenceIndex>(`/languages/${e(lang)}/reference`, ["reference-entries"]),
   referenceEntry: (lang: string, entry: string) =>
     item<ReferenceEntry>(`/languages/${e(lang)}/reference/${e(entry)}`, ["reference-entries", `reference-entries:${lang}/${entry}`]),
+  referenceAttribute: (lang: string, entry: string, attribute: string) =>
+    item<ReferenceEntry>(`/languages/${e(lang)}/reference/${e(entry)}/${e(attribute)}`,
+      ["reference-entries", `reference-entries:${lang}/${entry}/${attribute}`]),
   courses: (lang?: string) => item<Course[]>(`/courses${query({ language: lang })}`, ["lessons"]),
   course: (slug: string) => item<Course>(`/courses/${e(slug)}`, ["lessons"]),
   lesson: (course: string, lesson: string) =>

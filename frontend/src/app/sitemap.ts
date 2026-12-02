@@ -14,7 +14,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const l of languages ?? []) {
       urls.push(paths.language(l.slug), paths.referenceIndex(l.slug));
       const index = await api.reference(l.slug);
-      for (const g of index?.groups ?? []) for (const e of g.entries) urls.push(paths.referenceEntry(l.slug, e.slug));
+      for (const g of index?.groups ?? []) {
+        for (const e of g.entries) {
+          urls.push(paths.referenceEntry(l.slug, e.slug));
+          for (const c of e.children) urls.push(paths.referenceAttribute(l.slug, e.slug, c.slug));
+        }
+      }
     }
     for (const c of courses ?? []) {
       urls.push(paths.course(c.slug));

@@ -2,6 +2,7 @@
 
 use App\Enums\ContentStatus;
 use App\Enums\Role;
+use App\Models\Course;
 use App\Models\Language;
 use App\Models\ReferenceEntry;
 use App\Models\ReferenceGroup;
@@ -149,4 +150,17 @@ it('counts only tags, not attributes, on the language page', function () {
     attribute($this->a, ['title' => 'href']);
 
     $this->getJson('/api/v1/languages/html')->assertOk()->assertJsonPath('data.reference_groups.0.entries_count', 2);
+});
+
+it('treats an empty sort order or lesson position from the admin form as 0', function () {
+    $editor = User::factory()->create(['role' => Role::Editor]);
+
+    $this->actingAs($editor)->postJson('/api/admin/content/reference-entries', [
+        'title' => 'alt', 'parent_id' => $this->a->id, 'sort_order' => null, 'browser_support' => null, 'syntax' => null,
+    ])->assertCreated()->assertJsonPath('data.fields.sort_order', 0);
+
+    $course = Course::factory()->create();
+    $this->actingAs($editor)->postJson('/api/admin/content/lessons', [
+        'title' => 'Kirispe', 'course_id' => $course->id, 'position' => null, 'summary' => null,
+    ])->assertCreated()->assertJsonPath('data.fields.position', 0);
 });

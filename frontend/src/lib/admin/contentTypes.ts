@@ -1,8 +1,17 @@
 import { t } from "@/lib/i18n/kaa";
 
-export type FieldKind = "text" | "textarea" | "number" | "rich" | "select" | "multiselect" | "media" | "browsers" | "code" | "difficulty";
+export type FieldKind = "text" | "textarea" | "number" | "rich" | "select" | "multiselect" | "media" | "browsers" | "code" | "difficulty" | "reference-parent";
 export type StructureSource = "languages" | "courses" | "reference-groups";
-export type FieldSpec = { name: string; label: string; kind: FieldKind; source?: StructureSource; required?: boolean };
+export type FieldSpec = {
+  name: string;
+  label: string;
+  kind: FieldKind;
+  source?: StructureSource;
+  required?: boolean;
+  hint?: string;
+  /** Boshqa maydon qiymatiga qarab yashiriladi (masalan atributda guruh ota tegdan olinadi). */
+  hiddenWhen?: (fields: Record<string, unknown>) => boolean;
+};
 
 const f = t.admin.fields;
 const body: FieldSpec = { name: "body_html", label: f.body_html, kind: "rich" };
@@ -21,7 +30,8 @@ export const CONTENT_TYPES = {
   "reference-entries": {
     label: t.admin.nav.referenceEntries, hasAuthors: true,
     fields: [
-      { name: "group_id", label: f.group_id, kind: "select", source: "reference-groups", required: true },
+      { name: "parent_id", label: f.parent_id, kind: "reference-parent", hint: f.parentHint },
+      { name: "group_id", label: f.group_id, kind: "select", source: "reference-groups", required: true, hiddenWhen: (v) => v.parent_id != null },
       { name: "summary", label: f.summary, kind: "text" },
       { name: "syntax", label: f.syntax, kind: "code" },
       body,

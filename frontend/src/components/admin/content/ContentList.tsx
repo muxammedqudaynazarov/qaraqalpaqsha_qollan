@@ -61,7 +61,7 @@ export function ContentList({ type, initialStatus = "" }: { type: ContentTypeKey
           <tbody>
             {list.data?.data.map((item) => (
               <tr key={item.id} className="border-t border-line">
-                <td className="py-2.5 pr-3"><Link href={`/admin/content/${type}/${item.id}`} className="font-medium">{item.title}</Link></td>
+                <td className="py-2.5 pr-3"><Link href={`/admin/content/${type}/${item.id}`} className="font-medium">{item.parent ? `${item.parent.title} › ${item.title}` : item.title}</Link></td>
                 <td className="pr-3"><StatusBadge status={item.status} /></td>
                 {CONTENT_TYPES[type].hasAuthors && <td className="pr-3 text-muted">{item.authors?.map((a) => a.name).join(", ") || "—"}</td>}
                 <td className="text-muted">{formatDate(item.updated_at)}</td>

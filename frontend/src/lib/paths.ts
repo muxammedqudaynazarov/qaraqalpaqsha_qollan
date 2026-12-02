@@ -10,6 +10,7 @@ export const paths = {
   references: () => "/reference",
   referenceIndex: (lang: string) => `/reference/${e(lang)}`,
   referenceEntry: (lang: string, entry: string) => `/reference/${e(lang)}/${e(entry)}`,
+  referenceAttribute: (lang: string, entry: string, attribute: string) => `/reference/${e(lang)}/${e(entry)}/${e(attribute)}`,
   articles: () => "/articles",
   article: (slug: string) => `/articles/${e(slug)}`,
   recipes: () => "/recipes",

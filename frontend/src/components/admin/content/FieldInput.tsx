@@ -1,10 +1,12 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { BROWSERS, type FieldSpec } from "@/lib/admin/contentTypes";
-import { labelOf, useStructure } from "@/lib/admin/queries";
-import type { MediaItem } from "@/lib/admin/types";
+import { labelOf, query, useStructure } from "@/lib/admin/queries";
+import type { ContentItem, MediaItem, One, Page } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
+import { useAdmin } from "../AdminProviders";
 import { MediaPicker } from "../editor/MediaPicker";
 import { RichEditor } from "../editor/RichEditor";
 import { btn, inputClass, Labeled, textareaClass } from "../ui";
@@ -54,6 +56,8 @@ export function FieldInput({ spec, value, onChange, error, disabled }: {
       return <MediaField label={label} value={value} onChange={onChange} error={error} disabled={disabled} />;
     case "browsers":
       return <BrowserSupport label={label} value={value} onChange={onChange} disabled={disabled} />;
+    case "reference-parent":
+      return <ReferenceParentPicker id={id} label={label} hint={spec.hint} value={value} onChange={onChange} error={error} disabled={disabled} />;
     default:
       return (
         <Labeled label={label} htmlFor={id} error={error}>
@@ -140,6 +144,54 @@ function BrowserSupport({ label, value, onChange, disabled }: { label: string; v
           </label>
         ))}
       </div>
+    </Labeled>
+  );
+}
+
+/** Ota teg tanlash (faqat yuqori darajadagi yozuvlar): qidirib tanlanadi, bo'sh — oddiy teg. */
+function ReferenceParentPicker({ id, label, hint, value, onChange, error, disabled }: {
+  id: string; label: string; hint?: string; value: unknown; onChange: (v: unknown) => void; error?: string; disabled?: boolean;
+}) {
+  const { client } = useAdmin();
+  const [q, setQ] = useState("");
+  const selectedId = typeof value === "number" ? value : null;
+  const selected = useQuery({
+    queryKey: ["content", "reference-entries", "item", String(selectedId)],
+    queryFn: () => client.get<One<ContentItem>>(`/content/reference-entries/${selectedId}`).then((r) => r.data),
+    enabled: selectedId !== null,
+  });
+  const found = useQuery({
+    queryKey: ["content", "reference-entries", "parents", q],
+    queryFn: () => client.get<Page<ContentItem>>(`/content/reference-entries${query({ top_level: 1, q, per_page: 10 })}`),
+    enabled: q.trim() !== "",
+  });
+
+  return (
+    <Labeled label={label} htmlFor={id} error={error} hint={hint}>
+      {selectedId !== null && (
+        <div className="flex items-center gap-3 text-sm">
+          <span className="rounded-md bg-accent-soft px-2 py-1 font-mono text-accent-dark">{selected.data?.title ?? `#${selectedId}`}</span>
+          {!disabled && <button type="button" className={btn.small} onClick={() => onChange(null)}>{t.admin.media.remove}</button>}
+        </div>
+      )}
+      {!disabled && (
+        <div>
+          <input id={id} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.admin.search} className={`${inputClass} max-w-md`} />
+          {q.trim() !== "" && (
+            <ul className="mt-1 max-h-56 max-w-md overflow-y-auto rounded-lg border border-line">
+              {found.data?.data.map((entry) => (
+                <li key={entry.id}>
+                  <button type="button" className="w-full px-3 py-2 text-left font-mono text-sm hover:bg-surface"
+                    onClick={() => { onChange(entry.id); setQ(""); }}>
+                    {entry.title}
+                  </button>
+                </li>
+              ))}
+              {found.data?.data.length === 0 && <li className="px-3 py-2 text-sm text-muted">{t.admin.empty}</li>}
+            </ul>
+          )}
+        </div>
+      )}
     </Labeled>
   );
 }

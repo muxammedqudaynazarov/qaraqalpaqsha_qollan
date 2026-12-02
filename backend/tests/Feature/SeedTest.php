@@ -3,6 +3,7 @@
 use App\Enums\Role;
 use App\Models\Language;
 use App\Models\Lesson;
+use App\Models\Page;
 use App\Models\Setting;
 use App\Models\SqlDataset;
 use App\Models\User;
@@ -15,11 +16,13 @@ it('seeds the catalogue and sample content that the API serves', function () {
         ->assertOk()
         ->assertJsonPath('data.course.title', 'C++ sabaqlıǵı');
     $this->getJson('/api/v1/languages/html/reference/a')->assertOk()->assertJsonPath('data.title', '<a>');
+    $this->getJson('/api/v1/languages/html/reference/a')->assertJsonCount(6, 'data.attributes')->assertJsonPath('data.attributes.0.slug', 'href');
+    $this->getJson('/api/v1/languages/html/reference/a/target')->assertOk()->assertJsonPath('data.parent.slug', 'a');
     expect(SqlDataset::where('slug', 'student')->value('setup_sql'))->toContain('CREATE TABLE student');
     expect(Setting::get('popular_searches'))->not->toBeEmpty()
         ->and(collect(Setting::get('popular_searches'))->pluck('path')->every(fn ($p) => str_starts_with($p, '/reference/') || str_starts_with($p, '/search?')))->toBeTrue();
     $this->getJson('/api/v1/pages/about')->assertNotFound(); // qoralama, lekin slug inglizcha
-    expect(\App\Models\Page::pluck('slug')->sort()->values()->all())->toBe(['about', 'help', 'terms']);
+    expect(Page::pluck('slug')->sort()->values()->all())->toBe(['about', 'help', 'terms']);
 });
 
 it('can run twice without duplicating rows', function () {

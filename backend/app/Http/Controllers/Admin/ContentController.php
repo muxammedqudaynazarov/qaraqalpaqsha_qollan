@@ -103,6 +103,13 @@ class ContentController extends Controller
     /** Maydonlarni to'ldiradi, HTML'ni tozalaydi, slug va bog'lanishlarni tekshirib saqlaydi. */
     private function persist(Request $request, ContentType $type, Model $model, array $data): Model
     {
+        // Bo'sh qoldirilgan tartib raqamlari — 0 (ustunlar NOT NULL, standart 0).
+        foreach (['sort_order', 'position'] as $order) {
+            if (array_key_exists($order, $data) && $data[$order] === null) {
+                $data[$order] = 0;
+            }
+        }
+
         foreach (['title', ...$type->fields()] as $field) {
             if (array_key_exists($field, $data)) {
                 $model->{$field} = in_array($field, $type->htmlFields(), true)

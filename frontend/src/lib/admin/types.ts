@@ -48,6 +48,8 @@ export type ContentItem = {
   updated_at: string | null;
   fields: Record<string, unknown>;
   authors?: AuthorChip[];
+  /** Qollanba atributi bo'lsa — ota teg. */
+  parent?: { id: number; title: string } | null;
 };
 
 export type Revision = { id: number; created_at: string; user: { id: number; name: string } | null; snapshot?: Record<string, unknown> };

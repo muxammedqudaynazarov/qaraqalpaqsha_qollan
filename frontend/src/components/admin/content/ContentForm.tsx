@@ -135,7 +135,7 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
         </Labeled>
       )}
 
-      {spec.fields.map((field) => (
+      {spec.fields.filter((field) => !field.hiddenWhen?.(state.fields)).map((field) => (
         <FieldInput key={`${field.name}-${version}`} spec={field} value={state.fields[field.name]} onChange={setField(field.name)}
           error={error?.field(field.name)} disabled={!canEdit} />
       ))}

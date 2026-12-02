@@ -61,7 +61,9 @@ export default async function AuthorPage({ params }: Props) {
       </Section>
       <Section title={t.authors.referenceEntries} count={author.reference_entries.length}>
         {author.reference_entries.map((e) => (
-          <ListLink key={`${e.language.slug}/${e.slug}`} href={paths.referenceEntry(e.language.slug, e.slug)} title={e.title}
+          <ListLink key={`${e.language.slug}/${e.parent?.slug ?? ""}/${e.slug}`}
+            href={e.parent ? paths.referenceAttribute(e.language.slug, e.parent.slug, e.slug) : paths.referenceEntry(e.language.slug, e.slug)}
+            title={e.parent ? `${e.parent.title} ${e.title}` : e.title}
             aside={<span className="font-mono text-xs text-subtle">{e.language.name}</span>} />
         ))}
       </Section>

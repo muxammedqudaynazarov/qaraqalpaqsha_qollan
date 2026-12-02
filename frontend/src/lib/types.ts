@@ -23,7 +23,7 @@ export type AuthorDetail = AuthorRef & {
   published_count: number;
   articles: Article[];
   lessons: { slug: string; title: string; course: { slug: string; title: string } }[];
-  reference_entries: { slug: string; title: string; language: LanguageRef }[];
+  reference_entries: { slug: string; title: string; language: LanguageRef; parent: { slug: string; title: string } | null }[];
   recipes: Recipe[];
   tasks: Task[];
 };
@@ -53,9 +53,12 @@ export type Lesson = {
   next: Nav;
 };
 
+export type ReferenceBrief = { slug: string; title: string; summary: string | null };
+
+/** Qollanba mundarijasi: guruhlar → teglar → atributlar. */
 export type ReferenceIndex = {
   language: LanguageRef;
-  groups: { slug: string; title: string; entries: { slug: string; title: string; summary: string | null }[] }[];
+  groups: { slug: string; title: string; entries: (ReferenceBrief & { children: ReferenceBrief[] })[] }[];
 };
 
 export type ReferenceEntry = {
@@ -68,6 +71,10 @@ export type ReferenceEntry = {
   authors?: AuthorRef[];
   group: { slug: string; title: string };
   language: LanguageRef;
+  /** Atribut bo'lsa — ota teg. */
+  parent: { slug: string; title: string } | null;
+  /** Teg bo'lsa — uning atributlari. */
+  attributes: ReferenceBrief[];
   related: { slug: string; title: string }[];
   prev: Nav;
   next: Nav;

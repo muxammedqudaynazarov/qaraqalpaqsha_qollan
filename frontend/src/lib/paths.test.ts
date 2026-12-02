@@ -5,6 +5,7 @@ describe("paths", () => {
   it("builds the same URLs as the backend search results", () => {
     expect(paths.lesson("cpp-sabaqligi", "kirispe")).toBe("/tutorials/cpp-sabaqligi/kirispe");
     expect(paths.referenceEntry("html", "a")).toBe("/reference/html/a");
+    expect(paths.referenceAttribute("html", "a", "href")).toBe("/reference/html/a/href");
     expect(paths.article("x")).toBe("/articles/x");
     expect(paths.recipe("x")).toBe("/recipes/x");
     expect(paths.task("x")).toBe("/practice/x");
