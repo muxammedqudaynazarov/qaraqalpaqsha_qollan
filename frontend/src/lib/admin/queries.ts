@@ -22,11 +22,11 @@ export function query(params: Record<string, string | number | boolean | undefin
   return entries.length ? `?${new URLSearchParams(entries.map(([k, v]) => [k, String(v)]))}` : "";
 }
 
-export function useAuthorsSearch(q: string) {
+export function useAuthorsSearch(q: string, page = 1, perPage = 10) {
   const { client } = useAdmin();
   return useQuery({
-    queryKey: ["authors", "search", q],
-    queryFn: () => client.get<Page<AuthorItem>>(`/authors${query({ q, per_page: 10 })}`),
+    queryKey: ["authors", "search", q, page, perPage],
+    queryFn: () => client.get<Page<AuthorItem>>(`/authors${query({ q, page, per_page: perPage })}`),
     placeholderData: keepPreviousData,
   });
 }

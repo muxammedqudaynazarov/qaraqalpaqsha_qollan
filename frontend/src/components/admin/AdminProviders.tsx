@@ -7,8 +7,9 @@ import { AdminApiError, createAdminClient, type AdminClient } from "@/lib/admin/
 type AdminContext = { client: AdminClient; apiUrl: string };
 const Ctx = createContext<AdminContext | null>(null);
 
-export function AdminProviders({ apiUrl, children }: { apiUrl: string; children: React.ReactNode }) {
-  const [value] = useState<AdminContext>(() => ({ client: createAdminClient(apiUrl), apiUrl }));
+/** `client` — testlar uchun (soxta klient); odatda `apiUrl` dan yaratiladi. */
+export function AdminProviders({ apiUrl, client, children }: { apiUrl: string; client?: AdminClient; children: React.ReactNode }) {
+  const [value] = useState<AdminContext>(() => ({ client: client ?? createAdminClient(apiUrl), apiUrl }));
   const [queryClient] = useState(() => new QueryClient({
     defaultOptions: {
       queries: {

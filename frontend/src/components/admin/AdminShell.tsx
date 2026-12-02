@@ -23,9 +23,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const mustChange = me.data?.must_change_password && pathname !== "/admin/password";
 
   useEffect(() => {
-    if (unauthenticated) router.replace(paths.login());
+    // 403 — hisob bloklangan (EnsureStaffIsActive): login sahifasi sababini ko'rsatadi.
+    if (unauthenticated) router.replace((me.error as AdminApiError).status === 403 ? `${paths.login()}?error=banned` : paths.login());
     else if (mustChange) router.replace("/admin/password");
-  }, [unauthenticated, mustChange, router]);
+  }, [unauthenticated, mustChange, router, me.error]);
 
   if (me.isPending || unauthenticated || mustChange) {
     return <p className="p-10 text-muted">{t.admin.loading}</p>;
