@@ -1,0 +1,26 @@
+/* TipTap muharriri ichidagi kontent ko'rinishi (admin panel). */
+.tiptap-content > * + * { margin-top: 0.75em; }
+.tiptap-content h2 { font-size: 1.5rem; font-weight: 800; margin-top: 1.2em; }
+.tiptap-content h3 { font-size: 1.2rem; font-weight: 700; margin-top: 1em; }
+.tiptap-content h4 { font-weight: 700; }
+.tiptap-content ul { list-style: disc; padding-left: 1.4em; }
+.tiptap-content ol { list-style: decimal; padding-left: 1.4em; }
+.tiptap-content blockquote { border-left: 3px solid var(--color-line, #e2e8f0); padding-left: 1em; color: #475569; }
+.tiptap-content code { font-family: var(--font-mono, monospace); background: #f1f5f9; border-radius: 4px; padding: 0 0.25em; font-size: 0.9em; }
+.tiptap-content pre { background: #0f1b2d; color: #e2e8f0; border-radius: 10px; padding: 0.9em 1em; overflow-x: auto; font-size: 0.9em; }
+.tiptap-content pre code { background: none; padding: 0; color: inherit; }
+.tiptap-content div[data-type] { border-left: 4px solid #0b6e69; background: #f3f8f7; border-radius: 8px; padding: 0.6em 1em; }
+.tiptap-content div[data-type]::before { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0b6e69; margin-bottom: 0.3em; }
+.tiptap-content div[data-type="tip"]::before { content: "Keńes"; }
+.tiptap-content div[data-type="note"]::before { content: "Eskertpe"; }
+.tiptap-content div[data-type="output"]::before { content: "Nátiyje"; }
+.tiptap-content div[data-type="task"]::before { content: "Tapsırma"; }
+.tiptap-content .editor-details { border: 1px dashed #94a3b8; border-radius: 8px; padding: 0.6em 1em; }
+.tiptap-content .editor-details > summary, .tiptap-content .editor-details > :first-child { font-weight: 700; }
+.tiptap-content table { border-collapse: collapse; width: 100%; }
+.tiptap-content th, .tiptap-content td { border: 1px solid #e2e8f0; padding: 0.35em 0.6em; vertical-align: top; }
+.tiptap-content th { background: #f8fafc; }
+.tiptap-content img { max-width: 100%; border-radius: 8px; }
+.tiptap-content img.ProseMirror-selectednode { outline: 2px solid #0b6e69; }
+.tiptap-content a { color: #0b6e69; text-decoration: underline; }
+.tiptap-content p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #94a3b8; float: left; height: 0; pointer-events: none; }

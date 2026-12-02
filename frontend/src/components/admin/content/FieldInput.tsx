@@ -1,0 +1,145 @@
+"use client";
+
+import { useState } from "react";
+import { BROWSERS, type FieldSpec } from "@/lib/admin/contentTypes";
+import { labelOf, useStructure } from "@/lib/admin/queries";
+import type { MediaItem } from "@/lib/admin/types";
+import { t } from "@/lib/i18n/kaa";
+import { MediaPicker } from "../editor/MediaPicker";
+import { RichEditor } from "../editor/RichEditor";
+import { btn, inputClass, Labeled, textareaClass } from "../ui";
+
+const f = t.admin.fields;
+const toId = (v: string) => (v === "" ? null : Number(v));
+
+/** Kontent maydoni turiga qarab mos kiritish elementi. */
+export function FieldInput({ spec, value, onChange, error, disabled }: {
+  spec: FieldSpec; value: unknown; onChange: (v: unknown) => void; error?: string; disabled?: boolean;
+}) {
+  const id = `field-${spec.name}`;
+  const label = spec.required ? `${spec.label} *` : spec.label;
+
+  switch (spec.kind) {
+    case "rich":
+      return <Labeled label={label} htmlFor={id} error={error}><RichEditor id={id} value={(value as string) ?? ""} onChange={onChange} editable={!disabled} /></Labeled>;
+    case "textarea":
+    case "code":
+      return (
+        <Labeled label={label} htmlFor={id} error={error}>
+          <textarea id={id} rows={spec.kind === "code" ? 4 : 3} disabled={disabled} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)}
+            className={`${textareaClass} ${spec.kind === "code" ? "font-mono text-sm" : ""}`} />
+        </Labeled>
+      );
+    case "number":
+      return (
+        <Labeled label={label} htmlFor={id} error={error}>
+          <input id={id} type="number" disabled={disabled} value={value === null || value === undefined ? "" : String(value)}
+            onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} className={`${inputClass} max-w-40`} />
+        </Labeled>
+      );
+    case "difficulty":
+      return (
+        <Labeled label={label} htmlFor={id} error={error}>
+          <select id={id} disabled={disabled} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value || null)} className={`${inputClass} max-w-60`}>
+            <option value="">{f.choose}</option>
+            {Object.entries(t.difficulty).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </Labeled>
+      );
+    case "select":
+      return <StructureSelect id={id} spec={spec} label={label} value={value} onChange={onChange} error={error} disabled={disabled} />;
+    case "multiselect":
+      return <StructureChecks spec={spec} label={label} value={value} onChange={onChange} error={error} disabled={disabled} />;
+    case "media":
+      return <MediaField label={label} value={value} onChange={onChange} error={error} disabled={disabled} />;
+    case "browsers":
+      return <BrowserSupport label={label} value={value} onChange={onChange} disabled={disabled} />;
+    default:
+      return (
+        <Labeled label={label} htmlFor={id} error={error}>
+          <input id={id} disabled={disabled} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} className={inputClass} />
+        </Labeled>
+      );
+  }
+}
+
+function StructureSelect({ id, spec, label, value, onChange, error, disabled }: { id: string; spec: FieldSpec; label: string; value: unknown; onChange: (v: unknown) => void; error?: string; disabled?: boolean }) {
+  const rows = useStructure(spec.source!);
+  const languages = useStructure("languages");
+  const languageName = (row: { language_id?: number }) => languages.data?.find((l) => l.id === row.language_id)?.name;
+
+  return (
+    <Labeled label={label} htmlFor={id} error={error}>
+      <select id={id} disabled={disabled} value={value === null || value === undefined ? "" : String(value)} onChange={(e) => onChange(toId(e.target.value))} className={`${inputClass} max-w-md`}>
+        <option value="">{f.choose}</option>
+        {rows.data?.map((row) => (
+          <option key={row.id} value={row.id}>{labelOf(row)}{spec.source !== "languages" && languageName(row) ? ` (${languageName(row)})` : ""}</option>
+        ))}
+      </select>
+    </Labeled>
+  );
+}
+
+function StructureChecks({ spec, label, value, onChange, error, disabled }: { spec: FieldSpec; label: string; value: unknown; onChange: (v: unknown) => void; error?: string; disabled?: boolean }) {
+  const rows = useStructure(spec.source!);
+  const selected = new Set((value as number[] | undefined) ?? []);
+  const toggle = (id: number) => onChange(selected.has(id) ? [...selected].filter((x) => x !== id) : [...selected, id]);
+
+  return (
+    <Labeled label={label} error={error}>
+      <div className="flex flex-wrap gap-x-4 gap-y-2">
+        {rows.data?.map((row) => (
+          <label key={row.id} className="flex items-center gap-1.5 text-sm">
+            <input type="checkbox" disabled={disabled} checked={selected.has(row.id)} onChange={() => toggle(row.id)} /> {labelOf(row)}
+          </label>
+        ))}
+      </div>
+    </Labeled>
+  );
+}
+
+function MediaField({ label, value, onChange, error, disabled }: { label: string; value: unknown; onChange: (v: unknown) => void; error?: string; disabled?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [preview, setPreview] = useState<MediaItem | null>(null);
+
+  return (
+    <Labeled label={label} error={error}>
+      <div className="flex items-center gap-3">
+        {preview && (
+          // eslint-disable-next-line @next/next/no-img-element -- admin oldindan ko'rish
+          <img src={preview.url} alt="" className="h-16 w-28 rounded-md border border-line object-cover" />
+        )}
+        {value ? <span className="text-sm text-muted">#{String(value)}</span> : null}
+        {!disabled && <button type="button" className={btn.secondary} onClick={() => setOpen(true)}>{t.admin.media.choose}</button>}
+        {!disabled && value ? <button type="button" className={btn.small} onClick={() => { onChange(null); setPreview(null); }}>{t.admin.media.remove}</button> : null}
+      </div>
+      {open && <MediaPicker onClose={() => setOpen(false)} onPick={(m) => { onChange(m.id); setPreview(m); setOpen(false); }} />}
+    </Labeled>
+  );
+}
+
+function BrowserSupport({ label, value, onChange, disabled }: { label: string; value: unknown; onChange: (v: unknown) => void; disabled?: boolean }) {
+  const current = (value as Record<string, string> | null) ?? {};
+  const set = (browser: string, level: string) => {
+    const next = { ...current };
+    if (level) next[browser] = level;
+    else delete next[browser];
+    onChange(Object.keys(next).length ? next : null);
+  };
+
+  return (
+    <Labeled label={label}>
+      <div className="flex flex-wrap gap-3">
+        {BROWSERS.map((b) => (
+          <label key={b} className="flex items-center gap-2 text-sm capitalize">
+            {b}
+            <select disabled={disabled} value={current[b] ?? ""} onChange={(e) => set(b, e.target.value)} className="h-9 rounded-md border border-line bg-white px-2">
+              <option value="">—</option>
+              {Object.entries(f.support).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+    </Labeled>
+  );
+}

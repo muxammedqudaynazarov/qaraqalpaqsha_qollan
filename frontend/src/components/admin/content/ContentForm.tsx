@@ -1,0 +1,153 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { AdminApiError } from "@/lib/admin/client";
+import { publicPath } from "@/lib/admin/contentLinks";
+import { CONTENT_TYPES, type ContentTypeKey } from "@/lib/admin/contentTypes";
+import { addHeadingIds } from "@/lib/admin/editor/html";
+import { isReviewer, useMe } from "@/lib/admin/hooks";
+import { useStructure } from "@/lib/admin/queries";
+import type { AuthorChip, ContentItem, One } from "@/lib/admin/types";
+import { t } from "@/lib/i18n/kaa";
+import { useAdmin } from "../AdminProviders";
+import { btn, inputClass, Labeled, Notice } from "../ui";
+import { AuthorPicker } from "./AuthorPicker";
+import { FieldInput } from "./FieldInput";
+import { RevisionsPanel } from "./RevisionsPanel";
+import { WorkflowBar, type WorkflowAction } from "./WorkflowBar";
+
+type State = { title: string; slug: string; fields: Record<string, unknown>; authors: AuthorChip[] };
+
+const fromItem = (item: ContentItem | null): State => ({
+  title: item?.title ?? "",
+  slug: item?.slug ?? "",
+  fields: { ...(item?.fields ?? {}) },
+  authors: item?.authors ?? [],
+});
+
+/** Kontentni yaratish/tahrirlash formasi (barcha turlar uchun). */
+export function ContentForm({ type, item }: { type: ContentTypeKey; item: ContentItem | null }) {
+  const spec = CONTENT_TYPES[type];
+  const { client } = useAdmin();
+  const me = useMe();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const courses = useStructure("courses");
+  const languages = useStructure("languages");
+
+  const [current, setCurrent] = useState<ContentItem | null>(item);
+  const [state, setState] = useState<State>(() => fromItem(item));
+  const [version, setVersion] = useState(0); // muharrirni qayta yaratish (versiya tiklanganda)
+  const [error, setError] = useState<AdminApiError | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const user = me.data;
+  if (!user) return null;
+  const reviewer = isReviewer(user);
+  const canEdit = !current || reviewer || (current.author?.id === user.id && current.status === "draft");
+
+  const setField = (name: string) => (value: unknown) => setState((s) => ({ ...s, fields: { ...s.fields, [name]: value } }));
+
+  function accept(next: ContentItem, message: string) {
+    setCurrent(next);
+    setState(fromItem(next));
+    setNotice(message);
+    queryClient.invalidateQueries({ queryKey: ["content", type] });
+    queryClient.invalidateQueries({ queryKey: ["revisions", type, next.id] });
+    queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+  }
+
+  async function run(work: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await work();
+    } catch (e) {
+      setError(e instanceof AdminApiError ? e : new AdminApiError(0, t.auth.generic));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const save = (event: React.FormEvent) => {
+    event.preventDefault();
+    return run(async () => {
+      const payload: Record<string, unknown> = { title: state.title };
+      if (state.slug.trim()) payload.slug = state.slug.trim();
+      for (const field of spec.fields) {
+        const value = state.fields[field.name];
+        payload[field.name] = field.kind === "rich" && typeof value === "string" ? addHeadingIds(value) : value ?? null;
+      }
+      if (spec.hasAuthors && (current || state.authors.length)) payload.author_ids = state.authors.map((a) => a.id);
+
+      if (current) {
+        const res = await client.put<One<ContentItem>>(`/content/${type}/${current.id}`, payload);
+        accept(res.data, t.admin.saved);
+      } else {
+        const res = await client.post<One<ContentItem>>(`/content/${type}`, payload);
+        queryClient.invalidateQueries({ queryKey: ["content", type] });
+        router.replace(`/admin/content/${type}/${res.data.id}`);
+      }
+    });
+  };
+
+  const act = (action: WorkflowAction, note?: string) => run(async () => {
+    const res = await client.post<One<ContentItem>>(`/content/${type}/${current!.id}/${action}`, note ? { review_note: note } : undefined);
+    accept(res.data, t.admin.saved);
+  });
+
+  const remove = () => run(async () => {
+    await client.del(`/content/${type}/${current!.id}`);
+    queryClient.invalidateQueries({ queryKey: ["content", type] });
+    router.replace(`/admin/content/${type}`);
+  });
+
+  const restore = (revisionId: number) => run(async () => {
+    const res = await client.post<One<ContentItem>>(`/content/${type}/${current!.id}/revisions/${revisionId}/restore`);
+    accept(res.data, t.admin.saved);
+    setVersion((v) => v + 1);
+  });
+
+  return (
+    <form onSubmit={save} className="flex max-w-4xl flex-col gap-5" noValidate>
+      {current && (
+        <WorkflowBar item={current} user={user} busy={busy} onAction={act} onDelete={remove}
+          publicUrl={publicPath(type, current, { courses: courses.data, languages: languages.data })} />
+      )}
+      {!canEdit && <Notice>{t.admin.content.readOnly}</Notice>}
+      {error && <Notice kind="error">{error.message}</Notice>}
+      {notice && <Notice kind="success">{notice}</Notice>}
+
+      <Labeled label={`${t.admin.fields.title} *`} htmlFor="field-title" error={error?.field("title")}>
+        <input id="field-title" required disabled={!canEdit} value={state.title} onChange={(e) => setState({ ...state, title: e.target.value })} className={`${inputClass} text-lg font-semibold`} />
+      </Labeled>
+      <Labeled label={t.admin.fields.slug} htmlFor="field-slug" error={error?.field("slug")} hint={t.admin.fields.slugHint}>
+        <input id="field-slug" disabled={!canEdit || (!!current && !reviewer)} value={state.slug} onChange={(e) => setState({ ...state, slug: e.target.value })} className={`${inputClass} max-w-md font-mono text-sm`} />
+      </Labeled>
+
+      {spec.hasAuthors && (
+        <Labeled label={t.admin.fields.authors} error={error?.field("author_ids")}>
+          <AuthorPicker value={state.authors} onChange={(authors) => setState({ ...state, authors })} disabled={!canEdit} />
+        </Labeled>
+      )}
+
+      {spec.fields.map((field) => (
+        <FieldInput key={`${field.name}-${version}`} spec={field} value={state.fields[field.name]} onChange={setField(field.name)}
+          error={error?.field(field.name)} disabled={!canEdit} />
+      ))}
+
+      {canEdit && (
+        <div className="sticky bottom-0 -mx-1 flex gap-3 border-t border-line bg-white/95 px-1 py-3">
+          <button type="submit" className={btn.primary} disabled={busy}>{t.admin.save}</button>
+          <button type="button" className={btn.secondary} onClick={() => router.push(`/admin/content/${type}`)}>{t.admin.cancel}</button>
+        </div>
+      )}
+
+      {current && <RevisionsPanel type={type} id={current.id} canRestore={reviewer} onRestore={restore} />}
+    </form>
+  );
+}
