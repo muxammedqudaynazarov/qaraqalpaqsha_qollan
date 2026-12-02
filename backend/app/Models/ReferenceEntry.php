@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasAuthors;
 use App\Models\Concerns\HasContentStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class ReferenceEntry extends Model
 {
-    use HasContentStatus, HasFactory;
+    use HasAuthors, HasContentStatus, HasFactory;
 
     protected $guarded = ['id', 'search_text'];
 

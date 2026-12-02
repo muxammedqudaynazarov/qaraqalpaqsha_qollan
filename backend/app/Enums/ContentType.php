@@ -46,6 +46,12 @@ enum ContentType: string
         throw new \InvalidArgumentException('Not a content model: '.$model::class);
     }
 
+    /** Mualliflar biriktiriladimi (statik sahifalarga — yo'q). */
+    public function hasAuthors(): bool
+    {
+        return $this !== self::Pages;
+    }
+
     /** @return list<string> */
     public function htmlFields(): array
     {
