@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ArticleCard } from "./ArticleCard";
 import { AuthorCard } from "./AuthorCard";
 import { AuthorLine } from "./AuthorLine";
 import { Footer } from "./Footer";
@@ -84,5 +85,21 @@ describe("Footer", () => {
     expect(out).toContain("Tapsırmalar");
     expect(out).not.toContain('href="/recipes"');
     expect(out).toContain("QollanUZ");
+  });
+});
+
+describe("ArticleCard", () => {
+  it("shows each article as a separate bordered block with its details", () => {
+    const out = html(<ArticleCard article={{
+      slug: "fetch", title: "fetch() menen", excerpt: "Async/await", published_at: "2026-11-30T10:00:00+05:00",
+      cover_url: null, languages: [{ slug: "javascript", name: "JavaScript" }], authors: [{ slug: "ali", name: "Ali", avatar_url: null }],
+    }} />);
+
+    const articleClass = /^<article class="([^"]*)"/.exec(out)?.[1].split(" ") ?? [];
+    expect(articleClass).toEqual(expect.arrayContaining(["border", "border-line", "rounded-xl"]));
+    expect(out).toContain('href="/articles/fetch"');
+    expect(out).toContain("Async/await");
+    expect(out).toContain("JavaScript");
+    expect(out).toContain('href="/authors/ali"');
   });
 });

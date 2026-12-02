@@ -17,11 +17,15 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 
-html { scroll-padding-top: 1rem; }
-body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); }
-a { color: var(--color-accent); }
-a:hover { color: var(--color-accent-dark); }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+/* Element standartlari `base` qatlamida: aks holda ular Tailwind klasslaridan (masalan tugma-havoladagi
+   `text-white`) ustun turadi va matn fon rangida ko'rinmay qoladi. */
+@layer base {
+  html { scroll-padding-top: 1rem; }
+  body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); }
+  a { color: var(--color-accent); }
+  a:hover { color: var(--color-accent-dark); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+}
 
 /* Kontent (body_html) tipografiyasi */
 .prose-kaa { font-size: 1.0625rem; line-height: 1.75; color: #334155; }

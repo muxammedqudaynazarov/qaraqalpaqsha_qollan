@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AuthorCard } from "@/components/AuthorCard";
-import { AuthorLine } from "@/components/AuthorLine";
+import { ArticleCard } from "@/components/ArticleCard";
 import { LanguageCard } from "@/components/LanguageCard";
 import { ListLink } from "@/components/ListLink";
 import { SearchBox } from "@/components/SearchBox";
@@ -78,17 +78,9 @@ export default async function Home() {
             <Link href={paths.articles()} className="text-[15px] font-semibold">{t.home.allArticles}</Link>
           </div>
           {articles.length === 0 && <p className="mt-4 text-muted">{t.lists.empty}</p>}
-          {articles.map((a) => (
-            <article key={a.slug} className="flex flex-col gap-2 border-b border-line py-5">
-              <div className="flex flex-wrap items-center gap-2.5 text-[13px] text-subtle">
-                {a.languages.map((l) => <span key={l.slug} className="rounded bg-accent-soft px-1.5 py-0.5 font-mono font-medium text-accent-dark">{l.name}</span>)}
-                {a.published_at && <time dateTime={a.published_at}>{new Date(a.published_at).toLocaleDateString("uz-UZ")}</time>}
-              </div>
-              <h3 className="text-xl font-bold leading-snug"><Link href={paths.article(a.slug)} className="text-ink no-underline hover:text-accent">{a.title}</Link></h3>
-              {a.excerpt && <p className="leading-relaxed text-muted">{a.excerpt}</p>}
-              <AuthorLine authors={a.authors} compact />
-            </article>
-          ))}
+          <div className="mt-5 flex flex-col gap-4">
+            {articles.map((a) => <ArticleCard key={a.slug} article={a} headingLevel={3} />)}
+          </div>
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
           <div className="rounded-2xl border border-line p-6">
