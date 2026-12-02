@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\StaffResource;
+use App\Support\Emails;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -22,7 +23,12 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::guard('web')->attempt($credentials)) {
+        $email = Emails::normalize($credentials['email']);
+        $found = Auth::guard('web')->attempt([
+            'email' => fn ($query) => $query->whereRaw('lower(email) = ?', [$email]),
+            'password' => $credentials['password'],
+        ]);
+        if (! $found) {
             throw ValidationException::withMessages(['email' => 'Email yamasa parol qáte.']);
         }
 

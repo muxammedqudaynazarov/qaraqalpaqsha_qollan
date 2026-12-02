@@ -114,3 +114,18 @@ it('refuses logins that do not come from the frontend, before checking the passw
         ->postJson('/api/admin/login', ['email' => $user->email, 'password' => 'qáte'])
         ->assertForbidden();
 });
+
+it('logs in regardless of email letter case', function () {
+    $user = staff(attrs: ['email' => 'aygul@example.com']);
+
+    $this->postJson('/api/admin/login', ['email' => 'Aygul@Example.COM', 'password' => 'durıs-parol-123'])
+        ->assertOk()->assertJsonPath('data.id', $user->id);
+});
+
+it('stores admin-created emails in lower case and rejects a case-only duplicate', function () {
+    $admin = staff(Role::Admin);
+    $this->actingAs($admin)->postJson('/api/admin/users', ['name' => 'Aqılbek', 'email' => 'Aqilbek@Qollan.uz', 'role' => 'volunteer'])
+        ->assertCreated()->assertJsonPath('data.email', 'aqilbek@qollan.uz');
+    $this->actingAs($admin)->postJson('/api/admin/users', ['name' => 'X', 'email' => 'AQILBEK@qollan.uz', 'role' => 'volunteer'])
+        ->assertUnprocessable()->assertJsonValidationErrors('email');
+});

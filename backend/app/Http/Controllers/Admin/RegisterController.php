@@ -8,6 +8,7 @@ use App\Http\Resources\Admin\StaffResource;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\TurnstileVerifier;
+use App\Support\Emails;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,10 +45,10 @@ class RegisterController extends Controller
         abort_unless($request->hasSession(), 403, 'Dizimnen tek sayt arqalı ótiń.');
         abort_unless(self::registrationOpen(), 403, 'Dizimnen ótiw házirshe jabıq.');
 
-        $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
+        $request->merge(['email' => Emails::normalize($request->input('email'))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:120'],
-            'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:190', Emails::uniqueRule()],
             'password' => ['required', 'string', 'min:10', 'max:200', 'confirmed'],
             'turnstile_token' => ['nullable', 'string', 'max:2048'],
         ]);

@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\StaffResource;
 use App\Models\User;
+use App\Support\Emails;
 use App\Support\PublicContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -45,9 +46,10 @@ class UserController extends Controller
     public function store(Request $request): JsonResponse
     {
         Gate::authorize('manage-users');
+        $request->merge(['email' => Emails::normalize($request->input('email'))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:190', Emails::uniqueRule()],
             'role' => ['required', Rule::enum(Role::class)],
         ]);
 
