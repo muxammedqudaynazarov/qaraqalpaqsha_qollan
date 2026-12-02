@@ -28,6 +28,10 @@ class ReferenceEntryResource extends JsonResource
             'browser_support' => $this->browser_support,
             'group' => ['slug' => $this->group->slug, 'title' => $this->group->title],
             'language' => LanguageResource::ref($this->language),
+            'parent' => $this->parent ? ['slug' => $this->parent->slug, 'title' => $this->parent->title] : null,
+            'attributes' => $this->relationLoaded('children')
+                ? $this->children->map(fn ($c) => ['slug' => $c->slug, 'title' => $c->title, 'summary' => $c->summary])->values()
+                : [],
             'related' => $this->related->map(fn ($r) => $nav($r))->values(),
             'prev' => $nav($this->prev),
             'next' => $nav($this->next),

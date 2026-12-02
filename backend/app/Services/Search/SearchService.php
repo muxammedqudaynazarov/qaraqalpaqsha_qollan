@@ -71,10 +71,10 @@ class SearchService
                 ),
             ],
             'reference' => [
-                fn () => PublicContent::referenceEntries()->with('language'),
+                fn () => PublicContent::referenceEntries()->with(['language', 'parent']),
                 fn (ReferenceEntry $e, float $s) => new SearchResult(
-                    'reference', $e->title, $this->snippet($e->summary, $e->body_html),
-                    "/reference/{$e->language->slug}/{$e->slug}", $s,
+                    'reference', $e->parent ? "{$e->parent->title} {$e->title}" : $e->title, $this->snippet($e->summary, $e->body_html),
+                    "/reference/{$e->language->slug}/".($e->parent ? "{$e->parent->slug}/" : '').$e->slug, $s,
                 ),
             ],
             'article' => [

@@ -50,7 +50,7 @@ class RevalidateObserver
     {
         return match (true) {
             $model instanceof Lesson => $model->course?->slug.'/'.$model->slug,
-            $model instanceof ReferenceEntry => $model->language?->slug.'/'.$model->slug,
+            $model instanceof ReferenceEntry => $model->language?->slug.'/'.($model->parent ? $model->parent->slug.'/' : '').$model->slug,
             default => (string) $model->slug,
         };
     }

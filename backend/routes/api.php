@@ -15,6 +15,7 @@ Route::prefix('v1')->name('v1.')->middleware(['throttle:public-api', PublicCache
     Route::get('languages/{language}', [V1\LanguageController::class, 'show'])->name('languages.show');
     Route::get('languages/{language}/reference', [V1\ReferenceController::class, 'index'])->name('reference.index');
     Route::get('languages/{language}/reference/{entry}', [V1\ReferenceController::class, 'show'])->name('reference.show');
+    Route::get('languages/{language}/reference/{entry}/{attribute}', [V1\ReferenceController::class, 'attribute'])->name('reference.attribute');
 
     Route::get('courses', [V1\CourseController::class, 'index'])->name('courses.index');
     Route::get('courses/{course}', [V1\CourseController::class, 'show'])->name('courses.show');

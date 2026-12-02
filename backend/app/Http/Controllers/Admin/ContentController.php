@@ -36,6 +36,7 @@ class ContentController extends Controller
             ->when(! $user->canReview() || $request->boolean('mine'), fn (Builder $q) => $q->where('author_id', $user->id))
             ->when($request->string('status')->value(), fn (Builder $q, string $s) => $q->where('status', $s))
             ->when($request->string('language')->value(), fn (Builder $q, string $slug) => $type->filterByLanguage($q, $slug))
+            ->when($type === ContentType::ReferenceEntries && $request->boolean('top_level'), fn (Builder $q) => $q->whereNull('parent_id'))
             ->when($request->string('q')->value(), fn (Builder $q, string $term) => $q->where(
                 'title', 'ILIKE', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%'
             ))
@@ -86,6 +87,9 @@ class ContentController extends Controller
     {
         $model = $this->find($type, $id);
         $this->authorize('delete', $model);
+        if ($model instanceof ReferenceEntry && $model->children()->exists()) {
+            throw ValidationException::withMessages(['parent_id' => 'Aldın usı tegtiń atributların óshiriń.']);
+        }
         $model->delete();
 
         return response()->noContent();
@@ -107,8 +111,11 @@ class ContentController extends Controller
             }
         }
 
-        if ($model instanceof ReferenceEntry && $model->isDirty('group_id')) {
-            $model->language_id = ReferenceGroup::whereKey($model->group_id)->value('language_id');
+        if ($model instanceof ReferenceEntry) {
+            $this->guardParent($model);
+            if ($model->isDirty('group_id')) {
+                $model->language_id = ReferenceGroup::whereKey($model->group_id)->value('language_id');
+            }
         }
 
         if (! empty($data['slug']) && $data['slug'] !== $model->slug) {
@@ -148,6 +155,33 @@ class ContentController extends Controller
         }
 
         $model->syncAuthors(array_map('intval', $ids ?? []));
+    }
+
+    /** Bir daraja: teg → atribut. Atributga atribut yoki atributli tegni boshqa tegga qo'yib bo'lmaydi. */
+    private function guardParent(ReferenceEntry $entry): void
+    {
+        if ($entry->parent_id === null) {
+            if ($entry->group_id === null) {
+                throw ValidationException::withMessages(['group_id' => 'Topardı saylań.']);
+            }
+
+            return;
+        }
+
+        $parent = ReferenceEntry::find($entry->parent_id);
+        $invalid = match (true) {
+            $parent === null => 'Ata teg tabılmadı.',
+            $entry->exists && $parent->id === $entry->id => 'Teg óziniń atributı bola almaydı.',
+            $parent->parent_id !== null => 'Atributqa atribut qosıw múmkin emes — ata teg saylań.',
+            $entry->exists && $entry->children()->exists() => 'Atributları bar tegti basqa tegke kirgiziw múmkin emes.',
+            default => null,
+        };
+        if ($invalid !== null) {
+            throw ValidationException::withMessages(['parent_id' => $invalid]);
+        }
+
+        $entry->group_id = $parent->group_id;
+        $entry->language_id = $parent->language_id;
     }
 
     private function guardRelatedEntries(Model $model, array $data): void

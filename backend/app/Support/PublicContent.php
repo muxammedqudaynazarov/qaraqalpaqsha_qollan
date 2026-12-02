@@ -28,7 +28,10 @@ final class PublicContent
 
     public static function referenceEntries(): Builder
     {
-        return ReferenceEntry::published()->whereHas('language', self::visibleLanguage(...));
+        // Atribut faqat ota tegi ham nashr qilingan bo'lsa ko'rinadi.
+        return ReferenceEntry::published()->whereHas('language', self::visibleLanguage(...))
+            ->where(fn (Builder $q) => $q->whereNull('parent_id')
+                ->orWhereHas('parent', fn (Builder $p) => $p->published()));
     }
 
     public static function articles(): Builder

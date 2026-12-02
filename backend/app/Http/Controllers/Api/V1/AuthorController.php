@@ -37,8 +37,9 @@ class AuthorController extends Controller
                 'slug' => $l->slug, 'title' => $l->title,
                 'course' => ['slug' => $l->course->slug, 'title' => $l->course->title],
             ])->values(),
-            'reference_entries' => $content('reference-entries', ['language'])->map(fn ($e) => [
+            'reference_entries' => $content('reference-entries', ['language', 'parent'])->map(fn ($e) => [
                 'slug' => $e->slug, 'title' => $e->title, 'language' => LanguageResource::ref($e->language),
+                'parent' => $e->parent ? ['slug' => $e->parent->slug, 'title' => $e->parent->title] : null,
             ])->values(),
             'recipes' => RecipeResource::collection($content('recipes', ['language', 'authors.avatarMedia']))->resolve($request),
             'tasks' => TaskResource::collection($content('tasks', ['language', 'authors.avatarMedia']))->resolve($request),

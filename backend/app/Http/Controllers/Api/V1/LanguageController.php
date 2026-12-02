@@ -25,7 +25,7 @@ class LanguageController extends Controller
                     ->withCount(['lessons' => fn (Builder $l) => $l->published()])
                     ->orderBy('sort_order'),
                 'referenceGroups' => fn ($q) => $q
-                    ->withCount(['entries' => fn (Builder $e) => $e->published()])
+                    ->withCount(['entries' => fn (Builder $e) => $e->published()->whereNull('parent_id')])
                     ->orderBy('sort_order'),
             ])
             ->firstOrFail();

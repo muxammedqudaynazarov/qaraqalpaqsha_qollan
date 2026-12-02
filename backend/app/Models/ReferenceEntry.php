@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ReferenceEntry extends Model
 {
@@ -20,9 +21,12 @@ class ReferenceEntry extends Model
 
     protected static function booted(): void
     {
-        // Til guruhdan olinadi: slug unikalligi til ichida tekshiriladi.
+        // Atribut guruh va tilni ota tegidan oladi; teg tilni guruhdan oladi.
         static::saving(function (self $entry) {
-            if ($entry->group_id && ! $entry->language_id) {
+            if ($entry->parent_id && ($parent = self::find($entry->parent_id))) {
+                $entry->group_id = $parent->group_id;
+                $entry->language_id = $parent->language_id;
+            } elseif ($entry->group_id && ! $entry->language_id) {
                 $entry->language_id = ReferenceGroup::whereKey($entry->group_id)->value('language_id');
             }
         });
@@ -30,11 +34,13 @@ class ReferenceEntry extends Model
 
     protected function slugScope(): Builder
     {
-        // HasSlug hook booted() dan oldin ishlaydi, shuning uchun tilni shu yerda aniqlaymiz.
-        $languageId = $this->language_id
+        // HasSlug hook booted() dan oldin ishlaydi, shuning uchun til va ota tegni shu yerda aniqlaymiz.
+        $parent = $this->parent_id ? self::find($this->parent_id) : null;
+        $languageId = $parent?->language_id ?? $this->language_id
             ?? ReferenceGroup::whereKey($this->group_id)->value('language_id');
 
-        return static::query()->where('language_id', $languageId);
+        return static::query()->where('language_id', $languageId)
+            ->when($parent, fn (Builder $q) => $q->where('parent_id', $parent->id), fn (Builder $q) => $q->whereNull('parent_id'));
     }
 
     public function searchableText(): array
@@ -45,6 +51,18 @@ class ReferenceEntry extends Model
     public function group(): BelongsTo
     {
         return $this->belongsTo(ReferenceGroup::class, 'group_id');
+    }
+
+    /** Atributning ota tegi. */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /** Tegning atributlari. */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->orderBy('sort_order')->orderBy('title');
     }
 
     public function language(): BelongsTo

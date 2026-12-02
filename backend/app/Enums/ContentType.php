@@ -55,7 +55,11 @@ enum ContentType: string
     /** Admin javoblari uchun yuklanadigan bog'lanishlar. */
     public function adminRelations(): array
     {
-        return $this->hasAuthors() ? ['author', 'reviewer', 'authors'] : ['author', 'reviewer'];
+        return [
+            'author', 'reviewer',
+            ...($this->hasAuthors() ? ['authors'] : []),
+            ...($this === self::ReferenceEntries ? ['parent'] : []),
+        ];
     }
 
     /** @return list<string> */
@@ -69,7 +73,7 @@ enum ContentType: string
     {
         return match ($this) {
             self::Lessons => ['course_id', 'position', 'summary', 'body_html'],
-            self::ReferenceEntries => ['group_id', 'summary', 'syntax', 'body_html', 'browser_support', 'sort_order'],
+            self::ReferenceEntries => ['group_id', 'parent_id', 'summary', 'syntax', 'body_html', 'browser_support', 'sort_order'],
             self::Articles => ['excerpt', 'body_html', 'cover_media_id'],
             self::Recipes => ['language_id', 'body_html'],
             self::Tasks => ['language_id', 'difficulty', 'body_html', 'solution_html'],
@@ -111,7 +115,9 @@ enum ContentType: string
                 'summary' => ['nullable', 'string', 'max:500'],
             ],
             self::ReferenceEntries => [
-                'group_id' => [$required, 'integer', 'exists:reference_groups,id'],
+                // Atribut (parent_id) guruhni ota tegidan oladi.
+                'group_id' => [$creating ? 'required_without:parent_id' : 'sometimes', 'nullable', 'integer', 'exists:reference_groups,id'],
+                'parent_id' => ['nullable', 'integer', 'exists:reference_entries,id'],
                 'summary' => ['nullable', 'string', 'max:255'],
                 'syntax' => ['nullable', 'string', 'max:2000'],
                 'browser_support' => ['nullable', 'array'],
