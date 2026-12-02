@@ -16,6 +16,7 @@ class TaskResource extends JsonResource
         return [
             'slug' => $this->slug,
             'title' => $this->title,
+            'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),
             'difficulty' => $this->difficulty?->value,
             'language' => LanguageResource::ref($this->language),
             'body_html' => $this->when($detail, fn () => $this->body_html),

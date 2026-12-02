@@ -13,7 +13,7 @@ class ArticleController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $articles = PublicContent::articles()->with(['languages', 'cover'])
+        $articles = PublicContent::articles()->with(['languages', 'cover', 'authors.avatarMedia'])
             ->when($request->string('language')->value(), fn (Builder $q, string $lang) => $q->whereHas(
                 'languages', fn (Builder $l) => $l->where('slug', $lang)
             ))
@@ -27,7 +27,7 @@ class ArticleController extends Controller
     public function show(string $slug): ArticleResource
     {
         return new ArticleResource(
-            PublicContent::articles()->with(['languages', 'cover'])->where('slug', $slug)->firstOrFail()
+            PublicContent::articles()->with(['languages', 'cover', 'authors.avatarMedia'])->where('slug', $slug)->firstOrFail()
         );
     }
 }

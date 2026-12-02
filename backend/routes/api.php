@@ -26,5 +26,7 @@ Route::prefix('v1')->name('v1.')->middleware(['throttle:public-api', PublicCache
     Route::get('recipes/{slug}', [V1\RecipeController::class, 'show'])->name('recipes.show');
     Route::get('tasks', [V1\TaskController::class, 'index'])->name('tasks.index');
     Route::get('tasks/{slug}', [V1\TaskController::class, 'show'])->name('tasks.show');
+    Route::get('authors', [V1\AuthorController::class, 'index'])->name('authors.index');
+    Route::get('authors/{slug}', [V1\AuthorController::class, 'show'])->name('authors.show');
     Route::get('pages/{slug}', [V1\PageController::class, 'show'])->name('pages.show');
 });

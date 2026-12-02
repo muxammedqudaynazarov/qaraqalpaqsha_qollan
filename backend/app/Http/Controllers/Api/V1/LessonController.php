@@ -15,7 +15,7 @@ class LessonController extends Controller
         $index = $lessons->search(fn ($l) => $l->slug === $lesson);
         abort_if($index === false, 404);
 
-        $current = $lessons[$index]->setRelation('course', $courseModel);
+        $current = $lessons[$index]->setRelation('course', $courseModel)->load('authors.avatarMedia');
 
         return new LessonResource($current, $lessons[$index - 1] ?? null, $lessons[$index + 1] ?? null);
     }

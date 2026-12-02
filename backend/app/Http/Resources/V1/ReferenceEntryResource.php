@@ -21,6 +21,7 @@ class ReferenceEntryResource extends JsonResource
         return [
             'slug' => $this->slug,
             'title' => $this->title,
+            'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),
             'summary' => $this->summary,
             'syntax' => $this->syntax,
             'body_html' => $this->body_html,

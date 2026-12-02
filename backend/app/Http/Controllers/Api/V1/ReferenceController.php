@@ -42,7 +42,7 @@ class ReferenceController extends Controller
         abort_if($index === false, 404);
 
         $model = PublicContent::referenceEntries()->whereKey($ordered[$index]->id)
-            ->with(['group', 'language', 'related' => fn ($q) => $q->published()])
+            ->with(['group', 'language', 'authors.avatarMedia', 'related' => fn ($q) => $q->published()])
             ->firstOrFail();
 
         return new ReferenceEntryResource($model, $ordered[$index - 1] ?? null, $ordered[$index + 1] ?? null);

@@ -14,6 +14,7 @@ class RecipeResource extends JsonResource
         return [
             'slug' => $this->slug,
             'title' => $this->title,
+            'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),
             'language' => LanguageResource::ref($this->language),
             'body_html' => $this->when($request->routeIs('v1.recipes.show'), fn () => $this->body_html),
         ];

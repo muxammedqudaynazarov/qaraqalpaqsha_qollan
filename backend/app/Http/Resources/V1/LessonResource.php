@@ -22,6 +22,7 @@ class LessonResource extends JsonResource
             'slug' => $this->slug,
             'position' => $this->position,
             'title' => $this->title,
+            'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),
             'summary' => $this->summary,
             'body_html' => $this->body_html,
             'published_at' => $this->published_at?->toIso8601String(),

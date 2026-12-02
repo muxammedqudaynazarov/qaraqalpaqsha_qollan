@@ -17,7 +17,7 @@ class TaskController extends Controller
     {
         $request->validate(['difficulty' => ['nullable', Rule::enum(Difficulty::class)]]);
 
-        $tasks = PublicContent::tasks()->with('language')
+        $tasks = PublicContent::tasks()->with(['language', 'authors.avatarMedia'])
             ->when($request->string('language')->value(), fn (Builder $q, string $lang) => $q->whereHas(
                 'language', fn (Builder $l) => $l->where('slug', $lang)
             ))
@@ -31,6 +31,6 @@ class TaskController extends Controller
 
     public function show(string $slug): TaskResource
     {
-        return new TaskResource(PublicContent::tasks()->with('language')->where('slug', $slug)->firstOrFail());
+        return new TaskResource(PublicContent::tasks()->with(['language', 'authors.avatarMedia'])->where('slug', $slug)->firstOrFail());
     }
 }

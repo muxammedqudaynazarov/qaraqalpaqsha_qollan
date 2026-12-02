@@ -13,7 +13,7 @@ class RecipeController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $recipes = PublicContent::recipes()->with('language')
+        $recipes = PublicContent::recipes()->with(['language', 'authors.avatarMedia'])
             ->when($request->string('language')->value(), fn (Builder $q, string $lang) => $q->whereHas(
                 'language', fn (Builder $l) => $l->where('slug', $lang)
             ))
@@ -26,6 +26,6 @@ class RecipeController extends Controller
 
     public function show(string $slug): RecipeResource
     {
-        return new RecipeResource(PublicContent::recipes()->with('language')->where('slug', $slug)->firstOrFail());
+        return new RecipeResource(PublicContent::recipes()->with(['language', 'authors.avatarMedia'])->where('slug', $slug)->firstOrFail());
     }
 }

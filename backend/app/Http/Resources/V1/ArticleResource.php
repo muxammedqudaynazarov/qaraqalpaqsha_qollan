@@ -14,6 +14,7 @@ class ArticleResource extends JsonResource
         return [
             'slug' => $this->slug,
             'title' => $this->title,
+            'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),
             'excerpt' => $this->excerpt,
             'published_at' => $this->published_at?->toIso8601String(),
             'cover_url' => $this->cover?->url(),
