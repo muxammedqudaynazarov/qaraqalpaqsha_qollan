@@ -23,7 +23,7 @@ enum ContentType: string
     case Pages = 'pages';
 
     /** Qollanbadagi "Brauzerlerde qollap-quwatlanıwı" jadvali ustunlari (tartibi bilan). */
-    public const BROWSERS = ['chrome', 'edge', 'firefox', 'safari', 'opera', 'android', 'ios'];
+    public const BROWSERS = ['chrome', 'edge', 'firefox', 'safari', 'opera', 'samsung', 'android', 'ios'];
 
     /** @return class-string<Model> */
     public function modelClass(): string

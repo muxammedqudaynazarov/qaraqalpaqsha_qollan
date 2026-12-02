@@ -163,7 +163,7 @@ Skript Cloudflare'ning joriy IP ro'yxatini yuklab, Nginx'ga haqiqiy mijoz IP'sin
   Muallif saytda faqat kamida bitta nashr qilingan materiali bo'lsa ko'rinadi.
 
 - Brauzer ikonkalari (qollanbadagi "Brauzerlerde qollap-quwatlanıwı" jadvali): `frontend/public/browsers/` papkasiga
-  `chrome`, `edge`, `firefox`, `safari`, `opera`, `android`, `ios` nomli `.svg` (yoki `.png`, `.webp`) fayllarni qo'ying,
+  `chrome`, `edge`, `firefox`, `safari`, `opera`, `samsung`, `android`, `ios` nomli `.svg` (yoki `.png`, `.webp`) fayllarni qo'ying,
   keyin `sudo bash scripts/setup.sh prod` va `systemctl restart qollan-frontend`. Fayl bo'lmasa brauzer nomining bosh harfi ko'rinadi.
 
 ## 11. Google, Yandex orqali kirish va Turnstile (ixtiyoriy)

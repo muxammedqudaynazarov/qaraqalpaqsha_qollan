@@ -7,6 +7,7 @@ export const BROWSERS = [
   { key: "firefox", name: "Firefox" },
   { key: "safari", name: "Safari" },
   { key: "opera", name: "Opera" },
+  { key: "samsung", name: "Samsung Internet" },
   { key: "android", name: "Android" },
   { key: "ios", name: "iOS" },
 ] as const;

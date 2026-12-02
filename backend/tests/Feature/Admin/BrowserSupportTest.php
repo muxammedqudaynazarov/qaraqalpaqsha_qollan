@@ -17,7 +17,7 @@ function entryWithSupport(array $support)
 }
 
 it('stores browser versions like htmlbook (1.0+, 12) next to the old levels', function () {
-    entryWithSupport(['chrome' => '1.0+', 'edge' => '12', 'firefox' => 'full', 'safari' => 'partial', 'android' => 'none', 'ios' => '3.2+', 'opera' => '9.5'])
+    entryWithSupport(['chrome' => '1.0+', 'edge' => '12', 'firefox' => 'full', 'safari' => 'partial', 'android' => 'none', 'ios' => '3.2+', 'opera' => '9.5', 'samsung' => '1.0+'])
         ->assertCreated()
         ->assertJsonPath('data.fields.browser_support.chrome', '1.0+')
         ->assertJsonPath('data.fields.browser_support.ios', '3.2+');

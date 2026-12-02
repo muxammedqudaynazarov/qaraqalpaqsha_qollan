@@ -9,7 +9,7 @@ const html = (node: React.ReactElement) => renderToStaticMarkup(node);
 
 describe("browser support", () => {
   it("uses the same browsers, in the same order, as the backend", () => {
-    expect(BROWSERS.map((b) => b.key)).toEqual(["chrome", "edge", "firefox", "safari", "opera", "android", "ios"]);
+    expect(BROWSERS.map((b) => b.key)).toEqual(["chrome", "edge", "firefox", "safari", "opera", "samsung", "android", "ios"]);
   });
 
   it("reads versions and levels", () => {
