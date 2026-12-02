@@ -177,8 +177,10 @@ Slug'lar: unikal (kurs ichida dars, til ichida yozuv), qoraqalpoq harflari ASCII
 | Rasm yuklash | ✓ | ✓ | ✓ |
 | Foydalanuvchilar, sozlamalar | — | — | ✓ |
 
-Hisoblar: ochiq ro'yxatdan o'tish yo'q — volontyor va muharrir hisoblarini admin yaratadi
-(vaqtinchalik parol, birinchi kirishda almashtiriladi).
+Hisoblar (foydalanuvchi qarori 2026-12-02, 11-bo'limga qarang): ochiq ro'yxatdan o'tish bor —
+`/register` yoki Google/Yandex orqali kirgan yangi foydalanuvchi darhol faol volontyor bo'ladi;
+admin istalgan hisobni bloklaydi. Admin o'zi yaratgan hisoblar avvalgidek vaqtinchalik parol bilan
+(birinchi kirishda almashtiriladi).
 
 Holatlar: `draft` → (yuborish) → `in_review` → (tasdiq) → `published`; rad etilsa → `draft` +
 `review_note`. Nashr qilingan kontentni faqat muharrir/admin tahrirlaydi (1-versiyada volontyor
@@ -373,3 +375,36 @@ qoralamasi, `.env` dagi ma'lumotlar bilan birinchi admin foydalanuvchi.
 ## 10. Quruvchiga qoldirilgan qarorlar
 Paketlarning aniq versiyalari, Docker image tafsilotlari, limit raqamlari, admin panel UI
 komponentlarining ichki tuzilishi, Tailwind konfiguratsiyasi tafsilotlari.
+
+## 11. Admin panel bosqichi qarorlari (2026-12-02)
+
+Foydalanuvchi qarorlari: login sahifasi hamma ko'radigan joyda; Google va Yandex orqali kirish;
+ro'yxatdan o'tgan yoki birinchi marta OAuth bilan kirgan odam darhol faol volontyor bo'ladi (C varianti),
+spam bo'lsa admin bloklaydi; kontentga muallif biriktiriladi va u kontent sahifasida hamda bosh sahifada
+ko'rinadi; manzillar inglizcha; dizayn keyin tuzatiladi (avval ishlaydigan panel).
+
+- **Kirish:** `/login` (email+parol, "Google arqalı kiriw", "Yandex arqalı kiriw"), `/register`
+  (ism, email, parol). Header'da "Kiriw" havolasi. OAuth tugmalari faqat backend `.env` da shu provayder
+  kalitlari bo'lsa ko'rinadi (`GET /api/admin/auth/config`).
+- **OAuth** (Laravel Socialite + SocialiteProviders/Yandex): `api.qollan.uz/auth/{google|yandex}/redirect`
+  va `/callback` (`web` middleware — sessiya doim ochiq). Bog'lash tartibi: avval `social_accounts`
+  (provider + provider id), keyin provayder tasdiqlagan email bo'yicha mavjud hisob, aks holda yangi
+  volontyor (parolsiz). Bloklangan hisob → `/login?error=banned`. Muvaffaqiyat → `FRONTEND_URL/admin`.
+- **Botlardan himoya:** ro'yxatdan o'tishda Cloudflare Turnstile (kalit berilgan bo'lsa), IP bo'yicha
+  soatiga 5 ta ro'yxatdan o'tish; admin sozlamalarda ro'yxatdan o'tishni yopishi mumkin
+  (`registration_open`, standart — ochiq; OAuth orqali yangi hisob ham shunga bo'ysunadi).
+- **Volontyor kunlik limitlari** (oxirgi 24 soat): 20 ta rasm yuklash, 50 ta yangi kontent → 429.
+- **Bloklash:** `users.is_active=false` (mavjud), admin panelda bitta tugma; foydalanuvchilar ro'yxati
+  sahifalangan, qidiruv va filtr bilan.
+- **Mualliflar:** `authors` (user_id — ixtiyoriy, slug, name, bio, avatar: OAuth rasmi yoki media,
+  links: website/github/telegram) va `authorables` (polimorf ko'p-ko'p, tartib bilan). Har bir
+  foydalanuvchiga avtomatik muallif profili; sayt xodimi bo'lmagan muallifni muharrir qo'shadi.
+  Darslar, ma'lumotnoma yozuvlari, maqolalar, retseptlar va topshiriqlarga (statik sahifalardan
+  tashqari) bir nechta muallif; yaratishda standart — yaratuvchining o'zi. Ochiq API: kontent
+  javoblarida `authors`, `GET /api/v1/authors`, `GET /api/v1/authors/{slug}`, bosh sahifada
+  `authors` bloki. Hech bo'lmasa bitta nashr qilingan kontenti bo'lmagan muallif ochiq saytda
+  ko'rinmaydi (spam hisoblar ochiq sahifa olmaydi).
+- **Admin UI:** Next.js `/admin/*` brauzerda render, TanStack Query, TipTap v3. Brauzer `api.qollan.uz`
+  ga to'g'ridan-to'g'ri (Sanctum SPA cookie, mavjud AdminCors) murojaat qiladi; CSP `connect-src`
+  ga ochiq API manzili (`PUBLIC_API_URL`) va Turnstile qo'shiladi. Ochiq sahifalar `(site)` route
+  guruhiga ko'chadi (manzillar o'zgarmaydi), admin o'z layout'iga ega.
