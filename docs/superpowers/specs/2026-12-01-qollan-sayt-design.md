@@ -408,3 +408,8 @@ ko'rinadi; manzillar inglizcha; dizayn keyin tuzatiladi (avval ishlaydigan panel
   ga to'g'ridan-to'g'ri (Sanctum SPA cookie, mavjud AdminCors) murojaat qiladi; CSP `connect-src`
   ga ochiq API manzili (`PUBLIC_API_URL`) va Turnstile qo'shiladi. Ochiq sahifalar `(site)` route
   guruhiga ko'chadi (manzillar o'zgarmaydi), admin o'z layout'iga ega.
+
+**Nomlash (foydalanuvchi qarori 2026-12-02):** sayt nomi **QollanUZ**; asosiy menyu — Sabaqlıqlar, Qollanbalar
+(avvalgi "Anıqlamalıqlar"), Maqalalar, Tapsırmalar; "Veb" emas "Web"; bosh sahifa sarlavhasi
+"Programmalastırıwdı qaraqalpaq tilinde úyreniń"; "Sorawıńız bar ma?" bloki yo'q — Telegram toparı pastki o'ng
+burchakdagi doimiy tugma. Retseptler menyudan va bosh sahifadan olindi (sahifalar ishlaydi; taqdiri foydalanuvchi qaroriga qoldi).

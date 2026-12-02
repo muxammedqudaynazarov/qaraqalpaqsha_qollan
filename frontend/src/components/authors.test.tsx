@@ -2,7 +2,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AuthorCard } from "./AuthorCard";
 import { AuthorLine } from "./AuthorLine";
+import { Footer } from "./Footer";
 import { Header } from "./Header";
+import { TelegramButton } from "./TelegramButton";
+import { t } from "@/lib/i18n/kaa";
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
 
@@ -42,5 +45,44 @@ describe("AuthorCard", () => {
 describe("Header", () => {
   it("has a login link", () => {
     expect(html(<Header />)).toContain('href="/login"');
+  });
+
+  it("shows exactly the four main sections, in order", () => {
+    const out = html(<Header />);
+    const nav = out.slice(out.indexOf("<nav"), out.indexOf("</nav>"));
+    const links = [...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]);
+
+    expect(links).toEqual([
+      ["/tutorials", "Sabaqlıqlar"],
+      ["/reference", "Qollanbalar"],
+      ["/articles", "Maqalalar"],
+      ["/practice", "Tapsırmalar"],
+    ]);
+  });
+});
+
+describe("TelegramButton", () => {
+  it("is a fixed bottom-right link to the group", () => {
+    const out = html(<TelegramButton url="https://t.me/qollan_uz" />);
+    expect(out).toContain('href="https://t.me/qollan_uz"');
+    expect(out).toContain("fixed");
+    expect(out).toContain("bottom-");
+    expect(out).toContain("right-");
+    expect(out).toContain(`aria-label="${t.nav.telegram}"`);
+    expect(out).toContain('rel="noopener noreferrer"');
+  });
+
+  it("renders nothing without a group link", () => {
+    expect(html(<TelegramButton url={null} />)).toBe("");
+  });
+});
+
+describe("Footer", () => {
+  it("uses the new section names and no recipes link", () => {
+    const out = html(<Footer />);
+    expect(out).toContain("Qollanbalar");
+    expect(out).toContain("Tapsırmalar");
+    expect(out).not.toContain('href="/recipes"');
+    expect(out).toContain("QollanUZ");
   });
 });

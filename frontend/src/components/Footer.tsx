@@ -16,12 +16,11 @@ export function Footer({ telegramUrl }: { telegramUrl?: string | null }) {
         <nav aria-label={t.footer.tutorials} className={col}>
           <h2 className="text-sm font-bold">{t.footer.tutorials}</h2>
           <Link className={link} href={paths.courses()}>{t.nav.sabaqliqlar}</Link>
-          <Link className={link} href={paths.tasks()}>{t.nav.amaliyat}</Link>
-          <Link className={link} href={paths.recipes()}>{t.nav.retseptler}</Link>
+          <Link className={link} href={paths.tasks()}>{t.nav.tapsirmalar}</Link>
         </nav>
         <nav aria-label={t.footer.references} className={col}>
           <h2 className="text-sm font-bold">{t.footer.references}</h2>
-          <Link className={link} href={paths.references()}>{t.nav.aniqlamaliqlar}</Link>
+          <Link className={link} href={paths.references()}>{t.nav.qollanbalar}</Link>
           <Link className={link} href={paths.articles()}>{t.nav.maqalalar}</Link>
         </nav>
         <nav aria-label={t.footer.about} className={col}>

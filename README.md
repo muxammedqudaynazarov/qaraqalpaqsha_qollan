@@ -1,4 +1,4 @@
-# Qollan — qollan.uz
+# QollanUZ — qollan.uz
 
 Qoraqalpoq tilidagi dasturlash darsliklari va ma'lumotnomalari sayti.
 

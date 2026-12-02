@@ -17,8 +17,13 @@ describe("kaa dictionary", () => {
   });
 
   it("has the main navigation entries", () => {
-    expect(Object.keys(t.nav)).toEqual(
-      expect.arrayContaining(["sabaqliqlar", "aniqlamaliqlar", "maqalalar", "amaliyat", "retseptler", "telegram"]),
-    );
+    expect(Object.keys(t.nav)).toEqual(expect.arrayContaining(["sabaqliqlar", "qollanbalar", "maqalalar", "tapsirmalar", "telegram"]));
+  });
+
+  it("uses the site name QollanUZ and the spelling Web", () => {
+    expect(t.site.name).toBe("QollanUZ");
+    const all = JSON.stringify(t);
+    expect(all).not.toMatch(/\bVeb\b/);
+    expect(all).not.toMatch(/nıqlamalıq/i);
   });
 });

@@ -25,7 +25,7 @@ const SAMPLE = `<!DOCTYPE html>
 export default async function Home() {
   const [home, sample] = await Promise.all([api.home(), highlight(SAMPLE, "html")]);
   if (!home) throw new Error("home missing");
-  const { languages, latest_articles: articles, recipes, tasks, authors, settings } = home;
+  const { languages, latest_articles: articles, tasks, authors, settings } = home;
 
   return (
     <>
@@ -92,11 +92,6 @@ export default async function Home() {
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
           <div className="rounded-2xl border border-line p-6">
-            <h2 className="text-xl font-extrabold">{t.home.recipesTitle}</h2>
-            <p className="mb-3 mt-1 text-sm text-subtle">{t.home.recipesLead}</p>
-            <ul>{recipes.map((r) => <ListLink key={r.slug} href={paths.recipe(r.slug)} title={r.title} aside={r.language && <span className="font-mono text-xs text-subtle">{r.language.name}</span>} />)}</ul>
-          </div>
-          <div className="rounded-2xl border border-line p-6">
             <h2 className="text-xl font-extrabold">{t.home.tasksTitle}</h2>
             <p className="mb-3 mt-1 text-sm text-subtle">{t.home.tasksLead}</p>
             <ul>{tasks.map((x) => <ListLink key={x.slug} href={paths.task(x.slug)} title={x.title} aside={<DifficultyBadge value={x.difficulty} />} />)}</ul>
@@ -114,19 +109,6 @@ export default async function Home() {
         </section>
       )}
 
-      {settings.telegram_url && (
-        <section className={`${container} pb-20`}>
-          <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-ink px-8 py-10 sm:px-11">
-            <div className="min-w-0 flex-[1_1_420px]">
-              <h2 className="text-3xl font-extrabold tracking-tight text-white">{t.home.communityTitle}</h2>
-              <p className="mt-2 text-[17px] leading-relaxed text-[#cbd5e1]">{t.home.communityLead}</p>
-            </div>
-            <a href={settings.telegram_url} rel="noopener noreferrer" target="_blank" className="inline-flex h-13 items-center rounded-xl bg-[#9fd8cf] px-6 font-bold text-ink no-underline hover:bg-[#bfe7e0] hover:text-ink">
-              {t.home.communityButton}
-            </a>
-          </div>
-        </section>
-      )}
     </>
   );
 }

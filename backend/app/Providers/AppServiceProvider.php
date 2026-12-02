@@ -70,7 +70,7 @@ class AppServiceProvider extends ServiceProvider
         Scramble::configure()
             ->routes(fn ($route) => str_starts_with($route->uri, 'api/v1'))
             ->withDocumentTransformers(function (OpenApi $openApi) {
-                $openApi->info->title = 'Qollan API';
+                $openApi->info->title = 'QollanUZ API';
                 $openApi->info->description = 'qollan.uz ochiq API (faqat o\'qish).';
             });
     }

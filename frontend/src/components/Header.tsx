@@ -4,15 +4,15 @@ import { paths } from "@/lib/paths";
 import { Logo } from "./Logo";
 import { SearchBox } from "./SearchBox";
 
+/** Asosiy menyu (foydalanuvchi qarori 2026-12-02): to'rtta bo'lim. Telegram — pastki o'ng burchakdagi tugma. */
 const NAV = [
   [paths.courses(), t.nav.sabaqliqlar],
-  [paths.references(), t.nav.aniqlamaliqlar],
+  [paths.references(), t.nav.qollanbalar],
   [paths.articles(), t.nav.maqalalar],
-  [paths.tasks(), t.nav.amaliyat],
-  [paths.recipes(), t.nav.retseptler],
+  [paths.tasks(), t.nav.tapsirmalar],
 ] as const;
 
-export function Header({ telegramUrl }: { telegramUrl?: string | null }) {
+export function Header() {
   return (
     <header className="border-b border-line bg-white">
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3.5 sm:px-8">
@@ -21,11 +21,6 @@ export function Header({ telegramUrl }: { telegramUrl?: string | null }) {
           {NAV.map(([href, label]) => (
             <Link key={href} href={href} className="text-[#334155] no-underline hover:text-accent">{label}</Link>
           ))}
-          {telegramUrl && (
-            <a href={telegramUrl} rel="noopener noreferrer" target="_blank" className="text-[#334155] no-underline hover:text-accent">
-              {t.nav.telegram}
-            </a>
-          )}
         </nav>
         <div className="flex w-full items-center gap-4 sm:ml-auto sm:w-auto">
           <div className="flex-1 sm:w-64"><SearchBox id="q-top" /></div>

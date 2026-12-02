@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 class LanguageSeeder extends Seeder
 {
     public const LANGUAGES = [
-        ['html', 'HTML', 'Veb-betlerdiń strukturası hám mazmunı', 'Frontend', '<p>Sálem!</p>'],
+        ['html', 'HTML', 'Web-betlerdiń strukturası hám mazmunı', 'Frontend', '<p>Sálem!</p>'],
         ['css', 'CSS', 'Betlerdiń kórinisi, reńleri hám jaylasıwı', 'Frontend', 'color: teal;'],
         ['javascript', 'JavaScript', 'Betke interaktivlik hám logika qosıw', 'Frontend', 'console.log("Sálem!");'],
         ['php', 'PHP', 'Server tárepindegi programmalastırıw', 'Backend', 'echo "Sálem!";'],

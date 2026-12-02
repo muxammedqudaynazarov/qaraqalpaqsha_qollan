@@ -169,8 +169,8 @@ Menyu nomlari vaqt o'tishi bilan biroz o'zgarishi mumkin.
 
 **Google:**
 
-1. https://console.cloud.google.com → yangi loyiha (masalan "Qollan").
-2. **Google Auth Platform** (APIs & Services → OAuth consent screen): ilova nomi "Qollan", qo'llab-quvvatlash
+1. https://console.cloud.google.com → yangi loyiha (masalan "QollanUZ").
+2. **Google Auth Platform** (APIs & Services → OAuth consent screen): ilova nomi "QollanUZ", qo'llab-quvvatlash
    emaili, auditoriya **External**. Keyin **Audience → Publish app** (aks holda faqat test foydalanuvchilar kira oladi).
 3. **Clients → Create client** → turi **Web application**.
    **Authorized redirect URIs:** `https://api.qollan.uz/auth/google/callback`
@@ -178,14 +178,14 @@ Menyu nomlari vaqt o'tishi bilan biroz o'zgarishi mumkin.
 
 **Yandex:**
 
-1. https://oauth.yandex.ru/client/new → ilova nomi "Qollan", platforma **Veb-servislar**.
+1. https://oauth.yandex.ru/client/new → ilova nomi "QollanUZ", platforma **Veb-servislar**.
 2. **Redirect URI:** `https://api.qollan.uz/auth/yandex/callback`
 3. Ruxsatlar: email manziliga kirish, foydalanuvchi rasmi (avatar), login va ism.
 4. **ClientID** va **Client secret** ni saqlang.
 
 **Cloudflare Turnstile** (ro'yxatdan o'tish formasini botlardan himoya qiladi; Cloudflare proksisi shart emas):
 
-1. Cloudflare panelida **Turnstile → Add widget**: nomi "Qollan", hostname `qollan.uz`, rejim **Managed**.
+1. Cloudflare panelida **Turnstile → Add widget**: nomi "QollanUZ", hostname `qollan.uz`, rejim **Managed**.
 2. **Site Key** va **Secret Key** ni saqlang.
 
 Kalitlarni serverga yozish (bo'sh qoldirilganlari o'zgarmaydi, keyin ham shu buyruq bilan qo'shish mumkin):

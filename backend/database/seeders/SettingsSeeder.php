@@ -11,7 +11,7 @@ class SettingsSeeder extends Seeder
     {
         $defaults = [
             'telegram_url' => 'https://t.me/',
-            'site_description' => 'Qaraqalpaq tilindegi programmalastırıw sabaqlıqları hám anıqlamalıqları.',
+            'site_description' => 'Qaraqalpaq tilindegi programmalastırıw sabaqlıqları hám qollanbaları.',
             'popular_searches' => [
                 ['label' => '<a>', 'path' => '/reference/html/a'],
                 ['label' => 'flexbox', 'path' => '/search?q=flexbox'],
