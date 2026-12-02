@@ -16,7 +16,7 @@ it('seeds the catalogue and sample content that the API serves', function () {
         ->assertOk()
         ->assertJsonPath('data.course.title', 'C++ sabaqlıǵı');
     $this->getJson('/api/v1/languages/html/reference/a')->assertOk()->assertJsonPath('data.title', '<a>');
-    $this->getJson('/api/v1/languages/html/reference/a')->assertJsonCount(6, 'data.attributes')->assertJsonPath('data.attributes.0.slug', 'href');
+    $this->getJson('/api/v1/languages/html/reference/a')->assertJsonCount(6, 'data.attributes')->assertJsonPath('data.attributes.0.slug', 'download');
     $this->getJson('/api/v1/languages/html/reference/a/target')->assertOk()->assertJsonPath('data.parent.slug', 'a');
     expect(SqlDataset::where('slug', 'student')->value('setup_sql'))->toContain('CREATE TABLE student');
     expect(Setting::get('popular_searches'))->not->toBeEmpty()

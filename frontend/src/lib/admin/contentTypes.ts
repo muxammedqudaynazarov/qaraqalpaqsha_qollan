@@ -36,7 +36,6 @@ export const CONTENT_TYPES = {
       { name: "syntax", label: f.syntax, kind: "code" },
       body,
       { name: "browser_support", label: f.browser_support, kind: "browsers" },
-      { name: "sort_order", label: f.sort_order, kind: "number" },
     ],
   },
   articles: {

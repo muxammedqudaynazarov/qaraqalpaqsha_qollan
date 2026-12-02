@@ -62,7 +62,13 @@ class ReferenceEntry extends Model
     /** Tegning atributlari. */
     public function children(): HasMany
     {
-        return $this->hasMany(self::class, 'parent_id')->orderBy('sort_order')->orderBy('title');
+        return $this->hasMany(self::class, 'parent_id')->alphabetical();
+    }
+
+    /** Qollanbada teglar va atributlar ingliz alifbosi bo'yicha (foydalanuvchi so'rovi 2026-12-02). */
+    public function scopeAlphabetical(Builder $query): Builder
+    {
+        return $query->orderByRaw($this->qualifyColumn('slug').' COLLATE "C"')->orderBy($this->qualifyColumn('id'));
     }
 
     public function language(): BelongsTo

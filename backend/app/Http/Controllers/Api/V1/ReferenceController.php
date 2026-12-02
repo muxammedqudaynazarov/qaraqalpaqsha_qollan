@@ -17,7 +17,7 @@ class ReferenceController extends Controller
     {
         $lang = Language::visible()->where('slug', $language)->firstOrFail();
         $groups = $lang->referenceGroups()->orderBy('sort_order')->orderBy('title')
-            ->with(['entries' => fn ($q) => $q->published()->whereNull('parent_id')->orderBy('sort_order')->orderBy('title')
+            ->with(['entries' => fn ($q) => $q->published()->whereNull('parent_id')->alphabetical()
                 ->with(['children' => fn ($c) => $c->published()])])
             ->get();
 
@@ -39,7 +39,7 @@ class ReferenceController extends Controller
     {
         $ordered = PublicContent::referenceEntries()->whereNull('parent_id')
             ->whereHas('language', fn (Builder $q) => $q->where('slug', $language))
-            ->orderBy('sort_order')->orderBy('title')->orderBy('id')
+            ->alphabetical()
             ->get(['id', 'slug', 'title']);
 
         return $this->present($ordered, $entry, withAttributes: true);
@@ -53,7 +53,7 @@ class ReferenceController extends Controller
             ->where('slug', $entry)->firstOrFail();
 
         $siblings = PublicContent::referenceEntries()->where('parent_id', $parent->id)
-            ->orderBy('sort_order')->orderBy('title')->orderBy('id')
+            ->alphabetical()
             ->get(['id', 'slug', 'title']);
 
         return $this->present($siblings, $attribute, withAttributes: false);

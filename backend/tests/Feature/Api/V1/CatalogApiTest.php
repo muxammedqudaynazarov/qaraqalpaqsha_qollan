@@ -72,7 +72,7 @@ describe('reference', function () {
         $this->getJson('/api/v1/languages/html/reference/a')
             ->assertOk()
             ->assertJsonPath('data.title', '<a>')
-            ->assertJsonPath('data.prev.slug', $this->doctype->slug)
+            ->assertJsonPath('data.prev', null) // alifbo tartibi: a — birinchi
             ->assertJsonPath('data.next.slug', 'abbr')
             ->assertJsonPath('data.related.0.slug', 'abbr')
             ->assertJsonStructure(['data' => ['slug', 'title', 'summary', 'syntax', 'body_html', 'browser_support', 'group' => ['slug', 'title'], 'language' => ['slug', 'name'], 'related', 'prev', 'next']]);

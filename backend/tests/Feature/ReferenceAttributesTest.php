@@ -156,11 +156,22 @@ it('treats an empty sort order or lesson position from the admin form as 0', fun
     $editor = User::factory()->create(['role' => Role::Editor]);
 
     $this->actingAs($editor)->postJson('/api/admin/content/reference-entries', [
-        'title' => 'alt', 'parent_id' => $this->a->id, 'sort_order' => null, 'browser_support' => null, 'syntax' => null,
-    ])->assertCreated()->assertJsonPath('data.fields.sort_order', 0);
+        'title' => 'alt', 'parent_id' => $this->a->id, 'browser_support' => null, 'syntax' => null,
+    ])->assertCreated();
 
     $course = Course::factory()->create();
     $this->actingAs($editor)->postJson('/api/admin/content/lessons', [
         'title' => 'Kirispe', 'course_id' => $course->id, 'position' => null, 'summary' => null,
     ])->assertCreated()->assertJsonPath('data.fields.position', 0);
+});
+
+it('lists tags and attributes in English alphabetical order, whatever their sort order', function () {
+    ReferenceEntry::factory()->for($this->tags, 'group')->published()->create(['slug' => 'blockquote', 'title' => '<blockquote>', 'sort_order' => 0]);
+    attribute($this->a, ['title' => 'target', 'sort_order' => 1]);
+    attribute($this->a, ['title' => 'download', 'sort_order' => 9]);
+
+    $this->getJson('/api/v1/languages/html/reference')
+        ->assertJsonPath('data.groups.0.entries.*.slug', ['a', 'blockquote', 'link'])
+        ->assertJsonPath('data.groups.0.entries.0.children.*.slug', ['download', 'target']);
+    $this->getJson('/api/v1/languages/html/reference/a')->assertJsonPath('data.attributes.*.slug', ['download', 'target']);
 });

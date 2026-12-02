@@ -76,7 +76,7 @@ enum ContentType: string
     {
         return match ($this) {
             self::Lessons => ['course_id', 'position', 'summary', 'body_html'],
-            self::ReferenceEntries => ['group_id', 'parent_id', 'summary', 'syntax', 'body_html', 'browser_support', 'sort_order'],
+            self::ReferenceEntries => ['group_id', 'parent_id', 'summary', 'syntax', 'body_html', 'browser_support'],
             self::Articles => ['excerpt', 'body_html', 'cover_media_id'],
             self::Recipes => ['language_id', 'body_html'],
             self::Tasks => ['language_id', 'difficulty', 'body_html', 'solution_html'],
@@ -131,7 +131,6 @@ enum ContentType: string
                 // Brauzer => versiya ("1.0+", "12") yoki daraja (full|partial|none), htmlbook kabi.
                 'browser_support' => ['nullable', 'array:'.implode(',', self::BROWSERS)],
                 'browser_support.*' => ['string', 'max:12', 'regex:/^(full|partial|none|\d{1,3}(\.\d{1,3}){0,2}\+?)$/'],
-                'sort_order' => ['nullable', 'integer'],
                 'related_ids' => ['nullable', 'array', 'max:20'],
                 'related_ids.*' => ['integer', 'exists:reference_entries,id'],
             ],
