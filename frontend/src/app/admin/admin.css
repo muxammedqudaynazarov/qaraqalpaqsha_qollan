@@ -24,3 +24,5 @@
 .tiptap-content img.ProseMirror-selectednode { outline: 2px solid #0b6e69; }
 .tiptap-content a { color: #0b6e69; text-decoration: underline; }
 .tiptap-content p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #94a3b8; float: left; height: 0; pointer-events: none; }
+.tiptap-content .selectedCell { background: #e6f4f2; }
+.tiptap-content table p { margin: 0; }

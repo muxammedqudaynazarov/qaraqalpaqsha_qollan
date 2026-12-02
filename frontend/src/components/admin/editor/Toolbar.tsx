@@ -90,13 +90,43 @@ export function Toolbar({ editor, onImage }: { editor: Editor; onImage: () => vo
         <Tool label={e.redo} disabled={!state.canRedo} onClick={() => c().redo().run()}>↷</Tool>
       </div>
       {state.codeBlock && <CodeBlockControls editor={editor} attrs={state.codeAttrs} />}
-      {state.table && (
-        <div className="flex flex-wrap gap-1 border-t border-line bg-surface px-2 py-1.5">
-          <Tool label={e.tableRow} onClick={() => c().addRowAfter().run()}>{e.tableRow}</Tool>
-          <Tool label={e.tableCol} onClick={() => c().addColumnAfter().run()}>{e.tableCol}</Tool>
-          <Tool label={e.tableDelete} onClick={() => c().deleteTable().run()}>{e.tableDelete}</Tool>
-        </div>
-      )}
+      {state.table && <TableControls editor={editor} />}
+    </div>
+  );
+}
+
+/** Jadval: qator/ustun qo'shish va o'chirish, sarlavha qatori, kataklarni birlashtirish/bo'lish. */
+function TableControls({ editor }: { editor: Editor }) {
+  const can = useEditorState({
+    editor,
+    selector: ({ editor: ed }) => ({
+      deleteRow: ed.can().deleteRow(),
+      deleteColumn: ed.can().deleteColumn(),
+      merge: ed.can().mergeCells(),
+      split: ed.can().splitCell(),
+    }),
+  });
+  const c = () => editor.chain().focus();
+  const button = "h-8 rounded-md border border-line bg-white px-2.5 text-[0.8125rem] hover:border-accent disabled:opacity-40";
+  const danger = `${button} text-[#8a3a33] hover:border-[#c98a83]`;
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 border-t border-line bg-surface px-3 py-2">
+      <span className="text-[0.8125rem] font-semibold text-muted">{e.tableRows}</span>
+      <button type="button" className={button} onClick={() => c().addRowBefore().run()} aria-label={e.rowBefore} title={e.rowBefore}>↑ +</button>
+      <button type="button" className={button} onClick={() => c().addRowAfter().run()} aria-label={e.rowAfter} title={e.rowAfter}>↓ +</button>
+      <button type="button" className={danger} disabled={!can.deleteRow} onClick={() => c().deleteRow().run()} aria-label={e.deleteRow} title={e.deleteRow}>✕</button>
+      <span className="mx-2 h-5 w-px bg-line" aria-hidden="true" />
+      <span className="text-[0.8125rem] font-semibold text-muted">{e.tableColumns}</span>
+      <button type="button" className={button} onClick={() => c().addColumnBefore().run()} aria-label={e.columnBefore} title={e.columnBefore}>← +</button>
+      <button type="button" className={button} onClick={() => c().addColumnAfter().run()} aria-label={e.columnAfter} title={e.columnAfter}>→ +</button>
+      <button type="button" className={danger} disabled={!can.deleteColumn} onClick={() => c().deleteColumn().run()} aria-label={e.deleteColumn} title={e.deleteColumn}>✕</button>
+      <span className="mx-2 h-5 w-px bg-line" aria-hidden="true" />
+      <button type="button" className={button} onClick={() => c().toggleHeaderRow().run()}>{e.headerRow}</button>
+      <button type="button" className={button} disabled={!can.merge} onClick={() => c().mergeCells().run()}>{e.mergeCells}</button>
+      <button type="button" className={button} disabled={!can.split} onClick={() => c().splitCell().run()}>{e.splitCell}</button>
+      <span className="flex-1" />
+      <button type="button" className={danger} onClick={() => c().deleteTable().run()}>{e.tableDelete}</button>
     </div>
   );
 }
