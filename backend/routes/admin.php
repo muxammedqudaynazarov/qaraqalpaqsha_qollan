@@ -16,6 +16,8 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::get('me', [Admin\AuthController::class, 'me'])->name('me');
         Route::put('me/password', [Admin\AuthController::class, 'changePassword'])->name('me.password');
+        Route::get('me/author', [Admin\AuthorController::class, 'me'])->name('me.author');
+        Route::put('me/author', [Admin\AuthorController::class, 'updateMe'])->name('me.author.update');
 
         Route::middleware(EnsurePasswordChanged::class)->group(function () {
             Route::get('dashboard', Admin\DashboardController::class)->name('dashboard');
@@ -30,6 +32,7 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
             Route::apiResource('courses', Admin\CourseController::class)->parameters(['courses' => 'id']);
             Route::apiResource('reference-groups', Admin\ReferenceGroupController::class)->parameters(['reference-groups' => 'id']);
             Route::apiResource('sql-datasets', Admin\SqlDatasetController::class)->parameters(['sql-datasets' => 'id']);
+            Route::apiResource('authors', Admin\AuthorController::class)->parameters(['authors' => 'id']);
             Route::get('media', [Admin\MediaController::class, 'index'])->name('media.index');
             Route::post('media', [Admin\MediaController::class, 'store'])->name('media.store');
             Route::delete('media/{id}', [Admin\MediaController::class, 'destroy'])->whereNumber('id')->name('media.destroy');

@@ -6,6 +6,7 @@ use App\Enums\ContentStatus;
 use App\Enums\ContentType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\ContentResource;
+use App\Models\Author;
 use App\Models\ReferenceEntry;
 use App\Models\ReferenceGroup;
 use App\Support\ContentSanitizer;
@@ -31,7 +32,7 @@ class ContentController extends Controller
         $request->validate(['status' => ['nullable', Rule::enum(ContentStatus::class)]]);
 
         $user = $request->user();
-        $items = $class::query()->with(['author', 'reviewer'])
+        $items = $class::query()->with($type->adminRelations())
             ->when(! $user->canReview() || $request->boolean('mine'), fn (Builder $q) => $q->where('author_id', $user->id))
             ->when($request->string('status')->value(), fn (Builder $q, string $s) => $q->where('status', $s))
             ->when($request->string('language')->value(), fn (Builder $q, string $slug) => $type->filterByLanguage($q, $slug))
@@ -92,7 +93,7 @@ class ContentController extends Controller
 
     public static function find(ContentType $type, int $id): Model
     {
-        return $type->modelClass()::with(['author', 'reviewer'])->findOrFail($id);
+        return $type->modelClass()::with($type->adminRelations())->findOrFail($id);
     }
 
     /** Maydonlarni to'ldiradi, HTML'ni tozalaydi, slug va bog'lanishlarni tekshirib saqlaydi. */
@@ -119,16 +120,34 @@ class ContentController extends Controller
 
         $this->guardRelatedEntries($model, $data);
 
-        DB::transaction(function () use ($type, $model, $data) {
+        $creating = ! $model->exists;
+        DB::transaction(function () use ($request, $type, $model, $data, $creating) {
             $model->save();
             foreach ($type->syncFields() as $input => $relation) {
                 if (array_key_exists($input, $data)) {
                     $model->{$relation}()->sync($data[$input] ?? []);
                 }
             }
+            if ($type->hasAuthors()) {
+                $this->syncAuthors($request, $model, $data, $creating);
+            }
         });
 
-        return $model->fresh(['author', 'reviewer']);
+        return $model->fresh($type->adminRelations());
+    }
+
+    /** Yaratishda mualliflar berilmasa — yaratuvchining o'zi (spec 11). */
+    private function syncAuthors(Request $request, Model $model, array $data, bool $creating): void
+    {
+        $ids = $data['author_ids'] ?? null;
+        if ($creating && empty($ids)) {
+            $ids = [Author::forUser($request->user())->id];
+        }
+        if ($ids === null && ! array_key_exists('author_ids', $data)) {
+            return;
+        }
+
+        $model->syncAuthors(array_map('intval', $ids ?? []));
     }
 
     private function guardRelatedEntries(Model $model, array $data): void

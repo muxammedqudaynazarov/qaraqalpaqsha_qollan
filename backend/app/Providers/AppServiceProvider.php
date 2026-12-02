@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Enums\ContentType;
+use App\Models\Author;
 use App\Models\Course;
 use App\Models\Language;
 use App\Models\ReferenceGroup;
@@ -41,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
             Gate::policy($type->modelClass(), ContentPolicy::class);
             $type->modelClass()::observe([RevisionObserver::class, RevalidateObserver::class]);
         }
-        foreach ([Language::class, Course::class, ReferenceGroup::class, Setting::class] as $structure) {
+        foreach ([Language::class, Course::class, ReferenceGroup::class, Setting::class, Author::class] as $structure) {
             $structure::observe(RevalidateObserver::class);
         }
 

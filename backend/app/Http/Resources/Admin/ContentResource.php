@@ -44,6 +44,9 @@ class ContentResource extends JsonResource
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
             'fields' => $fields,
+            'authors' => $this->when($type->hasAuthors(), fn () => $this->resource->authors
+                ->map(fn ($a) => ['id' => $a->id, 'slug' => $a->slug, 'name' => $a->name, 'avatar_url' => $a->avatarUrl()])
+                ->values()->all()),
         ];
     }
 }

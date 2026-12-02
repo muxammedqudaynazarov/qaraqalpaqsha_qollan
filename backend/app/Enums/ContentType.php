@@ -52,6 +52,12 @@ enum ContentType: string
         return $this !== self::Pages;
     }
 
+    /** Admin javoblari uchun yuklanadigan bog'lanishlar. */
+    public function adminRelations(): array
+    {
+        return $this->hasAuthors() ? ['author', 'reviewer', 'authors'] : ['author', 'reviewer'];
+    }
+
     /** @return list<string> */
     public function htmlFields(): array
     {
@@ -93,7 +99,12 @@ enum ContentType: string
             'body_html' => $html,
         ];
 
-        return $common + match ($this) {
+        $authors = $this->hasAuthors() ? [
+            'author_ids' => ['nullable', 'array', 'max:10'],
+            'author_ids.*' => ['integer', 'distinct', 'exists:authors,id'],
+        ] : [];
+
+        return $common + $authors + match ($this) {
             self::Lessons => [
                 'course_id' => [$required, 'integer', 'exists:courses,id'],
                 'position' => ['nullable', 'integer', 'min:0', 'max:10000'],
