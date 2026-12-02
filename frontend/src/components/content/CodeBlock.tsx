@@ -27,7 +27,7 @@ export function CodeBlock({ info, highlighted }: { info: CodeBlockInfo; highligh
         </div>
       </div>
       <div
-        className="overflow-x-auto px-5 py-4 font-mono text-sm leading-relaxed [&_pre]:!bg-transparent"
+        className="overflow-x-auto px-5 py-4 font-mono text-sm leading-relaxed [&_pre]:!bg-transparent [&_pre]:whitespace-pre-wrap [&_pre]:[overflow-wrap:anywhere]"
         dangerouslySetInnerHTML={{ __html: highlighted }}
       />
     </div>

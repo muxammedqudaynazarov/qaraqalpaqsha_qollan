@@ -27,6 +27,13 @@ describe("renderContent", () => {
     expect(out).toContain('class="shiki');
   });
 
+  it("wraps long code lines instead of scrolling sideways", async () => {
+    const out = await render(`<pre><code class="language-html">&lt;p&gt;${"Lorem ipsum dolor sit amet ".repeat(20)}&lt;/p&gt;</code></pre>`);
+
+    expect(out).toContain("[&amp;_pre]:whitespace-pre-wrap");
+    expect(out).toContain("[&amp;_pre]:[overflow-wrap:anywhere]");
+  });
+
   it("marks server languages as coming soon", async () => {
     const out = await render('<pre><code class="language-cpp" data-runnable="true">int main() {}</code></pre>');
 

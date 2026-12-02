@@ -3,7 +3,7 @@
 import { css } from "@codemirror/lang-css";
 import { html } from "@codemirror/lang-html";
 import { javascript } from "@codemirror/lang-javascript";
-import CodeMirror from "@uiw/react-codemirror";
+import CodeMirror, { EditorView } from "@uiw/react-codemirror";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n/kaa";
 import { buildSandboxDocument, SANDBOX_ATTRS, type SandboxLanguage } from "@/lib/sandbox/document";
@@ -59,7 +59,7 @@ export function Playground({ language, initialCode, network }: { language: Sandb
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
         <div className="overflow-hidden rounded-xl border border-line text-sm">
-          <CodeMirror value={code} onChange={setCode} extensions={EXTENSIONS[language]} theme="dark" height="360px" basicSetup={{ foldGutter: false }} />
+          <CodeMirror value={code} onChange={setCode} extensions={[...EXTENSIONS[language], EditorView.lineWrapping]} theme="dark" height="360px" basicSetup={{ foldGutter: false }} />
         </div>
         <div className="flex flex-col gap-3">
           <div className="overflow-hidden rounded-xl border border-line bg-white">
