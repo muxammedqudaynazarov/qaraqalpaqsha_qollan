@@ -2,7 +2,7 @@ import type { CodeBlockInfo } from "@/lib/content";
 import { isBrowserLang, isServerLang } from "@/lib/content";
 import { t } from "@/lib/i18n/kaa";
 import { CopyButton } from "./CopyButton";
-import { TryItButton } from "./TryItButton";
+import { PlayIcon, TryItButton } from "./TryItButton";
 
 const LABELS: Record<string, string> = { cpp: "C++", csharp: "C#", javascript: "JavaScript", html: "HTML", css: "CSS", python: "Python", php: "PHP", sql: "SQL", c: "C", node: "Node.js", text: "Kod" };
 
@@ -20,8 +20,8 @@ export function CodeBlock({ info, highlighted }: { info: CodeBlockInfo; highligh
             <TryItButton language={info.language} code={info.code} network={info.network} />
           )}
           {soon && (
-            <button type="button" disabled className="h-9 cursor-not-allowed rounded-lg border border-[#2a3a52] px-3 text-[0.8125rem] text-[#8c99ad]">
-              {soon}
+            <button type="button" disabled aria-label={soon} title={soon} className="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-[#2a3a52] text-[#8c99ad]">
+              <PlayIcon />
             </button>
           )}
         </div>

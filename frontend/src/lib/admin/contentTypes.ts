@@ -67,6 +67,3 @@ export const CONTENT_TYPES = {
 export type ContentTypeKey = keyof typeof CONTENT_TYPES;
 
 export const isContentType = (value: string): value is ContentTypeKey => value in CONTENT_TYPES;
-
-/** Ochiq saytdagi manzil (nashr qilingan bo'lsa ko'rsatish uchun). */
-export const BROWSERS = ["chrome", "firefox", "safari", "edge"] as const;

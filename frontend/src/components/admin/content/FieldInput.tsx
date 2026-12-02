@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { BROWSERS, type FieldSpec } from "@/lib/admin/contentTypes";
+import type { FieldSpec } from "@/lib/admin/contentTypes";
+import { BROWSERS } from "@/lib/browsers";
 import { labelOf, query, useStructure } from "@/lib/admin/queries";
 import type { ContentItem, MediaItem, One, Page } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
@@ -122,27 +123,40 @@ function MediaField({ label, value, onChange, error, disabled }: { label: string
   );
 }
 
+/** Har bir brauzer: holat (Bar / Bólekan / Joq) va "Bar" bo'lsa versiya ("1.0+"). */
 function BrowserSupport({ label, value, onChange, disabled }: { label: string; value: unknown; onChange: (v: unknown) => void; disabled?: boolean }) {
   const current = (value as Record<string, string> | null) ?? {};
-  const set = (browser: string, level: string) => {
-    const next = { ...current };
-    if (level) next[browser] = level;
-    else delete next[browser];
-    onChange(Object.keys(next).length ? next : null);
+  const statusOf = (v: string | undefined) => (!v ? "" : v === "partial" || v === "none" ? v : "yes");
+  const set = (browser: string, next: string | null) => {
+    const updated = { ...current };
+    if (next) updated[browser] = next;
+    else delete updated[browser];
+    onChange(Object.keys(updated).length ? updated : null);
   };
 
   return (
-    <Labeled label={label}>
-      <div className="flex flex-wrap gap-3">
-        {BROWSERS.map((b) => (
-          <label key={b} className="flex items-center gap-2 text-sm capitalize">
-            {b}
-            <select disabled={disabled} value={current[b] ?? ""} onChange={(e) => set(b, e.target.value)} className="h-9 rounded-md border border-line bg-white px-2">
-              <option value="">—</option>
-              {Object.entries(f.support).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </label>
-        ))}
+    <Labeled label={label} hint={f.browserHint}>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {BROWSERS.map((b) => {
+          const v = current[b.key];
+          const status = statusOf(v);
+          return (
+            <div key={b.key} className="flex items-center gap-2 text-sm">
+              <span className="w-20 font-medium">{b.name}</span>
+              <select aria-label={b.name} disabled={disabled} value={status} className="h-9 rounded-md border border-line bg-white px-2"
+                onChange={(e) => set(b.key, e.target.value === "yes" ? "full" : e.target.value || null)}>
+                <option value="">—</option>
+                <option value="yes">{f.support.full}</option>
+                <option value="partial">{f.support.partial}</option>
+                <option value="none">{f.support.none}</option>
+              </select>
+              {status === "yes" && (
+                <input aria-label={`${b.name}: ${f.version}`} disabled={disabled} placeholder="1.0+" value={v === "full" ? "" : v}
+                  onChange={(e) => set(b.key, e.target.value.trim() || "full")} className="h-9 w-24 rounded-md border border-line bg-white px-2 font-mono" />
+              )}
+            </div>
+          );
+        })}
       </div>
     </Labeled>
   );

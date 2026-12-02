@@ -78,7 +78,7 @@ class SampleContentSeeder extends Seeder
             'summary' => 'Silteme',
             'syntax' => '<a href="mánzil">silteme teksti</a>',
             'body_html' => self::anchorEntry(),
-            'browser_support' => ['chrome' => 'full', 'edge' => 'full', 'firefox' => 'full', 'safari' => 'full', 'opera' => 'full'],
+            'browser_support' => ['chrome' => '1.0+', 'edge' => '12+', 'firefox' => '1.0+', 'safari' => '1.0+', 'opera' => '2.0+', 'android' => '1.0+', 'ios' => '1.0+'],
             'sort_order' => 2,
             'status' => ContentStatus::Published,
             'published_at' => now()->subDay(),

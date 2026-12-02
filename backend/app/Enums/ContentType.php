@@ -22,6 +22,9 @@ enum ContentType: string
     case Tasks = 'tasks';
     case Pages = 'pages';
 
+    /** Qollanbadagi "Brauzerlerde qollap-quwatlanıwı" jadvali ustunlari (tartibi bilan). */
+    public const BROWSERS = ['chrome', 'edge', 'firefox', 'safari', 'opera', 'android', 'ios'];
+
     /** @return class-string<Model> */
     public function modelClass(): string
     {
@@ -120,8 +123,9 @@ enum ContentType: string
                 'parent_id' => ['nullable', 'integer', 'exists:reference_entries,id'],
                 'summary' => ['nullable', 'string', 'max:255'],
                 'syntax' => ['nullable', 'string', 'max:2000'],
-                'browser_support' => ['nullable', 'array'],
-                'browser_support.*' => ['string', 'in:full,partial,none'],
+                // Brauzer => versiya ("1.0+", "12") yoki daraja (full|partial|none), htmlbook kabi.
+                'browser_support' => ['nullable', 'array:'.implode(',', self::BROWSERS)],
+                'browser_support.*' => ['string', 'max:12', 'regex:/^(full|partial|none|\d{1,3}(\.\d{1,3}){0,2}\+?)$/'],
                 'sort_order' => ['nullable', 'integer'],
                 'related_ids' => ['nullable', 'array', 'max:20'],
                 'related_ids.*' => ['integer', 'exists:reference_entries,id'],

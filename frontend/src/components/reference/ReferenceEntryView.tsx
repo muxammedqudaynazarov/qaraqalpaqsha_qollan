@@ -5,11 +5,13 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Chip } from "@/components/ui/Chip";
 import { PrevNext } from "@/components/ui/PrevNext";
 import { Toc } from "@/components/ui/Toc";
+import { browserIcons } from "@/lib/browserIcons";
 import { extractHeadings } from "@/lib/content";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
 import type { ReferenceEntry, ReferenceIndex } from "@/lib/types";
+import { BrowserSupportTable } from "./BrowserSupportTable";
 import { ReferenceSidebar } from "./ReferenceSidebar";
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -27,9 +29,9 @@ export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEnt
   const nav = (item: typeof entry.prev, label: string) => (item ? { href: hrefOf(item.slug), label, title: item.title } : null);
   const toc = [
     ...(syntax ? [{ id: "sintaksis", label: t.reference.syntax }] : []),
+    ...(entry.browser_support && Object.keys(entry.browser_support).length ? [{ id: "brauzerler", label: t.reference.browsers }] : []),
     ...extractHeadings(entry.body_html),
     ...(entry.attributes.length ? [{ id: "teg-atributlari", label: t.reference.attributes }] : []),
-    ...(entry.browser_support ? [{ id: "brauzerler", label: t.reference.browsers }] : []),
   ];
 
   return (
@@ -55,6 +57,12 @@ export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEnt
             {syntax}
           </section>
         )}
+        {entry.browser_support && Object.keys(entry.browser_support).length > 0 && (
+          <section className="mt-8">
+            <h2 id="brauzerler" className="mb-3 text-2xl font-extrabold">{t.reference.browsers}</h2>
+            <BrowserSupportTable support={entry.browser_support} icons={browserIcons()} />
+          </section>
+        )}
         <div className="mt-8"><ContentRenderer html={entry.body_html} /></div>
         {entry.attributes.length > 0 && (
           <section className="mt-10">
@@ -64,19 +72,6 @@ export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEnt
                 <li key={a.slug} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-line px-4 py-3 first:border-t-0">
                   <Link href={paths.referenceAttribute(lang, entry.slug, a.slug)} className="min-w-28 font-mono font-medium no-underline">{a.title}</Link>
                   {a.summary && <span className="text-sm text-muted">{a.summary}</span>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {entry.browser_support && (
-          <section className="mt-10">
-            <h2 id="brauzerler" className="mb-4 text-2xl font-extrabold">{t.reference.browsers}</h2>
-            <ul className="flex flex-wrap gap-2.5">
-              {Object.entries(entry.browser_support).map(([browser, level]) => (
-                <li key={browser} className="flex min-w-[120px] flex-1 flex-col gap-1 rounded-xl border border-line px-4 py-3">
-                  <span className="font-bold capitalize">{browser}</span>
-                  <span className={`text-sm font-semibold ${level === "full" ? "text-accent" : "text-muted"}`}>{t.reference.support[level] ?? level}</span>
                 </li>
               ))}
             </ul>
