@@ -34,7 +34,7 @@ export default async function AuthorPage({ params }: Props) {
   const links = Object.entries(author.links ?? {}).filter(([, url]) => url) as [keyof typeof t.authors.links, string][];
 
   return (
-    <div className={`${container} max-w-[860px] py-10`}>
+    <div className={`${container} max-w-[1000px] py-10`}>
       <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.authors.title }, { label: author.name }]} />
       <header className="mt-6 flex flex-wrap items-center gap-5">
         <AuthorAvatar name={author.name} url={author.avatar_url} size={88} />

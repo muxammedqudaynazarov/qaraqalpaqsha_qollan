@@ -20,7 +20,8 @@
 /* Element standartlari `base` qatlamida: aks holda ular Tailwind klasslaridan (masalan tugma-havoladagi
    `text-white`) ustun turadi va matn fon rangida ko'rinmay qoladi. */
 @layer base {
-  html { scroll-padding-top: 1rem; }
+  /* Shrift brauzer standartidan 10% kichik (foydalanuvchi so'rovi); rem o'lchamlar shunga moslashadi. */
+  html { scroll-padding-top: 1rem; font-size: 90%; }
   body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); }
   a { color: var(--color-accent); }
   a:hover { color: var(--color-accent-dark); }

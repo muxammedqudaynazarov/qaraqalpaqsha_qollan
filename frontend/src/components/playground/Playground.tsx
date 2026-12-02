@@ -70,7 +70,7 @@ export function Playground({ language, initialCode, network }: { language: Sandb
           </div>
           <div className="rounded-xl border border-[#1e2b3f] bg-code">
             <div className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#8c99ad]">{t.playground.console}</div>
-            <pre className="max-h-36 overflow-auto px-3 pb-3 font-mono text-[13px] leading-relaxed" aria-live="polite">
+            <pre className="max-h-36 overflow-auto px-3 pb-3 font-mono text-[0.8125rem] leading-relaxed" aria-live="polite">
               {lines.length === 0 && <span className="text-[#8c99ad]">{t.playground.consoleEmpty}</span>}
               {lines.map((line, i) => (
                 <div key={i} className={line.level === "error" ? "text-[#fca5a5]" : line.level === "warn" ? "text-[#f5d08a]" : "text-[#e2e8f0]"}>{line.text}</div>

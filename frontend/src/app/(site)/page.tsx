@@ -32,7 +32,7 @@ export default async function Home() {
       <section className="border-b border-line bg-hero">
         <div className={`${container} flex flex-wrap items-center gap-12 py-16 lg:py-20`}>
           <div className="flex min-w-0 flex-[1.2_1_480px] flex-col gap-5">
-            <span className="self-start rounded-full bg-[#ddf0ec] px-3 py-1.5 text-[13px] font-semibold text-accent">{t.home.eyebrow}</span>
+            <span className="self-start rounded-full bg-[#ddf0ec] px-3 py-1.5 text-[0.8125rem] font-semibold text-accent">{t.home.eyebrow}</span>
             <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
               {t.home.titleStart} <span className="text-accent">{t.home.titleAccent}</span> {t.home.titleEnd}
             </h1>
@@ -42,13 +42,13 @@ export default async function Home() {
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
                 <span>{t.search.popular}</span>
                 {settings.popular_searches.map((p) => (
-                  <Link key={p.path} href={p.path} className="rounded-md border border-[#d5dbe1] bg-white px-2.5 py-1 font-mono text-[13px] text-ink no-underline hover:border-accent">{p.label}</Link>
+                  <Link key={p.path} href={p.path} className="rounded-md border border-[#d5dbe1] bg-white px-2.5 py-1 font-mono text-[0.8125rem] text-ink no-underline hover:border-accent">{p.label}</Link>
                 ))}
               </div>
             )}
           </div>
           <div className="min-w-0 flex-[1_1_400px] overflow-hidden rounded-2xl border border-[#1e2b3f] bg-code" aria-hidden="true">
-            <div className="flex gap-1 bg-code-bar px-3 pt-2.5 font-mono text-[13px]">
+            <div className="flex gap-1 bg-code-bar px-3 pt-2.5 font-mono text-[0.8125rem]">
               <span className="rounded-t-lg bg-code px-3.5 py-2 text-[#e2e8f0]">index.html</span>
               <span className="px-3.5 py-2 text-[#8c99ad]">style.css</span>
               <span className="px-3.5 py-2 text-[#8c99ad]">app.js</span>
@@ -65,7 +65,7 @@ export default async function Home() {
 
       <section className={`${container} pb-10 pt-16`}>
         <h2 className="text-3xl font-extrabold tracking-tight">{t.home.languagesTitle}</h2>
-        <p className="mt-2 text-[17px] text-muted">{t.home.languagesLead}</p>
+        <p className="mt-2 text-[1.0625rem] text-muted">{t.home.languagesLead}</p>
         <div className="mt-8 flex flex-wrap gap-5">
           {languages.map((l) => <LanguageCard key={l.slug} language={l} />)}
         </div>
@@ -75,7 +75,7 @@ export default async function Home() {
         <div className="min-w-0 flex-[2_1_560px]">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-2xl font-extrabold tracking-tight">{t.home.latestArticles}</h2>
-            <Link href={paths.articles()} className="text-[15px] font-semibold">{t.home.allArticles}</Link>
+            <Link href={paths.articles()} className="text-[0.9375rem] font-semibold">{t.home.allArticles}</Link>
           </div>
           {articles.length === 0 && <p className="mt-4 text-muted">{t.lists.empty}</p>}
           <div className="mt-5 flex flex-col gap-4">

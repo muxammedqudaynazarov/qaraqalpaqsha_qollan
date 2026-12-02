@@ -21,7 +21,7 @@ export default async function TaskPage({ params }: Props) {
   if (!task) notFound();
 
   return (
-    <article className={`${container} max-w-[860px] py-10`}>
+    <article className={`${container} max-w-[1000px] py-10`}>
       <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.tasks, href: paths.tasks() }, { label: task.title }]} />
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-extrabold leading-tight tracking-tight">{task.title}</h1>

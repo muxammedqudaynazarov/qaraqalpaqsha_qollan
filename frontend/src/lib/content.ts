@@ -56,3 +56,10 @@ export function extractHeadings(html: string): { id: string; label: string }[] {
   }
   return out;
 }
+
+/** Darsning kursdagi o'rni (1-dan): `position` raqami emas, ro'yxatdagi tartibi. */
+export function lessonProgress(lessons: { slug: string }[], slug: string): { current: number; total: number; percent: number } {
+  const total = Math.max(lessons.length, 1);
+  const current = Math.max(lessons.findIndex((l) => l.slug === slug), 0) + 1;
+  return { current, total, percent: Math.round((current / total) * 100) };
+}

@@ -36,7 +36,7 @@ export default async function CoursePage({ params }: Props) {
             <span className="w-8 flex-none font-mono text-sm text-subtle">{String(l.position).padStart(2, "0")}</span>
             <div>
               <Link href={paths.lesson(course.slug, l.slug)} className="font-semibold text-ink no-underline hover:text-accent">{l.title}</Link>
-              {l.summary && <p className="mt-1 text-[15px] text-muted">{l.summary}</p>}
+              {l.summary && <p className="mt-1 text-[0.9375rem] text-muted">{l.summary}</p>}
             </div>
           </li>
         ))}

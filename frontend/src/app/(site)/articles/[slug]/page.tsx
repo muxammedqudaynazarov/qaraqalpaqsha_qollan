@@ -20,7 +20,7 @@ export default async function ArticlePage({ params }: Props) {
   if (!article) notFound();
 
   return (
-    <article className={`${container} max-w-[860px] py-10`}>
+    <article className={`${container} max-w-[1000px] py-10`}>
       <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.articles, href: paths.articles() }, { label: article.title }]} />
       <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight">{article.title}</h1>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">

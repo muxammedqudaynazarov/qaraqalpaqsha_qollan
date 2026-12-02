@@ -13,7 +13,7 @@ function Tool({ label, active, onClick, children, disabled }: { label: string; a
   return (
     <button type="button" title={label} aria-label={label} aria-pressed={active} disabled={disabled}
       onMouseDown={(ev) => ev.preventDefault()} onClick={onClick}
-      className={`h-8 min-w-8 rounded-md px-2 text-[13px] font-medium disabled:opacity-40 ${active ? "bg-accent-soft text-accent-dark" : "text-ink hover:bg-surface"}`}>
+      className={`h-8 min-w-8 rounded-md px-2 text-[0.8125rem] font-medium disabled:opacity-40 ${active ? "bg-accent-soft text-accent-dark" : "text-ink hover:bg-surface"}`}>
       {children}
     </button>
   );
@@ -108,7 +108,7 @@ function CodeBlockControls({ editor, attrs }: { editor: Editor; attrs: Record<st
   const language = (attrs.language as string | null) ?? "";
 
   return (
-    <div className="flex flex-wrap items-center gap-4 border-t border-line bg-surface px-3 py-2 text-[13px]">
+    <div className="flex flex-wrap items-center gap-4 border-t border-line bg-surface px-3 py-2 text-[0.8125rem]">
       <label className="flex items-center gap-2">
         {e.language}
         <select value={language} onChange={(ev) => update({ language: ev.target.value || null })} className="h-8 rounded-md border border-line bg-white px-2">

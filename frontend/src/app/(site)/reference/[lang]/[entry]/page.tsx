@@ -85,7 +85,7 @@ export default async function ReferenceEntryPage({ params }: Props) {
           <section className="mt-8 flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-muted">{t.reference.related}:</span>
             {entry.related.map((r) => (
-              <Link key={r.slug} href={paths.referenceEntry(lang, r.slug)} className="rounded-md border border-[#d5dbe1] px-2 py-1 font-mono text-[13px] text-ink no-underline hover:border-accent">{r.title}</Link>
+              <Link key={r.slug} href={paths.referenceEntry(lang, r.slug)} className="rounded-md border border-[#d5dbe1] px-2 py-1 font-mono text-[0.8125rem] text-ink no-underline hover:border-accent">{r.title}</Link>
             ))}
           </section>
         )}

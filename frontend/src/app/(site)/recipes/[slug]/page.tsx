@@ -20,7 +20,7 @@ export default async function RecipePage({ params }: Props) {
   if (!recipe) notFound();
 
   return (
-    <article className={`${container} max-w-[860px] py-10`}>
+    <article className={`${container} max-w-[1000px] py-10`}>
       <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.recipes, href: paths.recipes() }, { label: recipe.title }]} />
       <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight">{recipe.title}</h1>
       <div className="mt-3"><AuthorLine authors={recipe.authors} /></div>

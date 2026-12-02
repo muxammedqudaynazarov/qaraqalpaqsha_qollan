@@ -15,16 +15,16 @@ const NAV = [
 export function Header() {
   return (
     <header className="border-b border-line bg-white">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3.5 sm:px-8">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3.5 sm:px-8">
         <Logo />
-        <nav aria-label={t.nav.label} className="flex flex-wrap gap-x-6 gap-y-1 text-[15px] font-medium">
+        <nav aria-label={t.nav.label} className="flex flex-wrap gap-x-6 gap-y-1 text-[0.9375rem] font-medium">
           {NAV.map(([href, label]) => (
             <Link key={href} href={href} className="text-[#334155] no-underline hover:text-accent">{label}</Link>
           ))}
         </nav>
         <div className="flex w-full items-center gap-4 sm:ml-auto sm:w-auto">
           <div className="flex-1 sm:w-64"><SearchBox id="q-top" /></div>
-          <Link href={paths.login()} className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-[15px] font-medium text-[#334155] no-underline hover:border-accent hover:text-accent">
+          <Link href={paths.login()} className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-[0.9375rem] font-medium text-[#334155] no-underline hover:border-accent hover:text-accent">
             {t.nav.login}
           </Link>
         </div>

@@ -12,3 +12,9 @@ describe("global CSS", () => {
     expect(outside).not.toMatch(/(^|\n)a(:hover)?\s*{/);
   });
 });
+
+describe("type scale", () => {
+  it("is 10% smaller than the browser default (user request)", () => {
+    expect(css).toMatch(/html\s*{[^}]*font-size:\s*90%/);
+  });
+});

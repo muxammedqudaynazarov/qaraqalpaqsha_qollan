@@ -53,12 +53,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <nav aria-label={t.admin.title} className="flex flex-wrap gap-x-6 px-3 pb-4 md:block">
           {adminNav(user.role).map((group) => (
             <div key={group.label} className="mb-3">
-              <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-subtle">{group.label}</p>
+              <p className="px-2 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-subtle">{group.label}</p>
               {group.items.map((item) => {
                 const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
                 return (
                   <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}
-                    className={`block rounded-lg px-2 py-1.5 text-[14px] no-underline ${active ? "bg-accent-soft font-semibold text-accent-dark" : "text-ink hover:bg-white"}`}>
+                    className={`block rounded-lg px-2 py-1.5 text-[0.875rem] no-underline ${active ? "bg-accent-soft font-semibold text-accent-dark" : "text-ink hover:bg-white"}`}>
                     {item.label}
                   </Link>
                 );

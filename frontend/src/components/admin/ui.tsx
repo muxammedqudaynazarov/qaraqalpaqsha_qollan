@@ -7,11 +7,11 @@ export const btn = {
   primary: "inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-dark disabled:opacity-50",
   secondary: "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-medium text-ink hover:border-accent disabled:opacity-50",
   danger: "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#e3c4c0] bg-white px-4 text-sm font-medium text-[#8a3a33] hover:bg-[#f9eeec] disabled:opacity-50",
-  small: "inline-flex h-8 items-center rounded-md border border-line bg-white px-2.5 text-[13px] hover:border-accent disabled:opacity-40",
+  small: "inline-flex h-8 items-center rounded-md border border-line bg-white px-2.5 text-[0.8125rem] hover:border-accent disabled:opacity-40",
 };
 
-export const inputClass = "h-10 w-full rounded-lg border border-line bg-white px-3 text-[15px] outline-none focus:border-accent";
-export const textareaClass = "w-full rounded-lg border border-line bg-white px-3 py-2 text-[15px] outline-none focus:border-accent";
+export const inputClass = "h-10 w-full rounded-lg border border-line bg-white px-3 text-[0.9375rem] outline-none focus:border-accent";
+export const textareaClass = "w-full rounded-lg border border-line bg-white px-3 py-2 text-[0.9375rem] outline-none focus:border-accent";
 
 export function Labeled({ label, htmlFor, error, hint, children }: { label: string; htmlFor?: string; error?: string; hint?: string; children: React.ReactNode }) {
   return (

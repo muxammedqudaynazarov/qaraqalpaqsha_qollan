@@ -13,14 +13,14 @@ export function CodeBlock({ info, highlighted }: { info: CodeBlockInfo; highligh
   return (
     <div className="not-prose overflow-hidden rounded-xl border border-[#1e2b3f] bg-code">
       <div className="flex flex-wrap items-center justify-between gap-2 bg-code-bar py-2 pl-4 pr-2.5">
-        <span className="font-mono text-[13px] text-[#8c99ad]">{LABELS[info.language] ?? info.language}</span>
+        <span className="font-mono text-[0.8125rem] text-[#8c99ad]">{LABELS[info.language] ?? info.language}</span>
         <div className="flex flex-wrap gap-1.5">
           <CopyButton code={info.code} />
           {info.runnable && isBrowserLang(info.language) && (
             <TryItButton language={info.language} code={info.code} network={info.network} />
           )}
           {soon && (
-            <button type="button" disabled className="h-9 cursor-not-allowed rounded-lg border border-[#2a3a52] px-3 text-[13px] text-[#8c99ad]">
+            <button type="button" disabled className="h-9 cursor-not-allowed rounded-lg border border-[#2a3a52] px-3 text-[0.8125rem] text-[#8c99ad]">
               {soon}
             </button>
           )}

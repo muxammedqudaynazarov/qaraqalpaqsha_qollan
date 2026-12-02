@@ -14,7 +14,7 @@ export function CopyButton({ code }: { code: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      className="h-9 rounded-lg border border-[#2a3a52] px-3 text-[13px] text-[#e2e8f0] hover:bg-[#1e2b3f]"
+      className="h-9 rounded-lg border border-[#2a3a52] px-3 text-[0.8125rem] text-[#e2e8f0] hover:bg-[#1e2b3f]"
     >
       {copied ? t.content.copied : t.content.copy}
     </button>

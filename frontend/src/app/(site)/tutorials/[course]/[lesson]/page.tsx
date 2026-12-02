@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PrevNext } from "@/components/ui/PrevNext";
 import { Toc } from "@/components/ui/Toc";
 import { api } from "@/lib/api";
-import { extractHeadings } from "@/lib/content";
+import { extractHeadings, lessonProgress } from "@/lib/content";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
@@ -27,18 +27,18 @@ export default async function LessonPage({ params }: Props) {
 
   const nav = (item: typeof lesson.prev, label: string) =>
     item ? { href: paths.lesson(course.slug, item.slug), label: `${label} · ${t.course.lesson(item.position ?? 0)}`, title: item.title } : null;
-  const progress = Math.round((lesson.position / Math.max(lesson.course.lessons_count, 1)) * 100);
+  const { current, total, percent: progress } = lessonProgress(course.lessons ?? [], lesson.slug);
 
   return (
     <>
       <div className="bg-ink text-white">
         <div className={`${container} flex flex-wrap items-center justify-between gap-4 py-4`}>
           <div className="flex items-center gap-3">
-            <span className="rounded-lg bg-[#9fd8cf] px-2.5 py-1 font-mono text-[15px] font-medium text-ink">{course.language.name}</span>
+            <span className="rounded-lg bg-[#9fd8cf] px-2.5 py-1 font-mono text-[0.9375rem] font-medium text-ink">{course.language.name}</span>
             <Link href={paths.course(course.slug)} className="text-lg font-bold text-white no-underline hover:text-[#cbd5e1]">{course.title}</Link>
           </div>
           <div className="flex min-w-[220px] flex-[0_1_320px] items-center gap-3 text-sm text-[#cbd5e1]">
-            <span className="whitespace-nowrap">{t.course.progress(lesson.position, lesson.course.lessons_count)}</span>
+            <span className="whitespace-nowrap">{t.course.progress(current, total)}</span>
             <div role="img" aria-label={`${progress}%`} className="h-2 flex-1 overflow-hidden rounded-full bg-[#2a3a52]">
               <div className="h-full rounded-full bg-[#9fd8cf]" style={{ width: `${progress}%` }} />
             </div>
@@ -48,14 +48,14 @@ export default async function LessonPage({ params }: Props) {
       <div className={`${container} flex flex-wrap items-start gap-10 py-10`}>
         <nav aria-label={t.course.contents} className="flex min-w-[210px] flex-[0_1_250px] flex-col gap-3">
           <span className="text-xs font-bold uppercase tracking-wider text-muted">{t.course.contents}</span>
-          <ol className="flex flex-col gap-0.5 text-[15px]">
+          <ol className="flex flex-col gap-0.5 text-[0.9375rem]">
             {(course.lessons ?? []).map((l) => {
               const current = l.slug === lesson.slug;
               return (
                 <li key={l.slug}>
                   <Link href={paths.lesson(course.slug, l.slug)} aria-current={current ? "page" : undefined}
                     className={`flex gap-2.5 rounded-lg px-2.5 py-2 no-underline ${current ? "bg-accent-soft font-semibold text-accent" : "text-[#334155] hover:bg-surface"}`}>
-                    <span className="w-5 flex-none font-mono text-[13px] text-subtle">{String(l.position).padStart(2, "0")}</span>{l.title}
+                    <span className="w-5 flex-none font-mono text-[0.8125rem] text-subtle">{String(l.position).padStart(2, "0")}</span>{l.title}
                   </Link>
                 </li>
               );

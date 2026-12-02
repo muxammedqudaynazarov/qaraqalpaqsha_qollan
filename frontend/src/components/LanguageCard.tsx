@@ -11,9 +11,9 @@ export function LanguageCard({ language }: { language: Language }) {
         {language.category_label && <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-muted">{language.category_label}</span>}
       </div>
       {language.sample_snippet && (
-        <pre className="overflow-hidden rounded-lg bg-code px-3.5 py-2.5 font-mono text-[13px] text-[#e2e8f0]">{language.sample_snippet}</pre>
+        <pre className="overflow-hidden rounded-lg bg-code px-3.5 py-2.5 font-mono text-[0.8125rem] text-[#e2e8f0]">{language.sample_snippet}</pre>
       )}
-      {language.short_description && <p className="text-[15px] leading-relaxed text-muted">{language.short_description}</p>}
+      {language.short_description && <p className="text-[0.9375rem] leading-relaxed text-muted">{language.short_description}</p>}
       <div className="mt-auto flex gap-5 text-sm font-semibold">
         <Link href={paths.language(language.slug)}>{t.language.tutorial}</Link>
         <Link href={paths.referenceIndex(language.slug)}>{t.language.reference}</Link>

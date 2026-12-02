@@ -14,7 +14,7 @@ export function TryItButton({ language, code, network }: { language: BrowserLang
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="h-9 rounded-lg bg-[#9fd8cf] px-3 text-[13px] font-bold text-ink hover:bg-[#bfe7e0]">
+      <button type="button" onClick={() => setOpen(true)} className="h-9 rounded-lg bg-[#9fd8cf] px-3 text-[0.8125rem] font-bold text-ink hover:bg-[#bfe7e0]">
         {t.content.tryIt}
       </button>
       {open && <PlaygroundModal language={language} code={code} network={network} onClose={() => setOpen(false)} />}

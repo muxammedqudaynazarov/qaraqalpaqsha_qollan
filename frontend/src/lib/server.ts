@@ -11,4 +11,4 @@ export async function safeSettings(): Promise<Settings | null> {
   }
 }
 
-export const container = "mx-auto w-full max-w-[1240px] px-5 sm:px-8";
+export const container = "mx-auto w-full max-w-[1440px] px-5 sm:px-8";

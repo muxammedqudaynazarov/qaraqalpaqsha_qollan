@@ -21,3 +21,16 @@ describe("parseCodeBlock", () => {
     expect(parseCodeBlock(first("<p>x</p>"))).toBeNull();
   });
 });
+
+describe("lessonProgress", () => {
+  it("counts the lesson's place in the course, not its position number", async () => {
+    const { lessonProgress } = await import("./content");
+    const lessons = [{ slug: "kirispe", position: 4 }, { slug: "cikller", position: 7 }];
+
+    expect(lessonProgress(lessons, "kirispe")).toEqual({ current: 1, total: 2, percent: 50 });
+    expect(lessonProgress(lessons, "cikller")).toEqual({ current: 2, total: 2, percent: 100 });
+    const single = [{ slug: "a", position: 4 }];
+    expect(lessonProgress(single, "a")).toEqual({ current: 1, total: 1, percent: 100 });
+    expect(lessonProgress([], "x")).toEqual({ current: 1, total: 1, percent: 100 });
+  });
+});

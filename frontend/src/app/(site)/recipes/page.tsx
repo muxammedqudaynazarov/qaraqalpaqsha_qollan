@@ -15,7 +15,7 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
   const recipes = result?.data ?? [];
 
   return (
-    <div className={`${container} max-w-[900px] py-10`}>
+    <div className={`${container} max-w-[1040px] py-10`}>
       <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.recipes }]} />
       <h1 className="mt-4 text-4xl font-extrabold tracking-tight">{t.lists.recipes}</h1>
       <p className="mt-2 text-lg text-muted">{t.home.recipesLead}</p>

@@ -21,7 +21,7 @@ export default async function ReferencesPage() {
           <li key={l.slug}>
             <Link href={paths.referenceIndex(l.slug)} className="flex h-full flex-col gap-1 rounded-2xl border border-line p-5 text-ink no-underline hover:border-accent">
               <span className="text-xl font-bold">{l.name}</span>
-              {l.short_description && <span className="text-[15px] text-muted">{l.short_description}</span>}
+              {l.short_description && <span className="text-[0.9375rem] text-muted">{l.short_description}</span>}
             </Link>
           </li>
         ))}

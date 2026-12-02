@@ -13,7 +13,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const result = q.length >= 2 ? await api.search(q) : null;
 
   return (
-    <div className={`${container} max-w-[900px] py-10`}>
+    <div className={`${container} max-w-[1040px] py-10`}>
       <h1 className="text-4xl font-extrabold tracking-tight">{t.search.title}</h1>
       <div className="mt-6"><SearchBox id="q-page" large defaultValue={q} /></div>
       {q.length > 0 && q.length < 2 && <p className="mt-6 text-muted">{t.search.tooShort}</p>}
@@ -26,7 +26,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               <li key={`${r.type}:${r.path}`} className="border-b border-line py-5">
                 <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t.search.types[r.type]}</span>
                 <h3 className="mt-1 text-lg font-bold"><Link href={r.path} className="text-ink no-underline hover:text-accent">{r.title}</Link></h3>
-                {r.snippet && <p className="mt-1 text-[15px] text-muted">{r.snippet}</p>}
+                {r.snippet && <p className="mt-1 text-[0.9375rem] text-muted">{r.snippet}</p>}
               </li>
             ))}
           </ul>

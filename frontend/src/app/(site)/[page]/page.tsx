@@ -16,7 +16,7 @@ export default async function StaticPage({ params }: Props) {
   if (!page) notFound();
 
   return (
-    <article className={`${container} max-w-[860px] py-10`}>
+    <article className={`${container} max-w-[1000px] py-10`}>
       <h1 className="text-4xl font-extrabold tracking-tight">{page.title}</h1>
       <div className="mt-8"><ContentRenderer html={page.body_html} /></div>
     </article>

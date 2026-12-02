@@ -18,7 +18,7 @@ export default async function ArticlesPage({ searchParams }: Props) {
   const articles = result?.data ?? [];
 
   return (
-    <div className={`${container} max-w-[900px] py-10`}>
+    <div className={`${container} max-w-[1040px] py-10`}>
       <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.articles }]} />
       <h1 className="mt-4 text-4xl font-extrabold tracking-tight">{t.lists.articles}</h1>
       {articles.length === 0 && <p className="mt-8 text-muted">{t.lists.empty}</p>}
