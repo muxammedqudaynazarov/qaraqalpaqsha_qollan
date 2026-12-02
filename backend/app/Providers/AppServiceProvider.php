@@ -17,9 +17,12 @@ use Dedoc\Scramble\Support\Generator\OpenApi;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use SocialiteProviders\Manager\SocialiteWasCalled;
+use SocialiteProviders\Yandex\Provider as YandexProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,6 +44,9 @@ class AppServiceProvider extends ServiceProvider
         foreach ([Language::class, Course::class, ReferenceGroup::class, Setting::class] as $structure) {
             $structure::observe(RevalidateObserver::class);
         }
+
+        // Yandex provayderi (SocialiteProviders) Socialite'ga qo'shiladi.
+        Event::listen(fn (SocialiteWasCalled $event) => $event->extendSocialite('yandex', YandexProvider::class));
 
         Gate::define('manage-users', fn (User $user) => $user->is_active && $user->isAdmin());
         Gate::define('manage-structure', fn (User $user) => $user->is_active && $user->canReview());
