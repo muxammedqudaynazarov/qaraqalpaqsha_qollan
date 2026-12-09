@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\Recipe;
 use App\Models\ReferenceEntry;
 use App\Models\Task;
+use App\Support\PublicContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
@@ -81,6 +82,32 @@ enum ContentType: string
             self::Recipes => ['language_id', 'body_html'],
             self::Tasks => ['language_id', 'difficulty', 'body_html', 'solution_html'],
             self::Pages => ['body_html'],
+        };
+    }
+
+    /** Foydalanuvchi o'zgartirish taklif qila oladigan matn maydonlari (sahifalar — yo'q). */
+    public function suggestableFields(): array
+    {
+        return match ($this) {
+            self::Lessons => ['title', 'summary', 'body_html'],
+            self::ReferenceEntries => ['title', 'summary', 'syntax', 'body_html'],
+            self::Articles => ['title', 'excerpt', 'body_html'],
+            self::Recipes => ['title', 'body_html'],
+            self::Tasks => ['title', 'body_html', 'solution_html'],
+            self::Pages => [],
+        };
+    }
+
+    /** Saytda ko'rinadigan materiallar so'rovi. */
+    public function publicQuery(): Builder
+    {
+        return match ($this) {
+            self::Lessons => PublicContent::lessons(),
+            self::ReferenceEntries => PublicContent::referenceEntries(),
+            self::Articles => PublicContent::articles(),
+            self::Recipes => PublicContent::recipes(),
+            self::Tasks => PublicContent::tasks(),
+            self::Pages => PublicContent::pages(),
         };
     }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ContentStatus;
 use App\Enums\ContentType;
 use App\Http\Controllers\Controller;
+use App\Models\EditSuggestion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -25,6 +26,8 @@ class DashboardController extends Controller
             'in_review' => $count(ContentStatus::InReview),
             'published' => $count(ContentStatus::Published),
             'my_drafts' => $myDrafts,
+            'pending_suggestions' => EditSuggestion::pending()
+                ->when(! $request->user()->canReview(), fn ($q) => $q->where('user_id', $request->user()->id))->count(),
         ]]);
     }
 }

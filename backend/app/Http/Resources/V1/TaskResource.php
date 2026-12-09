@@ -14,6 +14,7 @@ class TaskResource extends JsonResource
         $detail = $request->routeIs('v1.tasks.show');
 
         return [
+            'id' => $this->id,
             'slug' => $this->slug,
             'title' => $this->title,
             'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),

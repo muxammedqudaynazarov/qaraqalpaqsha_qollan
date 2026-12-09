@@ -37,6 +37,14 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
             Route::post('media', [Admin\MediaController::class, 'store'])->name('media.store');
             Route::delete('media/{id}', [Admin\MediaController::class, 'destroy'])->whereNumber('id')->name('media.destroy');
 
+            Route::get('suggestions', [Admin\EditSuggestionController::class, 'index'])->name('suggestions.index');
+            Route::post('suggestions', [Admin\EditSuggestionController::class, 'store'])->middleware('throttle:30,1')->name('suggestions.store');
+            Route::get('suggestions/target/{type}/{id}', [Admin\EditSuggestionController::class, 'target'])->whereNumber('id')->name('suggestions.target');
+            Route::get('suggestions/{id}', [Admin\EditSuggestionController::class, 'show'])->whereNumber('id')->name('suggestions.show');
+            Route::delete('suggestions/{id}', [Admin\EditSuggestionController::class, 'destroy'])->whereNumber('id')->name('suggestions.destroy');
+            Route::post('suggestions/{id}/accept', [Admin\EditSuggestionController::class, 'accept'])->whereNumber('id')->name('suggestions.accept');
+            Route::post('suggestions/{id}/reject', [Admin\EditSuggestionController::class, 'reject'])->whereNumber('id')->name('suggestions.reject');
+
             Route::get('content/{type}', [Admin\ContentController::class, 'index'])->name('content.index');
             Route::post('content/{type}', [Admin\ContentController::class, 'store'])->name('content.store');
             Route::get('content/{type}/{id}', [Admin\ContentController::class, 'show'])->whereNumber('id')->name('content.show');

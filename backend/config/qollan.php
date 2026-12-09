@@ -23,6 +23,7 @@ return [
     'limits' => [
         'daily_media' => (int) env('DAILY_MEDIA_LIMIT', 20),
         'daily_content' => (int) env('DAILY_CONTENT_LIMIT', 50),
+        'daily_suggestions' => (int) env('DAILY_SUGGESTIONS_LIMIT', 30),
     ],
 
     // Birinchi admin (seed): ikkalasi ham berilgan bo'lsa yaratiladi.

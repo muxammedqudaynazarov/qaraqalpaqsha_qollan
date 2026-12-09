@@ -19,6 +19,7 @@ class LessonResource extends JsonResource
         $nav = fn (?Lesson $l) => $l ? ['slug' => $l->slug, 'title' => $l->title, 'position' => $l->position] : null;
 
         return [
+            'id' => $this->id,
             'slug' => $this->slug,
             'position' => $this->position,
             'title' => $this->title,

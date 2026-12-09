@@ -19,6 +19,7 @@ class ReferenceEntryResource extends JsonResource
         $nav = fn (?ReferenceEntry $e) => $e ? ['slug' => $e->slug, 'title' => $e->title] : null;
 
         return [
+            'id' => $this->id,
             'slug' => $this->slug,
             'title' => $this->title,
             'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),

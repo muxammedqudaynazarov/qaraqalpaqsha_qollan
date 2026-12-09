@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\ContentType;
 use App\Enums\Role;
+use App\Models\EditSuggestion;
 use App\Models\Media;
 use App\Models\User;
 
@@ -29,6 +30,16 @@ final class DailyLimits
         $count = collect(ContentType::cases())->sum(fn (ContentType $t) => $t->modelClass()::query()
             ->where('author_id', $user->id)->where('created_at', '>=', now()->subDay())->count());
         abort_if($count >= (int) config('qollan.limits.daily_content'), 429, 'Bir kúnde jaratılatuǵın materiallar limiti tawsıldı.');
+    }
+
+    public static function ensureSuggestion(User $user): void
+    {
+        if (! self::applies($user)) {
+            return;
+        }
+
+        $count = EditSuggestion::where('user_id', $user->id)->where('created_at', '>=', now()->subDay())->count();
+        abort_if($count >= (int) config('qollan.limits.daily_suggestions'), 429, 'Bir kúnde jiberiletuǵın usınıslar limiti tawsıldı.');
     }
 
     private static function applies(User $user): bool
