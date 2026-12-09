@@ -39,6 +39,15 @@ describe("LoginForm", () => {
 });
 
 describe("OAuthButtons", () => {
+  it("shows the service logo next to its name when the site has the file", () => {
+    const { container } = render(<OAuthButtons apiUrl="https://api.qollan.uz" providers={["google", "github"]} icons={{ google: "/auth/google.svg" }} />);
+    const google = screen.getByRole("link", { name: t.auth.withGoogle });
+    expect(google.querySelector("img")?.getAttribute("src")).toBe("/auth/google.svg");
+    expect(google.querySelector("img")?.getAttribute("alt")).toBe("");
+    expect(screen.getByRole("link", { name: t.auth.withGithub }).querySelector("img")).toBeNull();
+    expect(container.querySelectorAll("img")).toHaveLength(1);
+  });
+
   it("passes the admin page to return to after signing in", () => {
     render(<OAuthButtons apiUrl="https://api.qollan.uz" providers={["google"]} next="/admin/suggest/articles/12" />);
     expect(screen.getByRole("link", { name: t.auth.withGoogle }).getAttribute("href"))

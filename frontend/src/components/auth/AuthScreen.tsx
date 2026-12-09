@@ -14,7 +14,9 @@ import { OAuthButtons } from "./OAuthButtons";
 import { RegisterForm } from "./RegisterForm";
 
 /** `/login` va `/register` sahifalari: kalitlar sozlangan OAuth tugmalari + forma. */
-export function AuthScreen({ mode, apiUrl, error, next }: { mode: "login" | "register"; apiUrl: string; error?: string; next?: string }) {
+export function AuthScreen({ mode, apiUrl, error, next, icons }: {
+  mode: "login" | "register"; apiUrl: string; error?: string; next?: string; icons?: Partial<Record<string, string>>;
+}) {
   const client = useMemo(() => createAdminClient(apiUrl), [apiUrl]);
   const router = useRouter();
   // Kirgandan keyin: boshlangan admin sahifasi (masalan, taklif formasi) yoki bosh panel.
@@ -43,7 +45,7 @@ export function AuthScreen({ mode, apiUrl, error, next }: { mode: "login" | "reg
           <>
             {config && config.providers.length > 0 && (
               <>
-                <OAuthButtons apiUrl={apiUrl} providers={config.providers} next={next} />
+                <OAuthButtons apiUrl={apiUrl} providers={config.providers} next={next} icons={icons} />
                 <p className="text-center text-sm text-subtle">{t.auth.or}</p>
               </>
             )}

@@ -211,6 +211,9 @@ sudo GOOGLE_CLIENT_ID='...' GOOGLE_CLIENT_SECRET='...' \
 sudo systemctl restart qollan-frontend && sudo systemctl reload php8.3-fpm
 ```
 
+Tugmalardagi logotiplar: xizmatlarning rasmiy logotip fayllarini `frontend/public/auth/` ga
+`google.svg`, `yandex.svg`, `github.svg` nomi bilan qo'ying (png/webp ham bo'ladi); fayl bo'lmasa tugma logotipsiz chiqadi.
+
 Yoki `backend/.env` dagi shu qatorlarni qo'lda to'ldirib, `cd backend && sudo -u www-data php artisan optimize` bajaring.
 Tekshirish: `curl https://api.qollan.uz/api/admin/auth/config` → `providers` ro'yxatida `google`, `yandex`, `github`.
 
