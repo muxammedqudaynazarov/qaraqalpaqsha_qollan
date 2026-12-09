@@ -1,5 +1,10 @@
 "use client";
 
+import Breadcrumbs from "@mui/material/Breadcrumbs";
+import MuiLink from "@mui/material/Link";
+import Skeleton from "@mui/material/Skeleton";
+import Typography from "@mui/material/Typography";
+
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
@@ -8,7 +13,6 @@ import { ContentForm } from "@/components/admin/content/ContentForm";
 import { Notice } from "@/components/admin/ui";
 import { CONTENT_TYPES, isContentType } from "@/lib/admin/contentTypes";
 import type { ContentItem, One } from "@/lib/admin/types";
-import { t } from "@/lib/i18n/kaa";
 
 export default function EditContentPage() {
   const { type, id } = useParams<{ type: string; id: string }>();
@@ -22,12 +26,15 @@ export default function EditContentPage() {
   });
 
   if (!valid) notFound();
-  if (item.isPending) return <p className="text-muted">{t.admin.loading}</p>;
+  if (item.isPending) return <Skeleton variant="rounded" height={320} sx={{ maxWidth: 1000 }} />;
   if (item.isError) return <Notice kind="error">{item.error.message}</Notice>;
 
   return (
     <section>
-      <p className="mb-2 text-sm"><Link href={`/dashboard/content/${type}`}>← {CONTENT_TYPES[type].label}</Link></p>
+      <Breadcrumbs sx={{ mb: 2 }}>
+        <MuiLink component={Link} href={`/dashboard/content/${type}`} underline="hover" color="inherit">{CONTENT_TYPES[type].label}</MuiLink>
+        <Typography color="text.primary" noWrap sx={{ maxWidth: 480 }}>{item.data.title}</Typography>
+      </Breadcrumbs>
       <ContentForm key={item.data.id} type={type} item={item.data} />
     </section>
   );

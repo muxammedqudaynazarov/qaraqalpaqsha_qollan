@@ -1,10 +1,19 @@
 "use client";
 
+import DeleteOutlineOutlined from "@mui/icons-material/DeleteOutlineOutlined";
+import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import CardMedia from "@mui/material/CardMedia";
+import Grid from "@mui/material/Grid";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProviders";
 import { MediaUpload } from "@/components/admin/editor/MediaPicker";
-import { btn, Notice, Pager } from "@/components/admin/ui";
+import { Notice, PageHeader, Pager } from "@/components/admin/ui";
 import { AdminApiError } from "@/lib/admin/client";
 import { useMediaPage } from "@/lib/admin/queries";
 import { t } from "@/lib/i18n/kaa";
@@ -28,22 +37,26 @@ export default function MediaPage() {
 
   return (
     <section>
-      <h1 className="mb-5 text-2xl font-extrabold">{t.admin.media.title}</h1>
-      <MediaUpload />
-      {error && <div className="mt-4"><Notice kind="error">{error}</Notice></div>}
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      <PageHeader title={t.admin.media.title} actions={<MediaUpload />} />
+      {error && <Box sx={{ mb: 2 }}><Notice kind="error">{error}</Notice></Box>}
+      <Grid container spacing={2}>
         {media.data?.data.map((m) => (
-          <figure key={m.id} className="overflow-hidden rounded-xl border border-line">
-            {/* eslint-disable-next-line @next/next/no-img-element -- admin oldindan ko'rish */}
-            <img src={m.url} alt="" loading="lazy" className="aspect-video w-full bg-surface object-cover" />
-            <figcaption className="flex items-center justify-between gap-2 px-2 py-1.5 text-xs">
-              <span className="truncate text-muted" title={m.original_name}>{m.original_name}</span>
-              <button type="button" className={btn.small} onClick={() => window.confirm(t.admin.confirmDelete) && remove(m.id)}>{t.admin.delete}</button>
-            </figcaption>
-          </figure>
+          <Grid key={m.id} size={{ xs: 6, sm: 4, lg: 3, xl: 2.4 }}>
+            <Card sx={{ height: "100%" }}>
+              <CardMedia component="img" image={m.url} alt="" loading="lazy" sx={{ aspectRatio: "16 / 9", bgcolor: "#f4f6f8", objectFit: "cover" }} />
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 1.5, py: 0.75 }}>
+                <Typography variant="caption" color="text.secondary" noWrap title={m.original_name} sx={{ flex: 1 }}>{m.original_name}</Typography>
+                <Tooltip title={t.admin.delete}>
+                  <IconButton size="small" aria-label={`${t.admin.delete}: ${m.original_name}`} onClick={() => window.confirm(t.admin.confirmDelete) && remove(m.id)}>
+                    <DeleteOutlineOutlined fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            </Card>
+          </Grid>
         ))}
-      </div>
-      {media.data?.data.length === 0 && <p className="mt-4 text-muted">{t.admin.empty}</p>}
+      </Grid>
+      {media.data?.data.length === 0 && <Typography color="text.secondary">{t.admin.empty}</Typography>}
       <Pager meta={media.data?.meta} onPage={setPage} />
     </section>
   );

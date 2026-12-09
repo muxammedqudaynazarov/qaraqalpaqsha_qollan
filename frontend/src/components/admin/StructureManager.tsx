@@ -1,5 +1,25 @@
 "use client";
 
+import AddOutlined from "@mui/icons-material/AddOutlined";
+import DeleteOutlineOutlined from "@mui/icons-material/DeleteOutlineOutlined";
+import EditOutlined from "@mui/icons-material/EditOutlined";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Chip from "@mui/material/Chip";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import TextField from "@mui/material/TextField";
+import Tooltip from "@mui/material/Tooltip";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminApiError } from "@/lib/admin/client";
@@ -9,7 +29,7 @@ import { t } from "@/lib/i18n/kaa";
 import { followSlug } from "@/lib/slug";
 import { useAdmin } from "./AdminProviders";
 import { MediaField } from "./content/FieldInput";
-import { btn, inputClass, Labeled, Notice, textareaClass } from "./ui";
+import { Notice, PageHeader } from "./ui";
 
 export type StructureKind = "languages" | "courses" | "reference-groups" | "sql-datasets";
 type Kind = "text" | "textarea" | "code" | "number" | "bool" | "language" | "level" | "media";
@@ -90,42 +110,53 @@ export function StructureManager({ kind }: { kind: StructureKind }) {
 
   return (
     <section>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold">{s.titles[kind]}</h1>
-        {canWrite && !editing && <button type="button" className={btn.primary} onClick={() => edit(null)}>{t.admin.create}</button>}
-      </div>
-      {error && !editing && <div className="mt-4"><Notice kind="error">{error.message}</Notice></div>}
+      <PageHeader title={s.titles[kind]}
+        actions={canWrite && !editing && <Button variant="contained" startIcon={<AddOutlined />} onClick={() => edit(null)}>{t.admin.create}</Button>} />
+      {error && !editing && <Notice kind="error">{error.message}</Notice>}
 
       {editing && (
-        <form key={editing.id ?? "new"} onSubmit={save} className="mt-5 flex max-w-2xl flex-col gap-4 rounded-xl border border-line p-5">
-          {error && <Notice kind="error">{error.message}</Notice>}
-          {fields.map((f) => (
-            <StructureInput key={f.name} spec={f} value={editing.values[f.name]} preview={f.preview ? editing.values[f.preview] : null} error={error?.field(f.name)} languages={languages.data ?? []}
-              onChange={(v) => setEditing(withSlug(editing, f.name, v))} />
-          ))}
-          <div className="flex gap-3">
-            <button type="submit" className={btn.primary}>{t.admin.save}</button>
-            <button type="button" className={btn.secondary} onClick={() => setEditing(null)}>{t.admin.cancel}</button>
-          </div>
-        </form>
+        <Card sx={{ mt: 2.5, maxWidth: 760 }}><CardContent>
+          <Stack component="form" key={editing.id ?? "new"} onSubmit={save} spacing={2.5}>
+            {error && <Notice kind="error">{error.message}</Notice>}
+            {fields.map((f) => (
+              <StructureInput key={f.name} spec={f} value={editing.values[f.name]} preview={f.preview ? editing.values[f.preview] : null} error={error?.field(f.name)} languages={languages.data ?? []}
+                onChange={(v) => setEditing(withSlug(editing, f.name, v))} />
+            ))}
+            <Stack direction="row" spacing={1.5}>
+              <Button type="submit" variant="contained">{t.admin.save}</Button>
+              <Button color="inherit" onClick={() => setEditing(null)}>{t.admin.cancel}</Button>
+            </Stack>
+          </Stack>
+        </CardContent></Card>
       )}
 
-      <table className="mt-6 w-full text-sm">
-        <thead><tr className="text-left text-subtle"><th className="py-2 pr-3">{s.fields.title}</th><th className="pr-3">{s.fields.slug}</th><th className="pr-3">{s.fields.language_id}</th><th>{t.admin.actions}</th></tr></thead>
-        <tbody>
-          {rows.data?.map((row) => (
-            <tr key={row.id} className="border-t border-line">
-              <td className="py-2.5 pr-3 font-medium">{labelOf(row)}{row.is_published === false || row.is_active === false ? <span className="ml-2 text-xs text-subtle">({t.admin.no})</span> : null}</td>
-              <td className="pr-3 font-mono text-xs">{row.slug}</td>
-              <td className="pr-3 text-muted">{languageName(row.language_id) ?? "—"}</td>
-              <td className="flex gap-2 py-2">
-                {canWrite && <button type="button" className={btn.small} onClick={() => edit(row)}>{t.admin.edit}</button>}
-                {canWrite && <button type="button" className={btn.small} onClick={() => window.confirm(t.admin.confirmDelete) && run(() => client.del(`/${kind}/${row.id}`))}>{t.admin.delete}</button>}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Card sx={{ mt: 2.5 }}>
+        <TableContainer>
+          <Table size="small" sx={{ minWidth: 560 }}>
+            <TableHead><TableRow><TableCell>{s.fields.title}</TableCell><TableCell>{s.fields.slug}</TableCell><TableCell>{s.fields.language_id}</TableCell><TableCell align="right">{t.admin.actions}</TableCell></TableRow></TableHead>
+            <TableBody>
+              {rows.data?.map((row) => (
+                <TableRow key={row.id} hover>
+                  <TableCell sx={{ fontWeight: 600 }}>
+                    {labelOf(row)}
+                    {row.is_published === false || row.is_active === false ? <Chip size="small" variant="outlined" label={t.admin.no} sx={{ ml: 1 }} /> : null}
+                  </TableCell>
+                  <TableCell sx={{ fontFamily: "var(--font-mono)", fontSize: 13 }}>{row.slug}</TableCell>
+                  <TableCell sx={{ color: "text.secondary" }}>{languageName(row.language_id) ?? "—"}</TableCell>
+                  <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                    {canWrite && <Tooltip title={t.admin.edit}><IconButton aria-label={`${t.admin.edit}: ${labelOf(row)}`} onClick={() => edit(row)}><EditOutlined fontSize="small" /></IconButton></Tooltip>}
+                    {canWrite && (
+                      <Tooltip title={t.admin.delete}>
+                        <IconButton aria-label={`${t.admin.delete}: ${labelOf(row)}`} onClick={() => window.confirm(t.admin.confirmDelete) && run(() => client.del(`/${kind}/${row.id}`))}><DeleteOutlineOutlined fontSize="small" /></IconButton>
+                      </Tooltip>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Card>
     </section>
   );
 }
@@ -139,37 +170,33 @@ function StructureInput({ spec, value, preview, onChange, error, languages }: { 
     return <MediaField label={label} value={value} previewUrl={typeof preview === "string" ? preview : null} onChange={onChange} error={error} />;
   }
   if (spec.kind === "bool") {
-    return <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} /> {label}</label>;
+    return <FormControlLabel label={label} control={<Switch checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} />} />;
   }
 
-  let control: React.ReactNode;
+  const common = { id, label, error: !!error, helperText: error };
+  const native = { select: { native: true }, inputLabel: { shrink: true } } as const;
   switch (spec.kind) {
     case "textarea":
     case "code":
-      control = <textarea id={id} rows={spec.kind === "code" ? 8 : 3} value={str} onChange={(e) => onChange(e.target.value)} className={`${textareaClass} ${spec.kind === "code" ? "font-mono text-sm" : ""}`} />;
-      break;
+      return <TextField {...common} multiline minRows={spec.kind === "code" ? 8 : 3} value={str} onChange={(e) => onChange(e.target.value)}
+        slotProps={spec.kind === "code" ? { htmlInput: { style: { fontFamily: "var(--font-mono)", fontSize: 13 } } } : undefined} />;
     case "number":
-      control = <input id={id} type="number" value={str} onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} className={`${inputClass} max-w-40`} />;
-      break;
+      return <TextField {...common} type="number" value={str} onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} sx={{ maxWidth: 200 }} />;
     case "language":
-      control = (
-        <select id={id} value={str} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)} className={`${inputClass} max-w-xs`}>
+      return (
+        <TextField {...common} select value={str} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)} slotProps={native} sx={{ maxWidth: 320 }}>
           <option value="">{t.admin.fields.choose}</option>
           {languages.map((l) => <option key={l.id} value={l.id}>{labelOf(l)}</option>)}
-        </select>
+        </TextField>
       );
-      break;
     case "level":
-      control = (
-        <select id={id} value={str} onChange={(e) => onChange(e.target.value || null)} className={`${inputClass} max-w-xs`}>
+      return (
+        <TextField {...common} select value={str} onChange={(e) => onChange(e.target.value || null)} slotProps={native} sx={{ maxWidth: 320 }}>
           <option value="">—</option>
           {Object.entries(s.levels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
+        </TextField>
       );
-      break;
     default:
-      control = <input id={id} value={str} onChange={(e) => onChange(e.target.value)} className={inputClass} />;
+      return <TextField {...common} value={str} onChange={(e) => onChange(e.target.value)} />;
   }
-
-  return <Labeled label={label} htmlFor={id} error={error}>{control}</Labeled>;
 }

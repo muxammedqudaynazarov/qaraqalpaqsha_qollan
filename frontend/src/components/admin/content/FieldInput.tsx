@@ -1,5 +1,8 @@
 "use client";
 
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import TextField from "@mui/material/TextField";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FieldSpec } from "@/lib/admin/contentTypes";
@@ -10,10 +13,11 @@ import { t } from "@/lib/i18n/kaa";
 import { useAdmin } from "../AdminProviders";
 import { MediaPicker } from "../editor/MediaPicker";
 import { RichEditor } from "../editor/RichEditor";
-import { btn, inputClass, Labeled, textareaClass } from "../ui";
+import { btn, inputClass, Labeled } from "../ui";
 
 const f = t.admin.fields;
 const toId = (v: string) => (v === "" ? null : Number(v));
+const NATIVE = { select: { native: true }, inputLabel: { shrink: true } } as const;
 
 /** Kontent maydoni turiga qarab mos kiritish elementi. */
 export function FieldInput({ spec, value, onChange, error, disabled }: {
@@ -28,26 +32,22 @@ export function FieldInput({ spec, value, onChange, error, disabled }: {
     case "textarea":
     case "code":
       return (
-        <Labeled label={label} htmlFor={id} error={error}>
-          <textarea id={id} rows={spec.kind === "code" ? 4 : 3} disabled={disabled} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)}
-            className={`${textareaClass} ${spec.kind === "code" ? "font-mono text-sm" : ""}`} />
-        </Labeled>
+        <TextField id={id} label={label} multiline minRows={spec.kind === "code" ? 4 : 3} disabled={disabled} value={(value as string) ?? ""}
+          onChange={(e) => onChange(e.target.value)} error={!!error} helperText={error}
+          slotProps={spec.kind === "code" ? { htmlInput: { style: { fontFamily: "var(--font-mono)", fontSize: 14 } } } : undefined} />
       );
     case "number":
       return (
-        <Labeled label={label} htmlFor={id} error={error}>
-          <input id={id} type="number" disabled={disabled} value={value === null || value === undefined ? "" : String(value)}
-            onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} className={`${inputClass} max-w-40`} />
-        </Labeled>
+        <TextField id={id} label={label} type="number" disabled={disabled} value={value === null || value === undefined ? "" : String(value)}
+          onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} error={!!error} helperText={error} sx={{ maxWidth: 200 }} />
       );
     case "difficulty":
       return (
-        <Labeled label={label} htmlFor={id} error={error}>
-          <select id={id} disabled={disabled} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value || null)} className={`${inputClass} max-w-60`}>
-            <option value="">{f.choose}</option>
-            {Object.entries(t.difficulty).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-        </Labeled>
+        <TextField id={id} select label={label} disabled={disabled} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value || null)}
+          error={!!error} helperText={error} slotProps={NATIVE} sx={{ maxWidth: 280 }}>
+          <option value="">{f.choose}</option>
+          {Object.entries(t.difficulty).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </TextField>
       );
     case "select":
       return <StructureSelect id={id} spec={spec} label={label} value={value} onChange={onChange} error={error} disabled={disabled} />;
@@ -60,11 +60,7 @@ export function FieldInput({ spec, value, onChange, error, disabled }: {
     case "reference-parent":
       return <ReferenceParentPicker id={id} label={label} hint={spec.hint} value={value} onChange={onChange} error={error} disabled={disabled} />;
     default:
-      return (
-        <Labeled label={label} htmlFor={id} error={error}>
-          <input id={id} disabled={disabled} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} className={inputClass} />
-        </Labeled>
-      );
+      return <TextField id={id} label={label} disabled={disabled} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} error={!!error} helperText={error} />;
   }
 }
 
@@ -74,14 +70,13 @@ function StructureSelect({ id, spec, label, value, onChange, error, disabled }: 
   const languageName = (row: { language_id?: number }) => languages.data?.find((l) => l.id === row.language_id)?.name;
 
   return (
-    <Labeled label={label} htmlFor={id} error={error}>
-      <select id={id} disabled={disabled} value={value === null || value === undefined ? "" : String(value)} onChange={(e) => onChange(toId(e.target.value))} className={`${inputClass} max-w-md`}>
-        <option value="">{f.choose}</option>
-        {rows.data?.map((row) => (
-          <option key={row.id} value={row.id}>{labelOf(row)}{spec.source !== "languages" && languageName(row) ? ` (${languageName(row)})` : ""}</option>
-        ))}
-      </select>
-    </Labeled>
+    <TextField id={id} select label={label} disabled={disabled} value={value === null || value === undefined ? "" : String(value)}
+      onChange={(e) => onChange(toId(e.target.value))} error={!!error} helperText={error} slotProps={NATIVE} sx={{ maxWidth: 480 }}>
+      <option value="">{f.choose}</option>
+      {rows.data?.map((row) => (
+        <option key={row.id} value={row.id}>{labelOf(row)}{spec.source !== "languages" && languageName(row) ? ` (${languageName(row)})` : ""}</option>
+      ))}
+    </TextField>
   );
 }
 
@@ -92,11 +87,10 @@ function StructureChecks({ spec, label, value, onChange, error, disabled }: { sp
 
   return (
     <Labeled label={label} error={error}>
-      <div className="flex flex-wrap gap-x-4 gap-y-2">
+      <div className="flex flex-wrap gap-x-2">
         {rows.data?.map((row) => (
-          <label key={row.id} className="flex items-center gap-1.5 text-sm">
-            <input type="checkbox" disabled={disabled} checked={selected.has(row.id)} onChange={() => toggle(row.id)} /> {labelOf(row)}
-          </label>
+          <FormControlLabel key={row.id} label={labelOf(row)} sx={{ mr: 1 }}
+            control={<Checkbox size="small" disabled={disabled} checked={selected.has(row.id)} onChange={() => toggle(row.id)} />} />
         ))}
       </div>
     </Labeled>

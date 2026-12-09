@@ -1,10 +1,17 @@
 "use client";
 
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProviders";
-import { Field, FormError, primaryButton } from "@/components/auth/Field";
+import { Notice, PageHeader } from "@/components/admin/ui";
 import { AdminApiError } from "@/lib/admin/client";
 import { useMe } from "@/lib/admin/hooks";
 import { t } from "@/lib/i18n/kaa";
@@ -16,7 +23,7 @@ export default function PasswordPage() {
   const queryClient = useQueryClient();
   const [form, setForm] = useState({ current_password: "", password: "", password_confirmation: "" });
   const [error, setError] = useState<AdminApiError | null>(null);
-  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: e.target.value });
+  const set = (key: keyof typeof form) => (value: string) => setForm({ ...form, [key]: value });
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -31,21 +38,24 @@ export default function PasswordPage() {
   }
 
   return (
-    <section className="max-w-[420px]">
-      <h1 className="text-2xl font-extrabold">{t.admin.password.title}</h1>
-      <p className="mt-1 text-muted">{t.admin.password.lead}</p>
-      <form onSubmit={submit} className="mt-6 flex flex-col gap-4" noValidate>
-        <FormError message={error && !error.errors ? error.message : null} />
-        {me.data?.has_password !== false && (
-          <Field label={t.admin.password.current} name="current_password" type="password" autoComplete="current-password"
-            value={form.current_password} onChange={set("current_password")} error={error?.field("current_password")} />
-        )}
-        <Field label={t.admin.password.next} name="password" type="password" autoComplete="new-password"
-          value={form.password} onChange={set("password")} error={error?.field("password")} hint={t.auth.passwordHint} />
-        <Field label={t.admin.password.confirm} name="password_confirmation" type="password" autoComplete="new-password"
-          value={form.password_confirmation} onChange={set("password_confirmation")} />
-        <button type="submit" className={primaryButton}>{t.admin.save}</button>
-      </form>
-    </section>
+    <Box sx={{ maxWidth: 480 }}>
+      <PageHeader title={t.admin.password.title} lead={t.admin.password.lead} />
+      <Card><CardContent>
+        <Stack component="form" onSubmit={submit} noValidate spacing={2.5}>
+          {error && !error.errors && <Notice kind="error">{error.message}</Notice>}
+          {me.data?.has_password !== false && (
+            <TextField id="current_password" label={t.admin.password.current} type="password" autoComplete="current-password"
+              value={form.current_password} onChange={(e) => set("current_password")(e.target.value)}
+              error={!!error?.field("current_password")} helperText={error?.field("current_password")} />
+          )}
+          <TextField id="password" label={t.admin.password.next} type="password" autoComplete="new-password"
+            value={form.password} onChange={(e) => set("password")(e.target.value)}
+            error={!!error?.field("password")} helperText={error?.field("password") ?? t.auth.passwordHint} />
+          <TextField id="password_confirmation" label={t.admin.password.confirm} type="password" autoComplete="new-password"
+            value={form.password_confirmation} onChange={(e) => set("password_confirmation")(e.target.value)} />
+          <Box><Button type="submit" variant="contained">{t.admin.save}</Button></Box>
+        </Stack>
+      </CardContent></Card>
+    </Box>
   );
 }

@@ -1,5 +1,10 @@
 "use client";
 
+import CloudUploadOutlined from "@mui/icons-material/CloudUploadOutlined";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminApiError } from "@/lib/admin/client";
@@ -7,7 +12,7 @@ import { useMediaPage } from "@/lib/admin/queries";
 import type { MediaItem } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
 import { useAdmin } from "../AdminProviders";
-import { btn, Modal, Notice, Pager } from "../ui";
+import { Modal, Notice, Pager } from "../ui";
 
 /** Media kutubxonasi: yuklash va tanlash (muharrirdagi rasm, muqova, avatar uchun). */
 export function MediaPicker({ onPick, onClose }: { onPick: (media: MediaItem) => void; onClose: () => void }) {
@@ -54,14 +59,14 @@ export function MediaUpload({ onUploaded }: { onUploaded?: (media: MediaItem) =>
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <label className={`${btn.secondary} w-fit cursor-pointer`}>
+    <Stack spacing={1} sx={{ alignItems: "flex-start" }}>
+      <Button component="label" variant="contained" startIcon={<CloudUploadOutlined />} disabled={busy}>
         {busy ? t.admin.media.uploading : t.admin.media.upload}
-        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" disabled={busy}
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden disabled={busy}
           onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) upload(file); }} />
-      </label>
-      <p className="text-xs text-subtle">{t.admin.media.hint}</p>
+      </Button>
+      <Typography variant="caption" color="text.secondary">{t.admin.media.hint}</Typography>
       {error && <Notice kind="error">{error}</Notice>}
-    </div>
+    </Stack>
   );
 }

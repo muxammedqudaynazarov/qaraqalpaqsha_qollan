@@ -1,5 +1,12 @@
 "use client";
 
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -14,7 +21,7 @@ import { useStructure } from "@/lib/admin/queries";
 import type { AuthorChip, ContentItem, One } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
 import { useAdmin } from "../AdminProviders";
-import { btn, inputClass, Labeled, Notice } from "../ui";
+import { Labeled, Notice } from "../ui";
 import { AuthorPicker, toAuthorPayload } from "./AuthorPicker";
 import { FieldInput } from "./FieldInput";
 import { RevisionsPanel } from "./RevisionsPanel";
@@ -119,7 +126,7 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
   });
 
   return (
-    <form onSubmit={save} className="flex max-w-4xl flex-col gap-5" noValidate>
+    <Stack component="form" onSubmit={save} noValidate spacing={2.5} sx={{ maxWidth: 1000 }}>
       {current && (
         <WorkflowBar item={current} user={user} busy={busy} onAction={act} onDelete={remove}
           publicUrl={publicPath(type, current, { courses: courses.data, languages: languages.data })} />
@@ -130,36 +137,41 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
       {error && <Notice kind="error">{error.message}</Notice>}
       {notice && <Notice kind="success">{notice}</Notice>}
 
-      <Labeled label={`${t.admin.fields.title} *`} htmlFor="field-title" error={error?.field("title")}>
-        <input id="field-title" required disabled={!canEdit} value={state.title} onChange={(e) => {
-          const title = e.target.value;
-          // Yangi materialda slug sarlavhadan avtomatik (qo'lda o'zgartirilmaguncha); mavjudida slug o'zgarmaydi.
-          setState((s) => ({ ...s, title, slug: current ? s.slug : followSlug(s.title, s.slug, title) }));
-        }} className={`${inputClass} text-lg font-semibold`} />
-      </Labeled>
-      <Labeled label={t.admin.fields.slug} htmlFor="field-slug" error={error?.field("slug")} hint={t.admin.fields.slugHint}>
-        <input id="field-slug" disabled={!canEdit || (!!current && !reviewer)} value={state.slug} onChange={(e) => setState({ ...state, slug: e.target.value })} className={`${inputClass} max-w-md font-mono text-sm`} />
-      </Labeled>
-
-      {showAuthors && (
-        <Labeled label={t.admin.fields.authors} error={error?.field("authors") ?? error?.field("authors.0.name")}>
-          <AuthorPicker value={state.authors} onChange={(authors) => setState({ ...state, authors })} disabled={!canEdit} />
-        </Labeled>
-      )}
-
-      {spec.fields.filter((field) => !field.hiddenWhen?.(state.fields)).map((field) => (
-        <FieldInput key={`${field.name}-${version}`} spec={field} value={state.fields[field.name]} onChange={setField(field.name)}
-          error={error?.field(field.name)} disabled={!canEdit} />
-      ))}
+      <Card>
+        <CardContent>
+          <Stack spacing={2.5}>
+            <TextField id="field-title" label={`${t.admin.fields.title} *`} disabled={!canEdit} value={state.title}
+              error={!!error?.field("title")} helperText={error?.field("title")}
+              slotProps={{ htmlInput: { required: true, style: { fontSize: 18, fontWeight: 600 } } }}
+              onChange={(e) => {
+                const title = e.target.value;
+                // Yangi materialda slug sarlavhadan avtomatik (qo'lda o'zgartirilmaguncha); mavjudida slug o'zgarmaydi.
+                setState((s) => ({ ...s, title, slug: current ? s.slug : followSlug(s.title, s.slug, title) }));
+              }} />
+            <TextField id="field-slug" label={t.admin.fields.slug} disabled={!canEdit || (!!current && !reviewer)} value={state.slug}
+              onChange={(e) => setState({ ...state, slug: e.target.value })} error={!!error?.field("slug")} helperText={error?.field("slug") ?? t.admin.fields.slugHint}
+              slotProps={{ htmlInput: { style: { fontFamily: "var(--font-mono)", fontSize: 14 } } }} sx={{ maxWidth: 520 }} />
+            {showAuthors && (
+              <Labeled label={t.admin.fields.authors} error={error?.field("authors") ?? error?.field("authors.0.name")}>
+                <AuthorPicker value={state.authors} onChange={(authors) => setState({ ...state, authors })} disabled={!canEdit} />
+              </Labeled>
+            )}
+            {spec.fields.filter((field) => !field.hiddenWhen?.(state.fields)).map((field) => (
+              <FieldInput key={`${field.name}-${version}`} spec={field} value={state.fields[field.name]} onChange={setField(field.name)}
+                error={error?.field(field.name)} disabled={!canEdit} />
+            ))}
+          </Stack>
+        </CardContent>
+      </Card>
 
       {canEdit && (
-        <div className="sticky bottom-0 -mx-1 flex gap-3 border-t border-line bg-white/95 px-1 py-3">
-          <button type="submit" className={btn.primary} disabled={busy}>{t.admin.save}</button>
-          <button type="button" className={btn.secondary} onClick={() => router.push(`/dashboard/content/${type}`)}>{t.admin.cancel}</button>
-        </div>
+        <Paper variant="outlined" sx={{ position: "sticky", bottom: 12, zIndex: 2, p: 1.5, display: "flex", gap: 1.5, boxShadow: "0 6px 24px rgba(15,27,45,0.08)" }}>
+          <Button type="submit" variant="contained" disabled={busy}>{t.admin.save}</Button>
+          <Button color="inherit" onClick={() => router.push(`/dashboard/content/${type}`)}>{t.admin.cancel}</Button>
+        </Paper>
       )}
 
       {current && <RevisionsPanel type={type} id={current.id} canRestore={approver} onRestore={restore} />}
-    </form>
+    </Stack>
   );
 }

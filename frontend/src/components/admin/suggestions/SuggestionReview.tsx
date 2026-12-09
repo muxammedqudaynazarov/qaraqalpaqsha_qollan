@@ -1,11 +1,20 @@
 "use client";
 
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProviders";
-import { btn, formatDate, Labeled, Notice, textareaClass } from "@/components/admin/ui";
+import { formatDate, Notice } from "@/components/admin/ui";
 import { AdminApiError } from "@/lib/admin/client";
 import { CONTENT_TYPES, isContentType } from "@/lib/admin/contentTypes";
 import { isApprover, useMe } from "@/lib/admin/hooks";
@@ -67,10 +76,10 @@ export function SuggestionReview({ id }: { id: number }) {
       </div>
 
       {x.note && (
-        <blockquote className="rounded-lg border-l-4 border-accent bg-surface px-4 py-3">
-          <p className="text-xs font-semibold text-subtle">{s.noteFrom}</p>
-          <p className="mt-1">{x.note}</p>
-        </blockquote>
+        <Card sx={{ borderLeft: 4, borderLeftColor: "primary.main" }}><CardContent sx={{ py: 1.5, "&:last-child": { pb: 1.5 } }}>
+          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>{s.noteFrom}</Typography>
+          <Typography sx={{ mt: 0.5 }}>{x.note}</Typography>
+        </CardContent></Card>
       )}
       {x.stale && x.status === "pending" && <Notice kind="info">{s.stale}</Notice>}
       {error && <Notice kind="error">{error.field("id") ?? error.message}</Notice>}
@@ -81,28 +90,29 @@ export function SuggestionReview({ id }: { id: number }) {
       ))}
 
       {x.status !== "pending" && (
-        <div className="rounded-lg border border-line p-4 text-sm">
-          {x.reviewer && <p className="text-muted">{s.reviewedBy(x.reviewer.name)} — {formatDate(x.reviewed_at)}</p>}
-          {x.review_note && <p className="mt-1"><span className="font-semibold">{s.reviewNoteShown}:</span> {x.review_note}</p>}
-        </div>
+        <Alert severity={x.status === "accepted" ? "success" : "info"}>
+          {x.reviewer && <>{s.reviewedBy(x.reviewer.name)} — {formatDate(x.reviewed_at)}</>}
+          {x.review_note && <Box sx={{ mt: 0.5 }}><b>{s.reviewNoteShown}:</b> {x.review_note}</Box>}
+        </Alert>
       )}
 
       {canDecide && (
-        <div className="flex flex-col gap-3 rounded-xl border border-line p-5">
-          <Labeled label={s.reviewNote} htmlFor="review-note">
-            <textarea id="review-note" rows={2} maxLength={1000} value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} className={textareaClass} />
-          </Labeled>
-          <div className="flex gap-3">
-            <button type="button" className={btn.primary} disabled={decide.isPending} onClick={() => decide.mutate("accept")}>{s.accept}</button>
-            <button type="button" className={btn.secondary} disabled={decide.isPending} onClick={() => decide.mutate("reject")}>{s.reject}</button>
-          </div>
-        </div>
+        <Card><CardContent>
+          <Stack spacing={2}>
+            <TextField id="review-note" label={s.reviewNote} multiline minRows={2} value={reviewNote} onChange={(e) => setReviewNote(e.target.value)}
+              slotProps={{ htmlInput: { maxLength: 1000 } }} />
+            <Stack direction="row" spacing={1.5}>
+              <Button variant="contained" color="success" disabled={decide.isPending} onClick={() => decide.mutate("accept")}>{s.accept}</Button>
+              <Button variant="outlined" color="inherit" disabled={decide.isPending} onClick={() => decide.mutate("reject")}>{s.reject}</Button>
+            </Stack>
+          </Stack>
+        </CardContent></Card>
       )}
       {isMine && !canDecide && (
-        <div>
-          <button type="button" className={btn.secondary} disabled={withdraw.isPending}
-            onClick={() => window.confirm(s.confirmWithdraw) && withdraw.mutate()}>{s.withdraw}</button>
-        </div>
+        <Box>
+          <Button variant="outlined" color="inherit" disabled={withdraw.isPending}
+            onClick={() => window.confirm(s.confirmWithdraw) && withdraw.mutate()}>{s.withdraw}</Button>
+        </Box>
       )}
     </section>
   );

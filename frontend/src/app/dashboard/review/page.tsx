@@ -1,9 +1,19 @@
 "use client";
 
+import Card from "@mui/material/Card";
+import Link from "@mui/material/Link";
+import Skeleton from "@mui/material/Skeleton";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
 import { useQueries } from "@tanstack/react-query";
-import Link from "next/link";
+import NextLink from "next/link";
 import { useAdmin } from "@/components/admin/AdminProviders";
-import { formatDate } from "@/components/admin/ui";
+import { formatDate, PageHeader } from "@/components/admin/ui";
 import { CONTENT_TYPES, type ContentTypeKey } from "@/lib/admin/contentTypes";
 import type { ContentItem, Page } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
@@ -28,22 +38,27 @@ export default function ReviewPage() {
 
   return (
     <section>
-      <h1 className="text-2xl font-extrabold">{r.title}</h1>
-      <p className="mt-1 text-muted">{r.lead}</p>
-      {loading ? <p className="mt-6 text-muted">{t.admin.loading}</p> : rows.length === 0 ? <p className="mt-6 text-muted">{r.empty}</p> : (
-        <table className="mt-6 w-full text-sm">
-          <thead><tr className="text-left text-subtle"><th className="py-2 pr-3">{r.type}</th><th className="pr-3">{t.admin.fields.title}</th><th className="pr-3">{r.author}</th><th>{t.admin.content.updated}</th></tr></thead>
-          <tbody>
-            {rows.map(({ type, item }) => (
-              <tr key={`${type}-${item.id}`} className="border-t border-line">
-                <td className="py-2.5 pr-3 text-muted">{CONTENT_TYPES[type].label}</td>
-                <td className="pr-3"><Link href={`/dashboard/content/${type}/${item.id}`} className="font-medium">{item.title}</Link></td>
-                <td className="pr-3">{item.author?.name ?? "—"}</td>
-                <td className="text-muted">{formatDate(item.updated_at)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <PageHeader title={r.title} lead={r.lead} />
+      {loading ? <Skeleton variant="rounded" height={160} /> : (
+        <Card>
+          {rows.length === 0 ? <Typography color="text.secondary" sx={{ p: 2.5 }}>{r.empty}</Typography> : (
+            <TableContainer>
+              <Table size="small" sx={{ minWidth: 640 }}>
+                <TableHead><TableRow><TableCell>{r.type}</TableCell><TableCell>{t.admin.fields.title}</TableCell><TableCell>{r.author}</TableCell><TableCell>{t.admin.content.updated}</TableCell></TableRow></TableHead>
+                <TableBody>
+                  {rows.map(({ type, item }) => (
+                    <TableRow key={`${type}-${item.id}`} hover>
+                      <TableCell sx={{ color: "text.secondary" }}>{CONTENT_TYPES[type].label}</TableCell>
+                      <TableCell><Link component={NextLink} href={`/dashboard/content/${type}/${item.id}`} sx={{ fontWeight: 600 }}>{item.title}</Link></TableCell>
+                      <TableCell>{item.author?.name ?? "—"}</TableCell>
+                      <TableCell sx={{ color: "text.secondary", whiteSpace: "nowrap" }}>{formatDate(item.updated_at)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
+        </Card>
       )}
     </section>
   );

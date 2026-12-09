@@ -48,5 +48,6 @@ export const dashboardTheme = createTheme({
     },
     MuiChip: { styleOverrides: { root: { fontWeight: 600 } } },
     MuiLink: { defaultProps: { underline: "hover" } },
+    MuiFormControlLabel: { styleOverrides: { label: { fontSize: 14 } } },
   },
 });

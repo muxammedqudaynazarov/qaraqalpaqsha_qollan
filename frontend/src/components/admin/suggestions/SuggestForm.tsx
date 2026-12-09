@@ -1,11 +1,15 @@
 "use client";
 
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProviders";
 import { FieldInput } from "@/components/admin/content/FieldInput";
-import { btn, inputClass, Labeled, Notice, textareaClass } from "@/components/admin/ui";
+import { Notice } from "@/components/admin/ui";
 import { AdminApiError } from "@/lib/admin/client";
 import { CONTENT_TYPES, isContentType, type FieldSpec } from "@/lib/admin/contentTypes";
 import type { EditSuggestion, One, SuggestionTarget } from "@/lib/admin/types";
@@ -38,8 +42,8 @@ export function SuggestForm({ type, id }: { type: string; id: number }) {
         <Notice kind="success">{g.sent}</Notice>
         <p className="mt-3 text-muted">{g.sentLead}</p>
         <div className="mt-5 flex gap-3">
-          <Link href={paths.adminSuggestion(send.data.id)} className={btn.primary}>{g.mySuggestions}</Link>
-          {send.data.target?.path && <Link href={send.data.target.path} className={btn.secondary}>{t.admin.suggestions.openOnSite}</Link>}
+          <Button component={Link} href={paths.adminSuggestion(send.data.id)} variant="contained">{g.mySuggestions}</Button>
+          {send.data.target?.path && <Button component={Link} href={send.data.target.path} variant="outlined">{t.admin.suggestions.openOnSite}</Button>}
         </div>
       </section>
     );
@@ -64,9 +68,8 @@ export function SuggestForm({ type, id }: { type: string; id: number }) {
       {data.editable.map((name) => {
         if (name === "title") {
           return (
-            <Labeled key={name} label={t.admin.fields.title} htmlFor="suggest-title" error={error?.field("fields.title")}>
-              <input id="suggest-title" value={String(valueOf("title") ?? "")} onChange={(e) => setValues({ ...values, title: e.target.value })} className={inputClass} />
-            </Labeled>
+            <TextField key={name} id="suggest-title" label={t.admin.fields.title} value={String(valueOf("title") ?? "")}
+              onChange={(e) => setValues({ ...values, title: e.target.value })} error={!!error?.field("fields.title")} helperText={error?.field("fields.title")} />
           );
         }
         const spec = specs.find((s) => s.name === name);
@@ -75,12 +78,11 @@ export function SuggestForm({ type, id }: { type: string; id: number }) {
             onChange={(v) => setValues((prev) => ({ ...prev, [name]: v }))} />
         ) : null;
       })}
-      <Labeled label={g.note} htmlFor="suggest-note" error={error?.field("note")}>
-        <textarea id="suggest-note" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className={textareaClass} />
-      </Labeled>
-      <div>
-        <button type="submit" className={btn.primary} disabled={send.isPending || Object.keys(changed).length === 0}>{g.submit}</button>
-      </div>
+      <TextField id="suggest-note" label={g.note} multiline minRows={3} value={note} onChange={(e) => setNote(e.target.value)}
+        error={!!error?.field("note")} helperText={error?.field("note")} slotProps={{ htmlInput: { maxLength: 1000 } }} />
+      <Box>
+        <Button type="submit" variant="contained" disabled={send.isPending || Object.keys(changed).length === 0}>{g.submit}</Button>
+      </Box>
     </form>
   );
 }
