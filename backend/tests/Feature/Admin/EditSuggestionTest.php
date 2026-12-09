@@ -10,7 +10,7 @@ use App\Models\User;
 
 beforeEach(function () {
     $this->reader = User::factory()->create(['role' => Role::Volunteer]);
-    $this->editor = User::factory()->create(['role' => Role::Editor]);
+    $this->editor = User::factory()->create(['role' => Role::Admin]); // takliflarni faqat admin ko'rib chiqadi
     $this->article = Article::factory()->published()->create([
         'title' => 'fetch() tiykarları', 'excerpt' => 'Qısqasha', 'body_html' => '<p>Eski tekst.</p>',
     ]);

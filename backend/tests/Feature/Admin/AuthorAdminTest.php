@@ -25,15 +25,15 @@ describe('content authors', function () {
         $guest = Author::factory()->create();
         $mine = $this->volunteer->author;
 
-        $id = $this->actingAs($this->volunteer)->postJson('/api/admin/content/articles', [
+        $id = $this->actingAs($this->editor)->postJson('/api/admin/content/articles', [
             'title' => 'Birgelikte', 'author_ids' => [$guest->id, $mine->id],
         ])->assertCreated()->json('data.id');
 
-        $this->actingAs($this->volunteer)->getJson("/api/admin/content/articles/{$id}")
+        $this->actingAs($this->editor)->getJson("/api/admin/content/articles/{$id}")
             ->assertJsonPath('data.authors.0.id', $guest->id)
             ->assertJsonPath('data.authors.1.id', $mine->id);
 
-        $this->actingAs($this->volunteer)->putJson("/api/admin/content/articles/{$id}", ['author_ids' => [$mine->id]])
+        $this->actingAs($this->editor)->putJson("/api/admin/content/articles/{$id}", ['author_ids' => [$mine->id]])
             ->assertOk()->assertJsonCount(1, 'data.authors');
     });
 
@@ -56,7 +56,8 @@ describe('content authors', function () {
         $author = Author::factory()->create();
         Http::fake();
 
-        $this->actingAs($this->editor)->putJson("/api/admin/content/articles/{$article->id}", ['author_ids' => [$author->id]])->assertOk();
+        $admin = User::factory()->create(['role' => Role::Admin]); // nashr qilinganni faqat admin o'zgartiradi
+        $this->actingAs($admin)->putJson("/api/admin/content/articles/{$article->id}", ['author_ids' => [$author->id]])->assertOk();
 
         $tags = Http::recorded()->flatMap(fn ($pair) => $pair[0]['tags'] ?? [])->all();
         expect($tags)->toContain('articles:jariyalangan');
@@ -116,7 +117,7 @@ describe('authors typed by hand', function () {
     it('creates new authors from typed names and keeps the order with existing ones', function () {
         $known = Author::factory()->create(['name' => 'Ibrayım Yusupov']);
 
-        $this->actingAs($this->volunteer)->postJson('/api/admin/content/articles', [
+        $this->actingAs($this->editor)->postJson('/api/admin/content/articles', [
             'title' => 'Qolda', 'authors' => [['name' => 'Tóreniyaz Qudaybergenov'], ['id' => $known->id]],
         ])->assertCreated()
             ->assertJsonPath('data.authors.0.name', 'Tóreniyaz Qudaybergenov')
@@ -129,7 +130,7 @@ describe('authors typed by hand', function () {
     it('reuses an author with the same name instead of making a duplicate', function () {
         $known = Author::factory()->create(['name' => 'Ibrayım Yusupov']);
 
-        $this->actingAs($this->volunteer)->postJson('/api/admin/content/articles', [
+        $this->actingAs($this->editor)->postJson('/api/admin/content/articles', [
             'title' => 'Qolda', 'authors' => [['name' => '  ibrayım yusupov ']],
         ])->assertCreated()->assertJsonPath('data.authors.0.id', $known->id);
 
@@ -137,18 +138,18 @@ describe('authors typed by hand', function () {
     });
 
     it('replaces the authors on update and can clear them', function () {
-        $id = $this->actingAs($this->volunteer)->postJson('/api/admin/content/articles', ['title' => 'X'])->json('data.id');
+        $id = $this->actingAs($this->editor)->postJson('/api/admin/content/articles', ['title' => 'X'])->json('data.id');
 
-        $this->actingAs($this->volunteer)->putJson("/api/admin/content/articles/{$id}", ['authors' => [['name' => 'Jańa Avtor']]])
+        $this->actingAs($this->editor)->putJson("/api/admin/content/articles/{$id}", ['authors' => [['name' => 'Jańa Avtor']]])
             ->assertOk()->assertJsonCount(1, 'data.authors')->assertJsonPath('data.authors.0.name', 'Jańa Avtor');
-        $this->actingAs($this->volunteer)->putJson("/api/admin/content/articles/{$id}", ['authors' => []])
+        $this->actingAs($this->editor)->putJson("/api/admin/content/articles/{$id}", ['authors' => []])
             ->assertOk()->assertJsonCount(0, 'data.authors');
     });
 
     it('validates typed names', function () {
-        $this->actingAs($this->volunteer)->postJson('/api/admin/content/articles', ['title' => 'X', 'authors' => [['name' => 'A']]])
+        $this->actingAs($this->editor)->postJson('/api/admin/content/articles', ['title' => 'X', 'authors' => [['name' => 'A']]])
             ->assertUnprocessable()->assertJsonValidationErrors('authors.0.name');
-        $this->actingAs($this->volunteer)->postJson('/api/admin/content/articles', ['title' => 'X', 'authors' => [[]]])
+        $this->actingAs($this->editor)->postJson('/api/admin/content/articles', ['title' => 'X', 'authors' => [[]]])
             ->assertUnprocessable();
     });
 });

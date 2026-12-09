@@ -59,6 +59,12 @@ class User extends Authenticatable
         return in_array($this->role, [Role::Admin, Role::Editor], true);
     }
 
+    /** Nashrni tasdiqlash (tekshiruv, takliflar, nashrdan olish, tiklash) — faqat admin. */
+    public function canApprove(): bool
+    {
+        return $this->role === Role::Admin;
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === Role::Admin;

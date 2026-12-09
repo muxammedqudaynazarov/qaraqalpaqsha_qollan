@@ -57,7 +57,7 @@ describe("SuggestForm", () => {
 
 describe("SuggestionReview", () => {
   it("shows a word diff and lets a reviewer accept with a note", async () => {
-    const client = fakeClient("editor", { "/suggestions/7": { data: suggestion } });
+    const client = fakeClient("admin", { "/suggestions/7": { data: suggestion } });
     const { container } = renderWith(client, <SuggestionReview id={7} />);
 
     await screen.findByText("Qáte dúzetildi");
@@ -81,7 +81,7 @@ describe("SuggestionReview", () => {
 
 describe("SuggestionsList", () => {
   it("lists pending proposals with links to review them", async () => {
-    const client = fakeClient("editor", { "/suggestions?status=pending": { data: [suggestion], meta: { current_page: 1, last_page: 1, per_page: 20, total: 1 } } });
+    const client = fakeClient("admin", { "/suggestions?status=pending": { data: [suggestion], meta: { current_page: 1, last_page: 1, per_page: 20, total: 1 } } });
     renderWith(client, <SuggestionsList />);
 
     const link = await screen.findByRole("link", { name: "fetch() tiykarları" });

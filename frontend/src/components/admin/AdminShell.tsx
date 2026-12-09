@@ -57,8 +57,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     else if (mustChange) router.replace("/dashboard/password");
   }, [unauthenticated, mustChange, router, me.error, pathname]);
 
-  useEffect(() => setMobileOpen(false), [pathname]);
-
   if (me.isPending || unauthenticated || mustChange) {
     return <Box sx={{ display: "grid", placeItems: "center", minHeight: "60vh" }}><CircularProgress aria-label={t.admin.loading} /></Box>;
   }
@@ -74,7 +72,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     router.replace(paths.login());
   };
 
-  const nav = <SideNav user={user} pathname={pathname} />;
+  const nav = <SideNav user={user} pathname={pathname} onNavigate={() => setMobileOpen(false)} />;
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "background.default" }}>
@@ -125,7 +123,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function SideNav({ user, pathname }: { user: Staff; pathname: string }) {
+function SideNav({ user, pathname, onNavigate }: { user: Staff; pathname: string; onNavigate: () => void }) {
   return (
     <Box sx={{ color: PANEL.sidebarText, pb: 3 }}>
       <Toolbar sx={{ gap: 1.25 }}>
@@ -141,7 +139,7 @@ function SideNav({ user, pathname }: { user: Staff; pathname: string }) {
             const active = item.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(item.href);
             const Icon = NAV_ICONS[item.icon];
             return (
-              <ListItemButton key={item.href} component={Link} href={item.href} selected={active} aria-current={active ? "page" : undefined}
+              <ListItemButton key={item.href} component={Link} href={item.href} selected={active} aria-current={active ? "page" : undefined} onClick={onNavigate}
                 sx={{
                   mx: 1.25, my: 0.25, borderRadius: 2, color: "inherit",
                   "&:hover": { bgcolor: "rgba(255,255,255,0.06)" },

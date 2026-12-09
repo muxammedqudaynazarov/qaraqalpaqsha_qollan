@@ -34,12 +34,14 @@ class ContentWorkflowController extends Controller
             ? $request->validate(['review_note' => ['required', 'string', 'max:2000']])['review_note']
             : null;
 
-        $model->status = $to;
+        // Admin o'z (yoki istalgan) materialini yuborganda tekshiruvsiz nashr qilinadi.
+        $publishNow = $action === 'submit' && $request->user()->canApprove();
+        $model->status = $publishNow ? ContentStatus::Published : $to;
         $model->review_note = $note;
-        if ($ability === 'review') {
+        if ($ability === 'review' || $publishNow) {
             $model->reviewed_by = $request->user()->id;
         }
-        if ($action === 'approve') {
+        if ($action === 'approve' || $publishNow) {
             $model->published_at ??= now();
         }
         $model->save();

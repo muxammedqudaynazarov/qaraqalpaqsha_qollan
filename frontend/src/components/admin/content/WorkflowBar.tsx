@@ -16,8 +16,9 @@ export function WorkflowBar({ item, user, busy, publicUrl, onAction, onDelete }:
   const [rejecting, setRejecting] = useState(false);
   const [note, setNote] = useState("");
   const reviewer = user.role === "admin" || user.role === "editor";
+  const approver = user.role === "admin";
   const own = item.author?.id === user.id;
-  const canDelete = reviewer || (own && item.status === "draft");
+  const canDelete = approver || (reviewer && item.status !== "published") || (own && item.status === "draft");
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
@@ -26,14 +27,17 @@ export function WorkflowBar({ item, user, busy, publicUrl, onAction, onDelete }:
         <StatusBadge status={item.status} />
         {item.status === "published" && publicUrl && <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="text-sm">{c.viewOnSite} ↗</a>}
         <span className="flex-1" />
-        {item.status === "draft" && (own || reviewer) && <button type="button" className={btn.primary} disabled={busy} onClick={() => onAction("submit")}>{c.submit}</button>}
-        {item.status === "in_review" && reviewer && (
+        {item.status === "draft" && (own || reviewer) && (
+          // Admin yuborsa — tekshiruvsiz darhol nashr (backend ham shunday).
+          <button type="button" className={btn.primary} disabled={busy} onClick={() => onAction("submit")}>{approver ? c.publishNow : c.submit}</button>
+        )}
+        {item.status === "in_review" && approver && (
           <>
             <button type="button" className={btn.primary} disabled={busy} onClick={() => onAction("approve")}>{c.approve}</button>
             <button type="button" className={btn.secondary} disabled={busy} onClick={() => setRejecting(!rejecting)}>{c.reject}</button>
           </>
         )}
-        {item.status === "published" && reviewer && <button type="button" className={btn.secondary} disabled={busy} onClick={() => onAction("unpublish")}>{c.unpublish}</button>}
+        {item.status === "published" && approver && <button type="button" className={btn.secondary} disabled={busy} onClick={() => onAction("unpublish")}>{c.unpublish}</button>}
         {canDelete && <button type="button" className={btn.danger} disabled={busy} onClick={() => window.confirm(t.admin.confirmDelete) && onDelete()}>{t.admin.delete}</button>}
       </div>
       {item.review_note && item.status === "draft" && (

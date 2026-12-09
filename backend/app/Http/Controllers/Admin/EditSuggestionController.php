@@ -45,7 +45,7 @@ class EditSuggestionController extends Controller
         $user = $request->user();
 
         $items = EditSuggestion::with(['suggestable', 'user', 'reviewer'])
-            ->when(! $user->canReview() || $request->boolean('mine'), fn (Builder $q) => $q->where('user_id', $user->id))
+            ->when(! $user->canApprove() || $request->boolean('mine'), fn (Builder $q) => $q->where('user_id', $user->id))
             ->when($request->string('status')->value(), fn (Builder $q, string $s) => $q->where('status', $s))
             ->orderByDesc('id')
             ->paginate(PublicContent::perPage($request))
@@ -105,7 +105,7 @@ class EditSuggestionController extends Controller
     public function show(Request $request, int $id): EditSuggestionResource
     {
         $suggestion = $this->find($id);
-        abort_unless($request->user()->canReview() || $suggestion->user_id === $request->user()->id, 403);
+        abort_unless($request->user()->canApprove() || $suggestion->user_id === $request->user()->id, 403);
 
         return (new EditSuggestionResource($suggestion))->detailed();
     }
@@ -157,7 +157,7 @@ class EditSuggestionController extends Controller
 
     private function decidable(Request $request, int $id): EditSuggestion
     {
-        abort_unless($request->user()->canReview(), 403);
+        abort_unless($request->user()->canApprove(), 403);
         $request->validate(['review_note' => ['nullable', 'string', 'max:1000']]);
         $suggestion = $this->find($id);
         abort_unless($suggestion->isPending(), 409, 'Usınıs tekserilip bolǵan.');

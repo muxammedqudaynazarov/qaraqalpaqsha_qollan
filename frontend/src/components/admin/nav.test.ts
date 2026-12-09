@@ -11,10 +11,12 @@ describe("admin navigation", () => {
     expect(hrefs("admin")).toEqual(expect.arrayContaining(["/dashboard/users", "/dashboard/settings"]));
   });
 
-  it("shows the review queue and structure only to reviewers", () => {
+  it("shows the review queue only to the admin, and structure to editors too", () => {
     expect(hrefs("volunteer")).not.toContain("/dashboard/review");
     expect(hrefs("volunteer")).not.toContain("/dashboard/structure/languages");
-    expect(hrefs("editor")).toEqual(expect.arrayContaining(["/dashboard/review", "/dashboard/structure/languages"]));
+    expect(hrefs("editor")).not.toContain("/dashboard/review");
+    expect(hrefs("editor")).toContain("/dashboard/structure/languages");
+    expect(hrefs("admin")).toContain("/dashboard/review");
   });
 
   it("gives everyone content, media, authors and profile", () => {

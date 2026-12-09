@@ -8,15 +8,16 @@ export type NavIcon =
 export type NavItem = { href: string; label: string; icon: NavIcon };
 export type NavGroup = { label: string; items: NavItem[] };
 
-/** Admin menyusi rolga qarab (spec 5.3): tekshiruv va tuzilma — muharrir/admin, foydalanuvchilar va sozlamalar — admin. */
+/** Panel menyusi rolga qarab: tuzilma — muharrir/admin; tekshiruv, foydalanuvchilar va sozlamalar — faqat admin. */
 export function adminNav(role: Role): NavGroup[] {
   const reviewer = role === "admin" || role === "editor";
+  const approver = role === "admin";
   const n = t.admin.nav;
 
   const groups: NavGroup[] = [
     { label: n.main, items: [
       { href: "/dashboard", label: n.dashboard, icon: "dashboard" },
-      ...(reviewer ? [{ href: "/dashboard/review", label: n.review, icon: "review" } as NavItem] : []),
+      ...(approver ? [{ href: "/dashboard/review", label: n.review, icon: "review" } as NavItem] : []),
       { href: "/dashboard/suggestions", label: n.suggestions, icon: "suggestions" },
     ] },
     { label: n.content, items: [

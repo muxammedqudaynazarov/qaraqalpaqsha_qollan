@@ -8,7 +8,8 @@ import { publicPath } from "@/lib/admin/contentLinks";
 import { CONTENT_TYPES, type ContentTypeKey } from "@/lib/admin/contentTypes";
 import { addHeadingIds } from "@/lib/admin/editor/html";
 import { followSlug } from "@/lib/slug";
-import { isReviewer, useMe } from "@/lib/admin/hooks";
+import { isApprover, isReviewer, useMe } from "@/lib/admin/hooks";
+import { paths } from "@/lib/paths";
 import { useStructure } from "@/lib/admin/queries";
 import type { AuthorChip, ContentItem, One } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
@@ -48,7 +49,11 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
   const user = me.data;
   if (!user) return null;
   const reviewer = isReviewer(user);
-  const canEdit = !current || reviewer || (current.author?.id === user.id && current.status === "draft");
+  const approver = isApprover(user);
+  // Backend ContentPolicy::update bilan bir xil: nashr qilinganni faqat admin o'zgartiradi.
+  const canEdit = !current || approver || (reviewer && current.status !== "published") || (current.author?.id === user.id && current.status === "draft");
+  // Volontyor avtor belgilamaydi — o'zi avtomatik avtor.
+  const showAuthors = spec.hasAuthors && reviewer;
 
   const setField = (name: string) => (value: unknown) => setState((s) => ({ ...s, fields: { ...s.fields, [name]: value } }));
 
@@ -83,7 +88,7 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
         const value = state.fields[field.name];
         payload[field.name] = field.kind === "rich" && typeof value === "string" ? addHeadingIds(value) : value ?? null;
       }
-      if (spec.hasAuthors && (current || state.authors.length)) payload.authors = toAuthorPayload(state.authors);
+      if (showAuthors && (current || state.authors.length)) payload.authors = toAuthorPayload(state.authors);
 
       if (current) {
         const res = await client.put<One<ContentItem>>(`/content/${type}/${current.id}`, payload);
@@ -119,7 +124,9 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
         <WorkflowBar item={current} user={user} busy={busy} onAction={act} onDelete={remove}
           publicUrl={publicPath(type, current, { courses: courses.data, languages: languages.data })} />
       )}
-      {!canEdit && <Notice>{t.admin.content.readOnly}</Notice>}
+      {!canEdit && (current?.status === "published" && reviewer
+        ? <Notice>{t.admin.content.publishedAdminOnly}{" "}<a href={paths.suggest(type, current.id)}>{t.suggestEdit.link}</a></Notice>
+        : <Notice>{t.admin.content.readOnly}</Notice>)}
       {error && <Notice kind="error">{error.message}</Notice>}
       {notice && <Notice kind="success">{notice}</Notice>}
 
@@ -134,7 +141,7 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
         <input id="field-slug" disabled={!canEdit || (!!current && !reviewer)} value={state.slug} onChange={(e) => setState({ ...state, slug: e.target.value })} className={`${inputClass} max-w-md font-mono text-sm`} />
       </Labeled>
 
-      {spec.hasAuthors && (
+      {showAuthors && (
         <Labeled label={t.admin.fields.authors} error={error?.field("authors") ?? error?.field("authors.0.name")}>
           <AuthorPicker value={state.authors} onChange={(authors) => setState({ ...state, authors })} disabled={!canEdit} />
         </Labeled>
@@ -152,7 +159,7 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
         </div>
       )}
 
-      {current && <RevisionsPanel type={type} id={current.id} canRestore={reviewer} onRestore={restore} />}
+      {current && <RevisionsPanel type={type} id={current.id} canRestore={approver} onRestore={restore} />}
     </form>
   );
 }

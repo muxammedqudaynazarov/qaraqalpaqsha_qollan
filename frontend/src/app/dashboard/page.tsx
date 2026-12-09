@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useAdmin } from "@/components/admin/AdminProviders";
 import { CONTENT_TYPES, type ContentTypeKey } from "@/lib/admin/contentTypes";
-import { isReviewer, useMe } from "@/lib/admin/hooks";
+import { isApprover, useMe } from "@/lib/admin/hooks";
 import type { Dashboard, One } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
 
@@ -22,9 +22,9 @@ export default function DashboardPage() {
         <>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label={t.admin.dashboard.myDrafts} value={d.my_drafts} />
-            {isReviewer(me.data) && <Stat label={t.admin.dashboard.inReview} value={reviewQueue} href="/dashboard/review" />}
+            {isApprover(me.data) && <Stat label={t.admin.dashboard.inReview} value={reviewQueue} href="/dashboard/review" />}
             <Stat label={t.admin.dashboard.published} value={Object.values(d.published).reduce((a, b) => a + b, 0)} />
-            {(d.pending_suggestions > 0 || isReviewer(me.data)) && <Stat label={t.admin.dashboard.pendingSuggestions} value={d.pending_suggestions} href="/dashboard/suggestions" />}
+            {(d.pending_suggestions > 0 || isApprover(me.data)) && <Stat label={t.admin.dashboard.pendingSuggestions} value={d.pending_suggestions} href="/dashboard/suggestions" />}
           </div>
           <h2 className="mt-10 text-lg font-bold">{t.admin.dashboard.byType}</h2>
           <table className="mt-3 w-full max-w-xl text-sm">

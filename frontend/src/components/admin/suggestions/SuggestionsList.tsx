@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProviders";
 import { formatDate, Pager } from "@/components/admin/ui";
 import { CONTENT_TYPES, isContentType } from "@/lib/admin/contentTypes";
-import { isReviewer, useMe } from "@/lib/admin/hooks";
+import { isApprover, useMe } from "@/lib/admin/hooks";
 import { query } from "@/lib/admin/queries";
 import type { EditSuggestion, Page, SuggestionStatus as Status } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
@@ -32,7 +32,7 @@ export function SuggestionsList() {
   return (
     <section>
       <h1 className="text-2xl font-extrabold">{s.title}</h1>
-      <p className="mt-1 text-muted">{isReviewer(me.data) ? s.lead : s.mineLead}</p>
+      <p className="mt-1 text-muted">{isApprover(me.data) ? s.lead : s.mineLead}</p>
       <div role="tablist" className="mt-5 flex gap-1 border-b border-line">
         {TABS.map((tab) => (
           <button key={tab} type="button" role="tab" aria-selected={tab === status} onClick={() => { setStatus(tab); setPage(1); }}

@@ -7,8 +7,9 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Barcha kontent modellari uchun ruxsatlar (spec 5.3, rejadagi jadval).
- * Volontyor faqat o'z draft'lari bilan ishlaydi; muharrir va admin — hamma narsa bilan.
+ * Barcha kontent modellari uchun ruxsatlar.
+ * Volontyor — faqat o'z qoralamalari; muharrir — hamma narsani ko'radi va nashr qilinmagan materiallarni tahrirlaydi;
+ * nashr qilish, nashr qilingan materialni o'zgartirish va tiklash — faqat admin (foydalanuvchi qarori, 2026-12-09).
  */
 class ContentPolicy
 {
@@ -34,7 +35,9 @@ class ContentPolicy
 
     public function update(User $user, Model $content): bool
     {
-        return $user->canReview() || ($this->owns($user, $content) && $content->status === ContentStatus::Draft);
+        return $user->canApprove()
+            || ($user->canReview() && $content->status !== ContentStatus::Published)
+            || ($this->owns($user, $content) && $content->status === ContentStatus::Draft);
     }
 
     public function delete(User $user, Model $content): bool
@@ -49,12 +52,12 @@ class ContentPolicy
 
     public function review(User $user, ?Model $content = null): bool
     {
-        return $user->canReview();
+        return $user->canApprove();
     }
 
     public function restore(User $user, Model $content): bool
     {
-        return $user->canReview();
+        return $user->canApprove();
     }
 
     private function owns(User $user, Model $content): bool

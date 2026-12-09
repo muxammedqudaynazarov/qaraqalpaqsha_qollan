@@ -43,7 +43,7 @@ describe('model', function () {
 });
 
 describe('admin', function () {
-    beforeEach(fn () => $this->editor = User::factory()->create(['role' => Role::Editor]));
+    beforeEach(fn () => $this->editor = User::factory()->create(['role' => Role::Admin]));
 
     it('creates an attribute with only a parent tag', function () {
         $this->actingAs($this->editor)->postJson('/api/admin/content/reference-entries', [
@@ -153,7 +153,7 @@ it('counts only tags, not attributes, on the language page', function () {
 });
 
 it('treats an empty sort order or lesson position from the admin form as 0', function () {
-    $editor = User::factory()->create(['role' => Role::Editor]);
+    $editor = User::factory()->create(['role' => Role::Admin]);
 
     $this->actingAs($editor)->postJson('/api/admin/content/reference-entries', [
         'title' => 'alt', 'parent_id' => $this->a->id, 'browser_support' => null, 'syntax' => null,

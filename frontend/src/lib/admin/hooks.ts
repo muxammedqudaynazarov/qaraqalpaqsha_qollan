@@ -10,3 +10,5 @@ export function useMe() {
 }
 
 export const isReviewer = (user: Staff | undefined) => user?.role === "admin" || user?.role === "editor";
+/** Tasdiqlash (tekshiruv, takliflar, nashrdan olish, tiklash) — faqat admin. */
+export const isApprover = (user: Staff | undefined) => user?.role === "admin";

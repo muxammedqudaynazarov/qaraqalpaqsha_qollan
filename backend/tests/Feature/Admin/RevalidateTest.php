@@ -13,7 +13,7 @@ beforeEach(function () {
         'qollan.frontend.revalidate_url' => 'https://qollan.uz/api/revalidate',
         'qollan.frontend.revalidate_secret' => 's3cret',
     ]);
-    $this->editor = User::factory()->create(['role' => Role::Editor]);
+    $this->editor = User::factory()->create(['role' => Role::Admin]); // tasdiqlovchi — admin
     $this->admin = User::factory()->create(['role' => Role::Admin]);
     $this->course = Course::factory()->create(['slug' => 'cpp-sabaqligi']);
 });

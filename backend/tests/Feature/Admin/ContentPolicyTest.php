@@ -50,14 +50,28 @@ it('lets a volunteer work only on own drafts', function () {
         ->and($v->can('restore', $this->ownDraft))->toBeFalse();
 });
 
-it('lets editors and admins do everything with content', function (string $who) {
-    $u = $this->{$who};
+it('lets the admin do everything with content', function () {
+    $published = Lesson::factory()->published()->create(['author_id' => $this->otherVolunteer->id]);
 
     foreach (['view', 'update', 'delete', 'submit', 'review', 'restore'] as $ability) {
-        expect($u->can($ability, $this->foreignDraft))->toBeTrue("{$who} {$ability}");
+        expect($this->admin->can($ability, $this->foreignDraft))->toBeTrue("admin {$ability}")
+            ->and($this->admin->can($ability, $published))->toBeTrue("admin {$ability} published");
     }
-    expect($u->can('update', $this->ownInReview))->toBeTrue();
-})->with(['editor', 'admin']);
+});
+
+it('lets editors work on unpublished content but leaves approval to the admin', function () {
+    $published = Lesson::factory()->published()->create(['author_id' => $this->otherVolunteer->id]);
+
+    foreach (['view', 'update', 'delete', 'submit'] as $ability) {
+        expect($this->editor->can($ability, $this->foreignDraft))->toBeTrue("editor {$ability}");
+    }
+    expect($this->editor->can('update', $this->ownInReview))->toBeTrue()
+        ->and($this->editor->can('review', $this->foreignDraft))->toBeFalse()
+        ->and($this->editor->can('restore', $this->foreignDraft))->toBeFalse()
+        ->and($this->editor->can('view', $published))->toBeTrue()
+        ->and($this->editor->can('update', $published))->toBeFalse()
+        ->and($this->editor->can('delete', $published))->toBeFalse();
+});
 
 it('denies everything to inactive staff', function () {
     $this->editor->update(['is_active' => false]);

@@ -12,6 +12,8 @@ export type Staff = {
   has_password: boolean;
   providers: string[];
   author: { id: number; slug: string } | null;
+  /** Nashrni tasdiqlay oladimi (faqat admin). */
+  can_approve?: boolean;
   created_at: string | null;
 };
 

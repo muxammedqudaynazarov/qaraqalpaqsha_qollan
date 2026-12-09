@@ -9,7 +9,7 @@ use App\Models\User;
 
 beforeEach(function () {
     $this->volunteer = User::factory()->create(['role' => Role::Volunteer]);
-    $this->editor = User::factory()->create(['role' => Role::Editor]);
+    $this->editor = User::factory()->create(['role' => Role::Admin]); // tasdiqlovchi — admin
     $this->course = Course::factory()->for(Language::factory()->create(['slug' => 'cpp']))->create(['slug' => 'cpp-sabaqligi']);
     $this->lesson = Lesson::factory()->for($this->course)->create([
         'author_id' => $this->volunteer->id, 'title' => 'Ózgeriwshiler', 'slug' => 'ozgeriwshiler',

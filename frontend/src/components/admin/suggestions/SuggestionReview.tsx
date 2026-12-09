@@ -8,7 +8,7 @@ import { useAdmin } from "@/components/admin/AdminProviders";
 import { btn, formatDate, Labeled, Notice, textareaClass } from "@/components/admin/ui";
 import { AdminApiError } from "@/lib/admin/client";
 import { CONTENT_TYPES, isContentType } from "@/lib/admin/contentTypes";
-import { isReviewer, useMe } from "@/lib/admin/hooks";
+import { isApprover, useMe } from "@/lib/admin/hooks";
 import type { EditSuggestion, One } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
@@ -46,7 +46,7 @@ export function SuggestionReview({ id }: { id: number }) {
   if (!suggestion.data) return <Notice kind="error">{t.auth.generic}</Notice>;
   const x = suggestion.data;
   const typeLabel = isContentType(x.type) ? CONTENT_TYPES[x.type].label : x.type;
-  const canDecide = isReviewer(me.data) && x.status === "pending" && x.target !== null;
+  const canDecide = isApprover(me.data) && x.status === "pending" && x.target !== null;
   const isMine = me.data?.id === x.user?.id && x.status === "pending";
   const error = [decide.error, withdraw.error].find((e) => e instanceof AdminApiError) as AdminApiError | undefined;
 

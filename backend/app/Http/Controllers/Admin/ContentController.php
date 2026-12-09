@@ -53,6 +53,7 @@ class ContentController extends Controller
         $this->authorize('create', $class);
         DailyLimits::ensureContent($request->user());
         $data = $request->validate($type->rules(creating: true));
+        $this->guardAuthorship($request, $data);
 
         $model = new $class;
         $model->author_id = $request->user()->id;
@@ -75,6 +76,7 @@ class ContentController extends Controller
         $model = $this->find($type, $id);
         $this->authorize('update', $model);
         $data = $request->validate($type->rules(creating: false));
+        $this->guardAuthorship($request, $data);
 
         if (! $request->user()->canReview()) {
             unset($data['slug']); // mavjud manzilni faqat muharrir o'zgartiradi
@@ -148,6 +150,14 @@ class ContentController extends Controller
         });
 
         return $model->fresh($type->adminRelations());
+    }
+
+    /** Volontyor avtor belgilay olmaydi: o'zi avtomatik avtor bo'ladi (foydalanuvchi qarori, 2026-12-09). */
+    private function guardAuthorship(Request $request, array $data): void
+    {
+        if (! $request->user()->canReview() && (array_key_exists('authors', $data) || array_key_exists('author_ids', $data))) {
+            throw ValidationException::withMessages(['authors' => 'Avtorlardı tek redaktor yamasa admin belgileydi.']);
+        }
     }
 
     /** Yaratishda mualliflar berilmasa — yaratuvchining o'zi (spec 11). */

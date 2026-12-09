@@ -27,7 +27,7 @@ class DashboardController extends Controller
             'published' => $count(ContentStatus::Published),
             'my_drafts' => $myDrafts,
             'pending_suggestions' => EditSuggestion::pending()
-                ->when(! $request->user()->canReview(), fn ($q) => $q->where('user_id', $request->user()->id))->count(),
+                ->when(! $request->user()->canApprove(), fn ($q) => $q->where('user_id', $request->user()->id))->count(),
         ]]);
     }
 }
