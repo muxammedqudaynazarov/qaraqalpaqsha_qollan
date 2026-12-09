@@ -17,6 +17,7 @@ class LanguageResource extends JsonResource
             'short_description' => $this->short_description,
             'category_label' => $this->category_label,
             'sample_snippet' => $this->sample_snippet,
+            'stats' => $this->when($this->resource->getAttribute('stats') !== null, fn () => $this->resource->getAttribute('stats')),
             'courses' => $this->whenLoaded('courses', fn () => $this->courses->map(fn ($c) => [
                 'slug' => $c->slug,
                 'title' => $c->title,

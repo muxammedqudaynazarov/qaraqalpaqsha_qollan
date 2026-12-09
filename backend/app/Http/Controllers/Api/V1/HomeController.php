@@ -9,6 +9,7 @@ use App\Http\Resources\V1\LanguageResource;
 use App\Http\Resources\V1\RecipeResource;
 use App\Http\Resources\V1\TaskResource;
 use App\Models\Language;
+use App\Support\LanguageStats;
 use App\Support\PublicAuthors;
 use App\Support\PublicContent;
 use App\Support\PublicSettings;
@@ -23,7 +24,7 @@ class HomeController extends Controller
 
         return response()->json(['data' => [
             'languages' => LanguageResource::collection(
-                Language::visible()->orderBy('sort_order')->orderBy('name')->get()
+                LanguageStats::attach(Language::visible()->orderBy('sort_order')->orderBy('name')->get())
             )->resolve($request),
             'latest_articles' => ArticleResource::collection(
                 $latest(PublicContent::articles()->with(['languages', 'cover', 'authors.avatarMedia']), 4)
