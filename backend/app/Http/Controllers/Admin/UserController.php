@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\StaffResource;
 use App\Models\User;
+use App\Services\AccountMerger;
 use App\Support\Emails;
 use App\Support\PublicContent;
 use Illuminate\Database\Eloquent\Builder;
@@ -100,5 +101,15 @@ class UserController extends Controller
     private static function temporaryPassword(): string
     {
         return Str::password(16, symbols: false);
+    }
+
+    /** Admin: takrorlangan hisobni asosiysiga birlashtiradi (kirish usullari, materiallar, avtorlik ko'chadi). */
+    public function merge(Request $request, int $id, AccountMerger $merger): StaffResource
+    {
+        Gate::authorize('manage-users');
+        $data = $request->validate(['into' => ['required', 'integer', 'exists:users,id']]);
+        $into = $merger->mergeUsers(User::findOrFail($id), User::findOrFail($data['into']), $request->user());
+
+        return new StaffResource($into->load(['author', 'socialAccounts']));
     }
 }

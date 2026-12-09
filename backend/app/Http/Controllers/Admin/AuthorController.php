@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\AuthorResource;
 use App\Models\Author;
+use App\Services\AccountMerger;
 use App\Support\PublicContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -75,6 +76,16 @@ class AuthorController extends Controller
         $author->delete();
 
         return response()->noContent();
+    }
+
+    /** Admin: shu avtorning barcha materiallarini boshqa avtorga o'tkazib, uni o'chiradi. */
+    public function merge(Request $request, int $id, AccountMerger $merger): AuthorResource
+    {
+        Gate::authorize('manage-users');
+        $data = $request->validate(['into' => ['required', 'integer', 'exists:authors,id']]);
+        $into = $merger->mergeAuthors(Author::findOrFail($id), Author::findOrFail($data['into']));
+
+        return new AuthorResource($into->load('avatarMedia'));
     }
 
     public function me(Request $request): AuthorResource
