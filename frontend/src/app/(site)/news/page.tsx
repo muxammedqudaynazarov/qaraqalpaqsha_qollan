@@ -7,7 +7,7 @@ import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
 
-export const metadata: Metadata = { title: t.lists.articles };
+export const metadata: Metadata = { title: t.lists.articles, description: t.lists.newsLead };
 
 type Props = { searchParams: Promise<{ page?: string; language?: string }> };
 
@@ -21,6 +21,7 @@ export default async function ArticlesPage({ searchParams }: Props) {
     <div className={`${container} max-w-[1040px] py-10`}>
       <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.articles }]} />
       <h1 className="mt-4 text-4xl font-extrabold tracking-tight">{t.lists.articles}</h1>
+      <p className="mt-2 text-muted">{t.lists.newsLead}</p>
       {articles.length === 0 && <p className="mt-8 text-muted">{t.lists.empty}</p>}
       <div className="mt-8 flex flex-col gap-4">
         {articles.map((a) => <ArticleCard key={a.slug} article={a} />)}

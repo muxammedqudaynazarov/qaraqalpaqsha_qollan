@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   // Eski (qoraqalpoqcha) manzillardan yangi inglizcha manzillarga doimiy yo'naltirish.
   async redirects() {
     const moved: [string, string][] = [
-      ["/sabaqliqlar", "/tutorials"], ["/aniqlamaliqlar", "/reference"], ["/maqalalar", "/articles"],
+      ["/sabaqliqlar", "/tutorials"], ["/aniqlamaliqlar", "/reference"], ["/maqalalar", "/news"], ["/articles", "/news"],
       ["/retseptler", "/recipes"], ["/amaliyat", "/practice"], ["/izlew", "/search"], ["/tiller", "/languages"],
       ["/haqqinda", "/about"], ["/jardem", "/help"], ["/materiallardi-paydalaniw", "/terms"],
     ];

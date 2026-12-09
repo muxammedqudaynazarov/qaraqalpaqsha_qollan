@@ -21,7 +21,7 @@ export function Footer({ telegramUrl }: { telegramUrl?: string | null }) {
         <nav aria-label={t.footer.references} className={col}>
           <h2 className="text-sm font-bold">{t.footer.references}</h2>
           <Link className={link} href={paths.references()}>{t.nav.qollanbalar}</Link>
-          <Link className={link} href={paths.articles()}>{t.nav.maqalalar}</Link>
+          <Link className={link} href={paths.articles()}>{t.nav.janaliqlar}</Link>
         </nav>
         <nav aria-label={t.footer.about} className={col}>
           <h2 className="text-sm font-bold">{t.footer.about}</h2>

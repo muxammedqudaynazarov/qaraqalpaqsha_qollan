@@ -11,8 +11,9 @@ export const paths = {
   referenceIndex: (lang: string) => `/reference/${e(lang)}`,
   referenceEntry: (lang: string, entry: string) => `/reference/${e(lang)}/${e(entry)}`,
   referenceAttribute: (lang: string, entry: string, attribute: string) => `/reference/${e(lang)}/${e(entry)}/${e(attribute)}`,
-  articles: () => "/articles",
-  article: (slug: string) => `/articles/${e(slug)}`,
+  // "Jańalıqlar" (texnologiya yangiliklari) — ichki nomi articles, manzili /news.
+  articles: () => "/news",
+  article: (slug: string) => `/news/${e(slug)}`,
   recipes: () => "/recipes",
   recipe: (slug: string) => `/recipes/${e(slug)}`,
   tasks: () => "/practice",

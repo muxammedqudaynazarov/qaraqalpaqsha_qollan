@@ -60,5 +60,5 @@ it('filters results by type', function () {
 
     expect($results)->toHaveCount(1)
         ->and($results[0]->type)->toBe('article')
-        ->and($results[0]->path)->toStartWith('/articles/');
+        ->and($results[0]->path)->toStartWith('/news/');
 });

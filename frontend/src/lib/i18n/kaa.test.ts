@@ -17,7 +17,7 @@ describe("kaa dictionary", () => {
   });
 
   it("has the main navigation entries", () => {
-    expect(Object.keys(t.nav)).toEqual(expect.arrayContaining(["sabaqliqlar", "qollanbalar", "maqalalar", "tapsirmalar", "telegram"]));
+    expect(Object.keys(t.nav)).toEqual(expect.arrayContaining(["sabaqliqlar", "qollanbalar", "janaliqlar", "tapsirmalar", "telegram"]));
   });
 
   it("uses the site name QollanUZ and the spelling Web", () => {
@@ -25,5 +25,11 @@ describe("kaa dictionary", () => {
     const all = JSON.stringify(t);
     expect(all).not.toMatch(/\bVeb\b/);
     expect(all).not.toMatch(/nıqlamalıq/i);
+  });
+});
+
+describe("footer notice", () => {
+  it("states that authors are responsible for their materials", () => {
+    expect(t.site.copyNotice).toBe("Materiallardı kóshirip alǵanda saytqa silteme beriw shárt. Materiallardıń durıslıǵına avtordıń ózi tikkeley juwapker.");
   });
 });

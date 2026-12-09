@@ -56,7 +56,7 @@ describe("Header", () => {
     expect(links).toEqual([
       ["/tutorials", "Sabaqlıqlar"],
       ["/reference", "Qollanbalar"],
-      ["/articles", "Maqalalar"],
+      ["/news", "Jańalıqlar"],
       ["/practice", "Tapsırmalar"],
     ]);
   });
@@ -97,7 +97,7 @@ describe("ArticleCard", () => {
 
     const articleClass = /^<article class="([^"]*)"/.exec(out)?.[1].split(" ") ?? [];
     expect(articleClass).toEqual(expect.arrayContaining(["border", "border-line", "rounded-xl"]));
-    expect(out).toContain('href="/articles/fetch"');
+    expect(out).toContain('href="/news/fetch"');
     expect(out).toContain("Async/await");
     expect(out).toContain("JavaScript");
     expect(out).toContain('href="/authors/ali"');

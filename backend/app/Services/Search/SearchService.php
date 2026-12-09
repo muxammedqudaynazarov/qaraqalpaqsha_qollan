@@ -80,7 +80,7 @@ class SearchService
             'article' => [
                 fn () => PublicContent::articles(),
                 fn (Article $a, float $s) => new SearchResult(
-                    'article', $a->title, $this->snippet($a->excerpt, $a->body_html), "/articles/{$a->slug}", $s,
+                    'article', $a->title, $this->snippet($a->excerpt, $a->body_html), "/news/{$a->slug}", $s,
                 ),
             ],
             'recipe' => [

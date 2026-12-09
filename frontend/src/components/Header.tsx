@@ -8,7 +8,7 @@ import { SearchBox } from "./SearchBox";
 const NAV = [
   [paths.courses(), t.nav.sabaqliqlar],
   [paths.references(), t.nav.qollanbalar],
-  [paths.articles(), t.nav.maqalalar],
+  [paths.articles(), t.nav.janaliqlar],
   [paths.tasks(), t.nav.tapsirmalar],
 ] as const;
 

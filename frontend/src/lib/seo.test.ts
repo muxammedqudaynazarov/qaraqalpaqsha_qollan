@@ -27,7 +27,7 @@ describe("content page metadata", () => {
     });
     const props = { params: Promise.resolve({ slug: "s", course: "c", lesson: "s", lang: "html", entry: "a", attribute: "s" }) };
     const pages = await Promise.all([
-      import("@/app/(site)/articles/[slug]/page"),
+      import("@/app/(site)/news/[slug]/page"),
       import("@/app/(site)/tutorials/[course]/[lesson]/page"),
       import("@/app/(site)/reference/[lang]/[entry]/page"),
       import("@/app/(site)/reference/[lang]/[entry]/[attribute]/page"),

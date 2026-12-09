@@ -37,7 +37,7 @@ describe("publicPath", () => {
 
   it("builds public URLs, resolving course and language slugs", async () => {
     const { publicPath } = await import("./contentLinks");
-    expect(publicPath("articles", item({}), {})).toBe("/articles/s");
+    expect(publicPath("articles", item({}), {})).toBe("/news/s");
     expect(publicPath("pages", item({}), {})).toBe("/s");
     expect(publicPath("lessons", item({ course_id: 3 }), { courses: [{ id: 3, slug: "cpp" }] })).toBe("/tutorials/cpp/s");
     expect(publicPath("reference-entries", item({ language_id: 2 }), { languages: [{ id: 2, slug: "html" }] })).toBe("/reference/html/s");
