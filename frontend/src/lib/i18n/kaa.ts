@@ -213,6 +213,7 @@ export const t = {
     no: "Yaq",
     actions: "Ámeller",
     backToSite: "Saytqa ótiw",
+    openMenu: "Menyunı ashıw",
     nav: {
       main: "Bas",
       dashboard: "Bas panel",

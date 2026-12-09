@@ -1,3 +1,6 @@
+/* Qatlamlar tartibi: MUI (panel) uslublari Tailwind base'dan keyin, utility'lardan oldin —
+   shunda Tailwind klasslari MUI'ni ustidan yozadi, MUI esa standart elementlarni. */
+@layer theme, base, mui, components, utilities;
 @import "tailwindcss";
 
 /* Dizayn tokenlari (spec 7): sokin ranglar, bitta firuza aksent. */
