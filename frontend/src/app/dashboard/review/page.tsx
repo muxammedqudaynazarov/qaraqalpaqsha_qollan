@@ -37,7 +37,7 @@ export default function ReviewPage() {
             {rows.map(({ type, item }) => (
               <tr key={`${type}-${item.id}`} className="border-t border-line">
                 <td className="py-2.5 pr-3 text-muted">{CONTENT_TYPES[type].label}</td>
-                <td className="pr-3"><Link href={`/admin/content/${type}/${item.id}`} className="font-medium">{item.title}</Link></td>
+                <td className="pr-3"><Link href={`/dashboard/content/${type}/${item.id}`} className="font-medium">{item.title}</Link></td>
                 <td className="pr-3">{item.author?.name ?? "—"}</td>
                 <td className="text-muted">{formatDate(item.updated_at)}</td>
               </tr>

@@ -35,7 +35,7 @@ export default function ProfilePage() {
           <p className="mt-2">{me.data.email} · {t.admin.roles[me.data.role]}</p>
           <p className="mt-1 text-muted">{p.connected}: {me.data.providers.length ? me.data.providers.join(", ") : "—"}</p>
           {!me.data.has_password && <p className="mt-1 text-muted">{p.noPassword}</p>}
-          <Link href="/admin/password" className="mt-3 inline-block">{p.changePassword} →</Link>
+          <Link href="/dashboard/password" className="mt-3 inline-block">{p.changePassword} →</Link>
         </div>
       )}
     </section>

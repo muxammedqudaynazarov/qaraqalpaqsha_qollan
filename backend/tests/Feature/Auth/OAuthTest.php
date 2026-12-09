@@ -35,7 +35,7 @@ it('redirects to the provider', function () {
 it('creates an active volunteer for a new Google user and logs them in', function () {
     Socialite::fake('google', googleUser());
 
-    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/admin');
+    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/dashboard');
 
     $user = User::where('email', 'berdaq@gmail.com')->firstOrFail();
     expect($user->role->value)->toBe('volunteer')
@@ -52,7 +52,7 @@ it('reuses the linked account on the next login', function () {
     $this->app['auth']->forgetGuards();
 
     Socialite::fake('google', googleUser(['email' => 'boshqa@gmail.com']));
-    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/admin');
+    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/dashboard');
 
     expect(User::count())->toBe(1);
 });
@@ -61,7 +61,7 @@ it('links a verified email to an existing account', function () {
     $existing = User::factory()->create(['email' => 'berdaq@gmail.com', 'role' => 'editor']);
     Socialite::fake('google', googleUser());
 
-    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/admin');
+    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/dashboard');
 
     expect(User::count())->toBe(1)
         ->and($existing->socialAccounts()->pluck('provider')->all())->toBe(['google']);
@@ -99,7 +99,7 @@ it('still lets existing users in while registration is closed', function () {
     $user = User::factory()->create(['email' => 'berdaq@gmail.com']);
     Socialite::fake('google', googleUser());
 
-    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/admin');
+    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/dashboard');
     $this->assertAuthenticatedAs($user);
 });
 
@@ -121,7 +121,7 @@ it('logs in with Yandex', function () {
         'id' => 'y-77', 'name' => 'Gúlnara', 'email' => 'gulnara@yandex.ru', 'avatar' => 'https://avatars.yandex.net/get-yapic/1/islands-200',
     ]));
 
-    $this->get('/auth/yandex/callback')->assertRedirect('http://localhost:3000/admin');
+    $this->get('/auth/yandex/callback')->assertRedirect('http://localhost:3000/dashboard');
     expect(User::where('email', 'gulnara@yandex.ru')->exists())->toBeTrue();
 });
 
@@ -148,7 +148,7 @@ it('logs in with GitHub, using the login when there is no display name', functio
         'avatar' => 'https://avatars.githubusercontent.com/u/4242',
     ]));
 
-    $this->get('/auth/github/callback')->assertRedirect('http://localhost:3000/admin');
+    $this->get('/auth/github/callback')->assertRedirect('http://localhost:3000/dashboard');
 
     $user = User::where('email', 'dev@example.com')->firstOrFail();
     expect($user->name)->toBe('qaraqalpaq-dev')
@@ -159,17 +159,17 @@ it('links GitHub to an existing account by its verified primary email', function
     $existing = User::factory()->create(['email' => 'dev@example.com']);
     Socialite::fake('github', SocialiteUser::fake(['id' => 7, 'nickname' => 'dev', 'email' => 'dev@example.com']));
 
-    $this->get('/auth/github/callback')->assertRedirect('http://localhost:3000/admin');
+    $this->get('/auth/github/callback')->assertRedirect('http://localhost:3000/dashboard');
     $this->assertAuthenticatedAs($existing);
 });
 
 it('returns to the admin page the user started from, and ignores other places', function () {
     Socialite::fake('google', googleUser());
 
-    $this->get('/auth/google/redirect?next='.urlencode('/admin/suggest/articles/12'));
-    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/admin/suggest/articles/12');
+    $this->get('/auth/google/redirect?next='.urlencode('/dashboard/suggest/articles/12'));
+    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/dashboard/suggest/articles/12');
 
     $this->app['auth']->forgetGuards();
-    $this->get('/auth/google/redirect?next='.urlencode('//evil.example/admin'));
-    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/admin');
+    $this->get('/auth/google/redirect?next='.urlencode('//evil.example/dashboard'));
+    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/dashboard');
 });

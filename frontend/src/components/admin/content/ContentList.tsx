@@ -30,7 +30,7 @@ export function ContentList({ type, initialStatus = "" }: { type: ContentTypeKey
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold">{CONTENT_TYPES[type].label}</h1>
-        <Link href={`/admin/content/${type}/new`} className={`${btn.primary} no-underline hover:text-white`}>{t.admin.create}</Link>
+        <Link href={`/dashboard/content/${type}/new`} className={`${btn.primary} no-underline hover:text-white`}>{t.admin.create}</Link>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <input aria-label={t.admin.search} placeholder={t.admin.search} value={filters.q} onChange={(e) => set({ q: e.target.value })} className={`${inputClass} max-w-xs`} />
@@ -61,7 +61,7 @@ export function ContentList({ type, initialStatus = "" }: { type: ContentTypeKey
           <tbody>
             {list.data?.data.map((item) => (
               <tr key={item.id} className="border-t border-line">
-                <td className="py-2.5 pr-3"><Link href={`/admin/content/${type}/${item.id}`} className="font-medium">{item.parent ? `${item.parent.title} › ${item.title}` : item.title}</Link></td>
+                <td className="py-2.5 pr-3"><Link href={`/dashboard/content/${type}/${item.id}`} className="font-medium">{item.parent ? `${item.parent.title} › ${item.title}` : item.title}</Link></td>
                 <td className="pr-3"><StatusBadge status={item.status} /></td>
                 {CONTENT_TYPES[type].hasAuthors && <td className="pr-3 text-muted">{item.authors?.map((a) => a.name).join(", ") || "—"}</td>}
                 <td className="text-muted">{formatDate(item.updated_at)}</td>

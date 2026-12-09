@@ -11,36 +11,36 @@ export function adminNav(role: Role): NavGroup[] {
 
   const groups: NavGroup[] = [
     { label: n.main, items: [
-      { href: "/admin", label: n.dashboard },
-      ...(reviewer ? [{ href: "/admin/review", label: n.review }] : []),
-      { href: "/admin/suggestions", label: n.suggestions },
+      { href: "/dashboard", label: n.dashboard },
+      ...(reviewer ? [{ href: "/dashboard/review", label: n.review }] : []),
+      { href: "/dashboard/suggestions", label: n.suggestions },
     ] },
     { label: n.content, items: [
-      { href: "/admin/content/lessons", label: n.lessons },
-      { href: "/admin/content/reference-entries", label: n.referenceEntries },
-      { href: "/admin/content/articles", label: n.articles },
-      { href: "/admin/content/recipes", label: n.recipes },
-      { href: "/admin/content/tasks", label: n.tasks },
-      { href: "/admin/content/pages", label: n.pages },
+      { href: "/dashboard/content/lessons", label: n.lessons },
+      { href: "/dashboard/content/reference-entries", label: n.referenceEntries },
+      { href: "/dashboard/content/articles", label: n.articles },
+      { href: "/dashboard/content/recipes", label: n.recipes },
+      { href: "/dashboard/content/tasks", label: n.tasks },
+      { href: "/dashboard/content/pages", label: n.pages },
     ] },
     { label: n.library, items: [
-      { href: "/admin/media", label: n.media },
-      { href: "/admin/authors", label: n.authors },
+      { href: "/dashboard/media", label: n.media },
+      { href: "/dashboard/authors", label: n.authors },
     ] },
   ];
 
   if (reviewer) {
     groups.push({ label: n.structure, items: [
-      { href: "/admin/structure/languages", label: n.languages },
-      { href: "/admin/structure/courses", label: n.courses },
-      { href: "/admin/structure/reference-groups", label: n.referenceGroups },
-      { href: "/admin/structure/sql-datasets", label: n.sqlDatasets },
+      { href: "/dashboard/structure/languages", label: n.languages },
+      { href: "/dashboard/structure/courses", label: n.courses },
+      { href: "/dashboard/structure/reference-groups", label: n.referenceGroups },
+      { href: "/dashboard/structure/sql-datasets", label: n.sqlDatasets },
     ] });
   }
 
   groups.push({ label: n.system, items: [
-    ...(role === "admin" ? [{ href: "/admin/users", label: n.users }, { href: "/admin/settings", label: n.settings }] : []),
-    { href: "/admin/profile", label: n.profile },
+    ...(role === "admin" ? [{ href: "/dashboard/users", label: n.users }, { href: "/dashboard/settings", label: n.settings }] : []),
+    { href: "/dashboard/profile", label: n.profile },
   ] });
 
   return groups;

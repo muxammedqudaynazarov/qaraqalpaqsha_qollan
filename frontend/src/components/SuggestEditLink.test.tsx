@@ -6,7 +6,7 @@ import { SuggestEditLink } from "./SuggestEditLink";
 describe("SuggestEditLink", () => {
   it("links to the suggestion form for this material", () => {
     const out = renderToStaticMarkup(<SuggestEditLink type="articles" id={12} />);
-    expect(out).toContain('href="/admin/suggest/articles/12"');
+    expect(out).toContain('href="/dashboard/suggest/articles/12"');
     expect(out).toContain(t.suggestEdit.link);
     expect(out).toContain('rel="nofollow"');
   });

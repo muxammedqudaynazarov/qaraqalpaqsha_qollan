@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
       ["/sabaqliqlar", "/tutorials"], ["/aniqlamaliqlar", "/reference"], ["/maqalalar", "/news"], ["/articles", "/news"],
       ["/retseptler", "/recipes"], ["/amaliyat", "/practice"], ["/izlew", "/search"], ["/tiller", "/languages"],
       ["/haqqinda", "/about"], ["/jardem", "/help"], ["/materiallardi-paydalaniw", "/terms"],
+      // Panel endi /dashboard da (foydalanuvchilar uchun ham, faqat admin emas).
+      ["/admin", "/dashboard"],
     ];
     return moved.flatMap(([from, to]) => [
       { source: from, destination: to, permanent: true },

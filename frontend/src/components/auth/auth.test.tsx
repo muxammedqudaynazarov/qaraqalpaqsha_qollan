@@ -49,9 +49,9 @@ describe("OAuthButtons", () => {
   });
 
   it("passes the admin page to return to after signing in", () => {
-    render(<OAuthButtons apiUrl="https://api.qollan.uz" providers={["google"]} next="/admin/suggest/articles/12" />);
+    render(<OAuthButtons apiUrl="https://api.qollan.uz" providers={["google"]} next="/dashboard/suggest/articles/12" />);
     expect(screen.getByRole("link", { name: t.auth.withGoogle }).getAttribute("href"))
-      .toBe("https://api.qollan.uz/auth/google/redirect?next=%2Fadmin%2Fsuggest%2Farticles%2F12");
+      .toBe("https://api.qollan.uz/auth/google/redirect?next=%2Fdashboard%2Fsuggest%2Farticles%2F12");
   });
 
   it("links only the enabled providers to the API redirect", () => {

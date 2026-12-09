@@ -91,7 +91,7 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
       } else {
         const res = await client.post<One<ContentItem>>(`/content/${type}`, payload);
         queryClient.invalidateQueries({ queryKey: ["content", type] });
-        router.replace(`/admin/content/${type}/${res.data.id}`);
+        router.replace(`/dashboard/content/${type}/${res.data.id}`);
       }
     });
   };
@@ -104,7 +104,7 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
   const remove = () => run(async () => {
     await client.del(`/content/${type}/${current!.id}`);
     queryClient.invalidateQueries({ queryKey: ["content", type] });
-    router.replace(`/admin/content/${type}`);
+    router.replace(`/dashboard/content/${type}`);
   });
 
   const restore = (revisionId: number) => run(async () => {
@@ -148,7 +148,7 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
       {canEdit && (
         <div className="sticky bottom-0 -mx-1 flex gap-3 border-t border-line bg-white/95 px-1 py-3">
           <button type="submit" className={btn.primary} disabled={busy}>{t.admin.save}</button>
-          <button type="button" className={btn.secondary} onClick={() => router.push(`/admin/content/${type}`)}>{t.admin.cancel}</button>
+          <button type="button" className={btn.secondary} onClick={() => router.push(`/dashboard/content/${type}`)}>{t.admin.cancel}</button>
         </div>
       )}
 

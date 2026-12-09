@@ -24,7 +24,7 @@ export default function PasswordPage() {
     try {
       await client.put("/me/password", form);
       await queryClient.invalidateQueries({ queryKey: ["me"] });
-      router.replace("/admin");
+      router.replace("/dashboard");
     } catch (e) {
       setError(e instanceof AdminApiError ? e : new AdminApiError(0, t.auth.generic));
     }

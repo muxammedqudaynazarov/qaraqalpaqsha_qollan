@@ -27,7 +27,7 @@ export default function EditContentPage() {
 
   return (
     <section>
-      <p className="mb-2 text-sm"><Link href={`/admin/content/${type}`}>← {CONTENT_TYPES[type].label}</Link></p>
+      <p className="mb-2 text-sm"><Link href={`/dashboard/content/${type}`}>← {CONTENT_TYPES[type].label}</Link></p>
       <ContentForm key={item.data.id} type={type} item={item.data} />
     </section>
   );

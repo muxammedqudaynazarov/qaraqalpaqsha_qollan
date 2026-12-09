@@ -85,7 +85,7 @@ describe("SuggestionsList", () => {
     renderWith(client, <SuggestionsList />);
 
     const link = await screen.findByRole("link", { name: "fetch() tiykarları" });
-    expect(link.getAttribute("href")).toBe("/admin/suggestions/7");
+    expect(link.getAttribute("href")).toBe("/dashboard/suggestions/7");
     const row = link.closest("tr")!;
     expect(within(row).getByText("Gúlnar")).toBeTruthy();
   });

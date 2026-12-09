@@ -5,21 +5,21 @@ const hrefs = (role: "admin" | "editor" | "volunteer") => adminNav(role).flatMap
 
 describe("admin navigation", () => {
   it("hides users and settings from non-admins", () => {
-    expect(hrefs("volunteer")).not.toContain("/admin/users");
-    expect(hrefs("volunteer")).not.toContain("/admin/settings");
-    expect(hrefs("editor")).not.toContain("/admin/users");
-    expect(hrefs("admin")).toEqual(expect.arrayContaining(["/admin/users", "/admin/settings"]));
+    expect(hrefs("volunteer")).not.toContain("/dashboard/users");
+    expect(hrefs("volunteer")).not.toContain("/dashboard/settings");
+    expect(hrefs("editor")).not.toContain("/dashboard/users");
+    expect(hrefs("admin")).toEqual(expect.arrayContaining(["/dashboard/users", "/dashboard/settings"]));
   });
 
   it("shows the review queue and structure only to reviewers", () => {
-    expect(hrefs("volunteer")).not.toContain("/admin/review");
-    expect(hrefs("volunteer")).not.toContain("/admin/structure/languages");
-    expect(hrefs("editor")).toEqual(expect.arrayContaining(["/admin/review", "/admin/structure/languages"]));
+    expect(hrefs("volunteer")).not.toContain("/dashboard/review");
+    expect(hrefs("volunteer")).not.toContain("/dashboard/structure/languages");
+    expect(hrefs("editor")).toEqual(expect.arrayContaining(["/dashboard/review", "/dashboard/structure/languages"]));
   });
 
   it("gives everyone content, media, authors and profile", () => {
     expect(hrefs("volunteer")).toEqual(expect.arrayContaining([
-      "/admin", "/admin/suggestions", "/admin/content/articles", "/admin/content/lessons", "/admin/media", "/admin/authors", "/admin/profile",
+      "/dashboard", "/dashboard/suggestions", "/dashboard/content/articles", "/dashboard/content/lessons", "/dashboard/media", "/dashboard/authors", "/dashboard/profile",
     ]));
   });
 });

@@ -22,9 +22,9 @@ export default function DashboardPage() {
         <>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label={t.admin.dashboard.myDrafts} value={d.my_drafts} />
-            {isReviewer(me.data) && <Stat label={t.admin.dashboard.inReview} value={reviewQueue} href="/admin/review" />}
+            {isReviewer(me.data) && <Stat label={t.admin.dashboard.inReview} value={reviewQueue} href="/dashboard/review" />}
             <Stat label={t.admin.dashboard.published} value={Object.values(d.published).reduce((a, b) => a + b, 0)} />
-            {(d.pending_suggestions > 0 || isReviewer(me.data)) && <Stat label={t.admin.dashboard.pendingSuggestions} value={d.pending_suggestions} href="/admin/suggestions" />}
+            {(d.pending_suggestions > 0 || isReviewer(me.data)) && <Stat label={t.admin.dashboard.pendingSuggestions} value={d.pending_suggestions} href="/dashboard/suggestions" />}
           </div>
           <h2 className="mt-10 text-lg font-bold">{t.admin.dashboard.byType}</h2>
           <table className="mt-3 w-full max-w-xl text-sm">
@@ -32,7 +32,7 @@ export default function DashboardPage() {
             <tbody>
               {(Object.keys(CONTENT_TYPES) as ContentTypeKey[]).map((key) => (
                 <tr key={key} className="border-t border-line">
-                  <td className="py-2"><Link href={`/admin/content/${key}`}>{CONTENT_TYPES[key].label}</Link></td>
+                  <td className="py-2"><Link href={`/dashboard/content/${key}`}>{CONTENT_TYPES[key].label}</Link></td>
                   <td>{d.in_review[key] ?? 0}</td>
                   <td>{d.published[key] ?? 0}</td>
                 </tr>

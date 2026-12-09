@@ -16,8 +16,8 @@ use Throwable;
 /** `api.qollan.uz/auth/{provider}/…` — `web` middleware'da, sessiya umumiy cookie'da (spec 11). */
 class OAuthController extends Controller
 {
-    /** Kirgandan keyin qaytiladigan admin sahifasi (masalan, taklif formasi); faqat `/admin…` yo'llari. */
-    private const NEXT_PATTERN = '#^/admin(/[A-Za-z0-9_-]+)*$#';
+    /** Kirgandan keyin qaytiladigan panel sahifasi (masalan, taklif formasi); faqat `/dashboard…` yo'llari. */
+    private const NEXT_PATTERN = '#^/dashboard(/[A-Za-z0-9_-]+)*$#';
 
     public function redirect(Request $request, string $provider): SymfonyRedirect
     {
@@ -54,7 +54,7 @@ class OAuthController extends Controller
         Auth::guard('web')->login($user, remember: true);
         $request->session()->regenerate();
 
-        return $this->toFrontend(is_string($next) && preg_match(self::NEXT_PATTERN, $next) ? $next : '/admin');
+        return $this->toFrontend(is_string($next) && preg_match(self::NEXT_PATTERN, $next) ? $next : '/dashboard');
     }
 
     private function ensureEnabled(string $provider): void
