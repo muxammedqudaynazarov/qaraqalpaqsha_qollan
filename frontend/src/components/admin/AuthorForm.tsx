@@ -1,5 +1,8 @@
 "use client";
 
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
 import { useState } from "react";
 import { AuthorAvatar } from "@/components/AuthorAvatar";
 import { AdminApiError } from "@/lib/admin/client";
@@ -7,7 +10,7 @@ import type { AuthorItem } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
 import { followSlug } from "@/lib/slug";
 import { MediaPicker } from "./editor/MediaPicker";
-import { btn, inputClass, Labeled, Notice, textareaClass } from "./ui";
+import { Notice } from "./ui";
 
 const a = t.admin.authorsPage;
 const LINKS = ["website", "github", "telegram"] as const;
@@ -46,38 +49,40 @@ export function AuthorForm({ author, withSlug, onSubmit, onCancel }: {
   }
 
   return (
-    <form onSubmit={submit} className="flex max-w-2xl flex-col gap-4" noValidate>
+    <Stack component="form" onSubmit={submit} spacing={2.5} noValidate sx={{ maxWidth: 680 }}>
       {error && !error.errors && <Notice kind="error">{error.message}</Notice>}
       {saved && <Notice kind="success">{t.admin.saved}</Notice>}
-      <div className="flex items-center gap-4">
+      <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
         <AuthorAvatar name={values.name || "?"} url={avatarUrl} size={64} />
-        <button type="button" className={btn.secondary} onClick={() => setPicking(true)}>{a.avatar}</button>
-        {values.avatar_media_id && <button type="button" className={btn.small} onClick={() => { setValues({ ...values, avatar_media_id: null }); setAvatarUrl(author?.avatar_media_id ? null : author?.avatar_url ?? null); }}>{t.admin.media.remove}</button>}
-      </div>
-      <Labeled label={`${a.name} *`} htmlFor="author-name" error={error?.field("name")}>
-        <input id="author-name" value={values.name} className={inputClass} onChange={(e) => {
+        <Button variant="outlined" onClick={() => setPicking(true)}>{a.avatar}</Button>
+        {values.avatar_media_id && (
+          <Button color="inherit" onClick={() => { setValues({ ...values, avatar_media_id: null }); setAvatarUrl(author?.avatar_media_id ? null : author?.avatar_url ?? null); }}>
+            {t.admin.media.remove}
+          </Button>
+        )}
+      </Stack>
+      <TextField id="author-name" label={a.name} required value={values.name} error={!!error?.field("name")} helperText={error?.field("name")}
+        onChange={(e) => {
           const name = e.target.value;
           setValues({ ...values, name, slug: author === null && withSlug ? followSlug(values.name, values.slug ?? "", name) : values.slug });
         }} />
-      </Labeled>
       {withSlug && (
-        <Labeled label={t.admin.fields.slug} htmlFor="author-slug" error={error?.field("slug")} hint={t.admin.fields.slugHint}>
-          <input id="author-slug" value={values.slug ?? ""} onChange={(e) => setValues({ ...values, slug: e.target.value })} className={`${inputClass} max-w-md font-mono text-sm`} />
-        </Labeled>
+        <TextField id="author-slug" label={t.admin.fields.slug} value={values.slug ?? ""} onChange={(e) => setValues({ ...values, slug: e.target.value })}
+          error={!!error?.field("slug")} helperText={error?.field("slug") ?? t.admin.fields.slugHint}
+          slotProps={{ htmlInput: { style: { fontFamily: "var(--font-mono)" } } }} />
       )}
-      <Labeled label={a.bio} htmlFor="author-bio" error={error?.field("bio")}>
-        <textarea id="author-bio" rows={3} value={values.bio} onChange={(e) => setValues({ ...values, bio: e.target.value })} className={textareaClass} />
-      </Labeled>
+      <TextField id="author-bio" label={a.bio} multiline minRows={3} value={values.bio} onChange={(e) => setValues({ ...values, bio: e.target.value })}
+        error={!!error?.field("bio")} helperText={error?.field("bio")} />
       {LINKS.map((key) => (
-        <Labeled key={key} label={a.links[key]} htmlFor={`author-${key}`} error={error?.field(`links.${key}`)}>
-          <input id={`author-${key}`} type="url" placeholder="https://" value={values.links[key] ?? ""} onChange={(e) => setValues({ ...values, links: { ...values.links, [key]: e.target.value } })} className={inputClass} />
-        </Labeled>
+        <TextField key={key} id={`author-${key}`} label={a.links[key]} type="url" placeholder="https://" value={values.links[key] ?? ""}
+          onChange={(e) => setValues({ ...values, links: { ...values.links, [key]: e.target.value } })}
+          error={!!error?.field(`links.${key}`)} helperText={error?.field(`links.${key}`)} />
       ))}
-      <div className="flex gap-3">
-        <button type="submit" className={btn.primary}>{t.admin.save}</button>
-        {onCancel && <button type="button" className={btn.secondary} onClick={onCancel}>{t.admin.cancel}</button>}
-      </div>
+      <Stack direction="row" spacing={1.5}>
+        <Button type="submit" variant="contained">{t.admin.save}</Button>
+        {onCancel && <Button variant="outlined" color="inherit" onClick={onCancel}>{t.admin.cancel}</Button>}
+      </Stack>
       {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(m) => { setValues({ ...values, avatar_media_id: m.id }); setAvatarUrl(m.url); setPicking(false); }} />}
-    </form>
+    </Stack>
   );
 }

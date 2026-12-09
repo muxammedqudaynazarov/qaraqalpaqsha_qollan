@@ -74,4 +74,18 @@ class AuthController extends Controller
 
         return response()->noContent();
     }
+
+    /** Ulangan xizmat hisobini uzish; kamida bitta kirish usuli (parol yoki boshqa xizmat) qolishi shart. */
+    public function unlinkAccount(Request $request, string $provider): Response
+    {
+        $user = $request->user();
+        $account = $user->socialAccounts()->where('provider', $provider)->firstOrFail();
+        $others = $user->socialAccounts()->where('provider', '!=', $provider)->count();
+        if ($user->password === null && $others === 0) {
+            throw ValidationException::withMessages(['provider' => 'Keminde bir kiriw usılı qalıwı kerek: aldın parol ornatıń yamasa basqa xızmetti ulań.']);
+        }
+        $account->delete();
+
+        return response()->noContent();
+    }
 }

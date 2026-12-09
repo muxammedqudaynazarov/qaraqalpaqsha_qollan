@@ -24,6 +24,9 @@ class OAuthController extends Controller
         $this->ensureEnabled($provider);
         $next = (string) $request->query('next', '');
         $request->session()->put('oauth_next', preg_match(self::NEXT_PATTERN, $next) ? $next : null);
+        // Profil → "Ulaw": kirgan foydalanuvchiga shu xizmat hisobini qo'shish (yangi kirish emas).
+        $linking = $request->boolean('link') ? Auth::guard('web')->id() : null;
+        $request->session()->put('oauth_link', $linking);
 
         return Socialite::driver($provider)->redirect();
     }
@@ -38,6 +41,18 @@ class OAuthController extends Controller
             report($e);
 
             return $this->toFrontend('/login?error=oauth');
+        }
+
+        $linkTo = $request->session()->pull('oauth_link');
+        $current = Auth::guard('web')->user();
+        if ($linkTo !== null && $current !== null && (int) $current->id === (int) $linkTo) {
+            try {
+                $login->link($current, $provider, $remote);
+            } catch (SocialLoginException $e) {
+                return $this->toFrontend('/dashboard/profile?link_error='.$e->reason);
+            }
+
+            return $this->toFrontend('/dashboard/profile?linked='.$provider);
         }
 
         try {

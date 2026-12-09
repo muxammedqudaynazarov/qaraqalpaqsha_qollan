@@ -33,6 +33,22 @@ class SocialLogin
         return $user;
     }
 
+    /**
+     * Kirgan foydalanuvchiga xizmat hisobini ulaydi (profil → "Ulaw"). Hisob boshqa foydalanuvchiniki bo'lsa — rad.
+     * Shu xizmatdan boshqa hisob ulangan bo'lsa, yangisiga almashtiriladi.
+     */
+    public function link(User $user, string $provider, ProviderUser $remote): void
+    {
+        $id = (string) $remote->getId();
+        $owner = SocialAccount::where('provider', $provider)->where('provider_user_id', $id)->value('user_id');
+        if ($owner !== null && (int) $owner !== (int) $user->id) {
+            throw new SocialLoginException('taken');
+        }
+
+        $user->socialAccounts()->updateOrCreate(['provider' => $provider], ['provider_user_id' => $id]);
+        $this->fillAvatar($user, $remote->getAvatar());
+    }
+
     private function byEmail(string $provider, ProviderUser $remote): ?User
     {
         $email = $this->email($remote);

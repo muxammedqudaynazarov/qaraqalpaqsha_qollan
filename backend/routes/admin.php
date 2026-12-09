@@ -16,6 +16,8 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::get('me', [Admin\AuthController::class, 'me'])->name('me');
         Route::put('me/password', [Admin\AuthController::class, 'changePassword'])->name('me.password');
+        Route::delete('me/accounts/{provider}', [Admin\AuthController::class, 'unlinkAccount'])
+            ->whereIn('provider', Admin\RegisterController::PROVIDERS)->name('me.accounts.unlink');
         Route::get('me/author', [Admin\AuthorController::class, 'me'])->name('me.author');
         Route::put('me/author', [Admin\AuthorController::class, 'updateMe'])->name('me.author.update');
 
