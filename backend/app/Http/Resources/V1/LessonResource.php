@@ -3,6 +3,7 @@
 namespace App\Http\Resources\V1;
 
 use App\Models\Lesson;
+use App\Support\Contributors;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -24,6 +25,7 @@ class LessonResource extends JsonResource
             'position' => $this->position,
             'title' => $this->title,
             'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),
+            'contributors' => $this->whenLoaded('contributions', fn () => Contributors::present($this->contributions)),
             'summary' => $this->summary,
             'body_html' => $this->body_html,
             'published_at' => $this->published_at?->toIso8601String(),

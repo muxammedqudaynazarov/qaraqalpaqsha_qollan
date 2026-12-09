@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ContentType;
 use App\Models\Author;
+use App\Models\Contribution;
 use App\Models\EditSuggestion;
 use App\Models\Media;
 use App\Models\Revision;
@@ -80,6 +81,7 @@ class AccountMerger
             EditSuggestion::where('user_id', $from->id)->update(['user_id' => $into->id]);
             EditSuggestion::where('reviewer_id', $from->id)->update(['reviewer_id' => $into->id]);
             Revision::where('user_id', $from->id)->update(['user_id' => $into->id]);
+            Contribution::where('user_id', $from->id)->update(['user_id' => $into->id]);
             Media::where('uploaded_by', $from->id)->update(['uploaded_by' => $into->id]);
 
             $fromAuthor = Author::where('user_id', $from->id)->first();

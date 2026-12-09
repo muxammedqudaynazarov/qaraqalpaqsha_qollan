@@ -3,6 +3,7 @@
 namespace App\Http\Resources\V1;
 
 use App\Models\ReferenceEntry;
+use App\Support\Contributors;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -23,6 +24,7 @@ class ReferenceEntryResource extends JsonResource
             'slug' => $this->slug,
             'title' => $this->title,
             'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),
+            'contributors' => $this->whenLoaded('contributions', fn () => Contributors::present($this->contributions)),
             'summary' => $this->summary,
             'syntax' => $this->syntax,
             'body_html' => $this->body_html,

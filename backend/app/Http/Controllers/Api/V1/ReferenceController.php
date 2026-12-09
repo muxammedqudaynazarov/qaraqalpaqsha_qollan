@@ -65,7 +65,7 @@ class ReferenceController extends Controller
         abort_if($index === false, 404);
 
         $model = PublicContent::referenceEntries()->whereKey($ordered[$index]->id)
-            ->with(['group', 'language', 'parent', 'authors.avatarMedia', 'related' => fn ($q) => $q->published()])
+            ->with(['group', 'language', 'parent', 'authors.avatarMedia', 'contributions.user.author', 'related' => fn ($q) => $q->published()])
             ->when($withAttributes, fn (Builder $q) => $q->with(['children' => fn ($c) => $c->published()]))
             ->firstOrFail();
 

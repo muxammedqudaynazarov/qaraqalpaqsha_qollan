@@ -27,7 +27,7 @@ class ArticleController extends Controller
     public function show(string $slug): ArticleResource
     {
         return new ArticleResource(
-            PublicContent::articles()->with(['languages', 'cover', 'authors.avatarMedia'])->where('slug', $slug)->firstOrFail()
+            PublicContent::articles()->with(['languages', 'cover', 'authors.avatarMedia', 'contributions.user.author'])->where('slug', $slug)->firstOrFail()
         );
     }
 }

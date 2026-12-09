@@ -31,6 +31,6 @@ class TaskController extends Controller
 
     public function show(string $slug): TaskResource
     {
-        return new TaskResource(PublicContent::tasks()->with(['language', 'authors.avatarMedia'])->where('slug', $slug)->firstOrFail());
+        return new TaskResource(PublicContent::tasks()->with(['language', 'authors.avatarMedia', 'contributions.user.author'])->where('slug', $slug)->firstOrFail());
     }
 }

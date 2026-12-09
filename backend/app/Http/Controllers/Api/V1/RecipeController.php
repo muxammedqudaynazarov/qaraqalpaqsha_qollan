@@ -26,6 +26,6 @@ class RecipeController extends Controller
 
     public function show(string $slug): RecipeResource
     {
-        return new RecipeResource(PublicContent::recipes()->with(['language', 'authors.avatarMedia'])->where('slug', $slug)->firstOrFail());
+        return new RecipeResource(PublicContent::recipes()->with(['language', 'authors.avatarMedia', 'contributions.user.author'])->where('slug', $slug)->firstOrFail());
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Resources\V1;
 
 use App\Models\Task;
+use App\Support\Contributors;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,6 +19,7 @@ class TaskResource extends JsonResource
             'slug' => $this->slug,
             'title' => $this->title,
             'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),
+            'contributors' => $this->whenLoaded('contributions', fn () => Contributors::present($this->contributions)),
             'difficulty' => $this->difficulty?->value,
             'language' => LanguageResource::ref($this->language),
             'body_html' => $this->when($detail, fn () => $this->body_html),

@@ -3,6 +3,7 @@
 namespace App\Http\Resources\V1;
 
 use App\Models\Article;
+use App\Support\Contributors;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,6 +17,7 @@ class ArticleResource extends JsonResource
             'slug' => $this->slug,
             'title' => $this->title,
             'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),
+            'contributors' => $this->whenLoaded('contributions', fn () => Contributors::present($this->contributions)),
             'excerpt' => $this->excerpt,
             'published_at' => $this->published_at?->toIso8601String(),
             'cover_url' => $this->cover?->url(),

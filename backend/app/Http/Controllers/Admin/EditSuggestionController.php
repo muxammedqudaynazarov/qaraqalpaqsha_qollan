@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\EditSuggestionResource;
 use App\Models\EditSuggestion;
 use App\Support\ContentSanitizer;
+use App\Support\Contributors;
 use App\Support\DailyLimits;
 use App\Support\PublicContent;
 use Illuminate\Database\Eloquent\Builder;
@@ -121,6 +122,13 @@ class EditSuggestionController extends Controller
         $type = ContentType::fromModel($target);
 
         DB::transaction(function () use ($request, $suggestion, $target, $type) {
+            // Kim, qaysi qismni o'zgartirdi — sahifada [1], [2] bo'lib ko'rinadi.
+            $target->contributions()->create([
+                'user_id' => $suggestion->user_id,
+                'name' => $suggestion->user?->author?->name ?? $suggestion->user?->name ?? '—',
+                'edit_suggestion_id' => $suggestion->id,
+                'parts' => Contributors::parts($target, $suggestion->payload),
+            ]);
             foreach ($suggestion->payload as $field => $value) {
                 $target->{$field} = in_array($field, $type->htmlFields(), true) && $value !== null ? ContentSanitizer::clean($value) : $value;
             }
