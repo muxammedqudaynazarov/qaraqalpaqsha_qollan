@@ -105,7 +105,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </AppBar>
 
       <Box component="nav" aria-label={t.admin.title} sx={{ width: { md: DRAWER }, flexShrink: { md: 0 } }}>
-        <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }}
+        <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)}
           sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { width: DRAWER, bgcolor: PANEL.sidebar, border: 0 } }}>
           {nav}
         </Drawer>

@@ -1,15 +1,39 @@
 "use client";
 
+import AddOutlined from "@mui/icons-material/AddOutlined";
+import CallMergeOutlined from "@mui/icons-material/CallMergeOutlined";
+import DeleteOutlineOutlined from "@mui/icons-material/DeleteOutlineOutlined";
+import EditOutlined from "@mui/icons-material/EditOutlined";
+import OpenInNewOutlined from "@mui/icons-material/OpenInNewOutlined";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import Link from "@mui/material/Link";
+import Stack from "@mui/material/Stack";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import TextField from "@mui/material/TextField";
+import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AuthorAvatar } from "@/components/AuthorAvatar";
 import { useAdmin } from "@/components/admin/AdminProviders";
 import { AuthorForm, type AuthorValues } from "@/components/admin/AuthorForm";
-import { btn, inputClass, Notice, Pager } from "@/components/admin/ui";
+import { MergeDialog } from "@/components/admin/MergeDialog";
+import { Notice, PageHeader, Pager } from "@/components/admin/ui";
 import { AdminApiError } from "@/lib/admin/client";
-import { isReviewer, useMe } from "@/lib/admin/hooks";
-import { useAuthorsSearch } from "@/lib/admin/queries";
-import type { AuthorItem } from "@/lib/admin/types";
+import { isApprover, isReviewer, useMe } from "@/lib/admin/hooks";
+import { query, useAuthorsSearch } from "@/lib/admin/queries";
+import type { AuthorItem, One, Page } from "@/lib/admin/types";
+import { displayName } from "@/lib/display";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 
@@ -22,9 +46,11 @@ export default function AuthorsPage() {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<AuthorItem | "new" | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [merging, setMerging] = useState<AuthorItem | null>(null);
+  const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
   const authors = useAuthorsSearch(q, page, 30);
   const reviewer = isReviewer(me.data);
+  const admin = isApprover(me.data);
   const canEdit = (author: AuthorItem) => reviewer || author.user_id === me.data?.id;
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["authors"] });
@@ -37,48 +63,89 @@ export default function AuthorsPage() {
   }
 
   async function remove(author: AuthorItem) {
-    setError(null);
+    setMessage(null);
     try {
       await client.del(`/authors/${author.id}`);
       await refresh();
     } catch (e) {
-      setError(e instanceof AdminApiError ? e.message : t.auth.generic);
+      setMessage({ kind: "error", text: e instanceof AdminApiError ? e.message : t.auth.generic });
     }
   }
+
+  const searchAuthors = (term: string) => client.get<Page<AuthorItem>>(`/authors${query({ q: term, per_page: 10 })}`)
+    .then((r) => r.data.map((x) => ({ id: x.id, label: displayName(x.name), secondary: x.user_id ? a.linked : a.external })));
 
   if (editing) {
     return (
       <section>
-        <h1 className="mb-5 text-2xl font-extrabold">{editing === "new" ? `${a.title}: ${t.admin.create}` : editing.name}</h1>
-        <AuthorForm author={editing === "new" ? null : editing} withSlug={reviewer} onSubmit={save} onCancel={() => setEditing(null)} />
+        <PageHeader title={editing === "new" ? `${a.title}: ${t.admin.create}` : displayName(editing.name)} />
+        <Card><CardContent>
+          <AuthorForm author={editing === "new" ? null : editing} withSlug={reviewer} onSubmit={save} onCancel={() => setEditing(null)} />
+        </CardContent></Card>
       </section>
     );
   }
 
   return (
     <section>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold">{a.title}</h1>
-        {reviewer && <button type="button" className={btn.primary} onClick={() => setEditing("new")}>{t.admin.create}</button>}
-      </div>
-      <p className="mt-1 text-muted">{a.lead}</p>
-      <input aria-label={t.admin.search} placeholder={t.admin.search} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className={`${inputClass} mt-5 max-w-xs`} />
-      {error && <div className="mt-4"><Notice kind="error">{error}</Notice></div>}
-      <ul className="mt-5 flex flex-col">
-        {authors.data?.data.map((author) => (
-          <li key={author.id} className="flex flex-wrap items-center gap-3 border-t border-line py-3 text-sm">
-            <AuthorAvatar name={author.name} url={author.avatar_url} size={36} />
-            <span className="min-w-0 flex-1">
-              <a href={paths.author(author.slug)} target="_blank" rel="noopener noreferrer" className="font-semibold">{author.name}</a>
-              <span className="ml-2 text-xs text-subtle">{author.user_id ? a.linked : a.external}</span>
-              {author.bio && <span className="block truncate text-muted">{author.bio}</span>}
-            </span>
-            {canEdit(author) && <button type="button" className={btn.small} onClick={() => setEditing(author)}>{t.admin.edit}</button>}
-            {reviewer && !author.user_id && <button type="button" className={btn.small} onClick={() => window.confirm(t.admin.confirmDelete) && remove(author)}>{t.admin.delete}</button>}
-          </li>
-        ))}
-      </ul>
-      <Pager meta={authors.data?.meta} onPage={setPage} />
+      <PageHeader title={a.title} lead={a.lead}
+        actions={reviewer && <Button variant="contained" startIcon={<AddOutlined />} onClick={() => setEditing("new")}>{t.admin.create}</Button>} />
+      <Card>
+        <Box sx={{ p: 2 }}>
+          <TextField label={t.admin.search} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} sx={{ maxWidth: 320 }} />
+        </Box>
+        {message && <Box sx={{ px: 2, pb: 2 }}><Notice kind={message.kind}>{message.text}</Notice></Box>}
+        <TableContainer>
+          <Table size="small">
+            <TableHead>
+              <TableRow><TableCell>{a.name}</TableCell><TableCell>{a.kind}</TableCell><TableCell align="right">{t.admin.actions}</TableCell></TableRow>
+            </TableHead>
+            <TableBody>
+              {authors.data?.data.map((author) => (
+                <TableRow key={author.id} hover>
+                  <TableCell>
+                    <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
+                      <AuthorAvatar name={author.name} url={author.avatar_url} size={36} />
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>{displayName(author.name)}</Typography>
+                        {author.bio && <Typography variant="caption" color="text.secondary" noWrap component="p" sx={{ maxWidth: 420 }}>{author.bio}</Typography>}
+                      </Box>
+                    </Stack>
+                  </TableCell>
+                  <TableCell>
+                    <Chip size="small" variant="outlined" color={author.user_id ? "primary" : "default"} label={author.user_id ? a.linked : a.external} />
+                  </TableCell>
+                  <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                    <Tooltip title={a.openOnSite}>
+                      <IconButton component={Link} href={paths.author(author.slug)} target="_blank" rel="noopener noreferrer" aria-label={a.openOnSite}>
+                        <OpenInNewOutlined fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                    {canEdit(author) && <Tooltip title={t.admin.edit}><IconButton aria-label={`${t.admin.edit}: ${author.name}`} onClick={() => setEditing(author)}><EditOutlined fontSize="small" /></IconButton></Tooltip>}
+                    {admin && <Tooltip title={t.admin.merge.action}><IconButton aria-label={`${t.admin.merge.action}: ${author.name}`} onClick={() => setMerging(author)}><CallMergeOutlined fontSize="small" /></IconButton></Tooltip>}
+                    {reviewer && !author.user_id && (
+                      <Tooltip title={t.admin.delete}>
+                        <IconButton aria-label={`${t.admin.delete}: ${author.name}`} onClick={() => window.confirm(t.admin.confirmDelete) && remove(author)}><DeleteOutlineOutlined fontSize="small" /></IconButton>
+                      </Tooltip>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <Box sx={{ pb: 2 }}><Pager meta={authors.data?.meta} onPage={setPage} /></Box>
+      </Card>
+
+      {merging && (
+        <MergeDialog title={t.admin.merge.authorTitle(displayName(merging.name))} lead={t.admin.merge.authorLead} targetLabel={t.admin.merge.targetAuthor}
+          sourceId={merging.id} search={searchAuthors} onClose={() => setMerging(null)}
+          onConfirm={async (into) => {
+            const res = await client.post<One<AuthorItem>>(`/authors/${merging.id}/merge`, { into });
+            setMessage({ kind: "success", text: t.admin.merge.done(displayName(res.data.name)) });
+            await refresh();
+          }} />
+      )}
     </section>
   );
 }

@@ -1,19 +1,44 @@
 "use client";
 
+import BlockOutlined from "@mui/icons-material/BlockOutlined";
+import CallMergeOutlined from "@mui/icons-material/CallMergeOutlined";
+import LockOpenOutlined from "@mui/icons-material/LockOpenOutlined";
+import LockResetOutlined from "@mui/icons-material/LockResetOutlined";
+import Avatar from "@mui/material/Avatar";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import MenuItem from "@mui/material/MenuItem";
+import Stack from "@mui/material/Stack";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import TextField from "@mui/material/TextField";
+import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminApiError } from "@/lib/admin/client";
 import { useMe } from "@/lib/admin/hooks";
 import { query } from "@/lib/admin/queries";
 import type { One, Page, Role, Staff } from "@/lib/admin/types";
+import { initials } from "@/lib/display";
 import { t } from "@/lib/i18n/kaa";
 import { useAdmin } from "./AdminProviders";
-import { btn, inputClass, Notice, Pager } from "./ui";
+import { MergeDialog } from "./MergeDialog";
+import { Notice, PageHeader, Pager } from "./ui";
 
 const u = t.admin.users;
 const ROLES: Role[] = ["volunteer", "editor", "admin"];
+const PROVIDER = t.admin.profile.providerNames;
 
-/** Foydalanuvchilar (faqat admin): qidiruv, rol, bloklash, parolni tiklash, yangi hisob. */
+/** Foydalanuvchilar (faqat admin): qidiruv, rol, bloklash, parolni tiklash, birlashtirish, yangi hisob. */
 export function UsersTable() {
   const { client } = useAdmin();
   const me = useMe();
@@ -21,6 +46,7 @@ export function UsersTable() {
   const [filters, setFilters] = useState({ q: "", role: "", active: "", page: 1 });
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
   const [creating, setCreating] = useState({ name: "", email: "", role: "volunteer" as Role });
+  const [merging, setMerging] = useState<Staff | null>(null);
   const set = (patch: Partial<typeof filters>) => setFilters((f) => ({ ...f, page: 1, ...patch }));
 
   const users = useQuery({
@@ -57,67 +83,111 @@ export function UsersTable() {
     });
   };
 
+  const searchUsers = (q: string) => client.get<Page<Staff>>(`/users${query({ q, per_page: 10 })}`)
+    .then((r) => r.data.map((x) => ({ id: x.id, label: x.name, secondary: x.email })));
+
   return (
     <section>
-      <h1 className="text-2xl font-extrabold">{u.title}</h1>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <input aria-label={t.admin.search} placeholder={t.admin.search} value={filters.q} onChange={(e) => set({ q: e.target.value })} className={`${inputClass} max-w-xs`} />
-        <select aria-label={u.role} value={filters.role} onChange={(e) => set({ role: e.target.value })} className={`${inputClass} max-w-48`}>
-          <option value="">{u.allRoles}</option>
-          {ROLES.map((r) => <option key={r} value={r}>{t.admin.roles[r]}</option>)}
-        </select>
-        <select aria-label={u.status} value={filters.active} onChange={(e) => set({ active: e.target.value })} className={`${inputClass} max-w-48`}>
-          <option value="">{u.allStatuses}</option>
-          <option value="1">{u.active}</option>
-          <option value="0">{u.banned}</option>
-        </select>
-      </div>
-      {message && <div className="mt-4"><Notice kind={message.kind}>{message.text}</Notice></div>}
-      <div className="mt-5 overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead>
-            <tr className="text-left text-subtle">
-              <th className="py-2 pr-3">{u.name}</th><th className="pr-3">{u.email}</th><th className="pr-3">{u.role}</th>
-              <th className="pr-3">{u.status}</th><th className="pr-3">{u.providers}</th><th>{t.admin.actions}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.data?.data.map((user) => {
-              const self = user.id === me.data?.id;
-              return (
-                <tr key={user.id} className="border-t border-line">
-                  <td className="py-2.5 pr-3 font-medium">{user.name}</td>
-                  <td className="pr-3 text-muted">{user.email}</td>
-                  <td className="pr-3">
-                    <select aria-label={`${u.role}: ${user.name}`} value={user.role} disabled={self} onChange={(e) => update(user, { role: e.target.value as Role })} className="h-8 rounded-md border border-line bg-white px-2">
-                      {ROLES.map((r) => <option key={r} value={r}>{t.admin.roles[r]}</option>)}
-                    </select>
-                  </td>
-                  <td className="pr-3">{user.is_active ? u.active : <b className="text-[#8a3a33]">{u.banned}</b>}</td>
-                  <td className="pr-3 text-muted">{[user.has_password ? "email" : null, ...user.providers].filter(Boolean).join(", ")}</td>
-                  <td className="flex flex-wrap gap-2 py-2">
-                    {!self && (user.is_active
-                      ? <button type="button" className={btn.small} onClick={() => update(user, { is_active: false })}>{u.ban}</button>
-                      : <button type="button" className={btn.small} onClick={() => update(user, { is_active: true })}>{u.unban}</button>)}
-                    <button type="button" className={btn.small} onClick={() => window.confirm(`${u.resetPassword}?`) && reset(user)}>{u.resetPassword}</button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <Pager meta={users.data?.meta} onPage={(page) => setFilters((f) => ({ ...f, page }))} />
+      <PageHeader title={u.title} lead={u.lead} />
+      <Card>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ p: 2 }}>
+          <TextField label={t.admin.search} value={filters.q} onChange={(e) => set({ q: e.target.value })} sx={{ maxWidth: { sm: 280 } }} />
+          <TextField select label={u.role} value={filters.role} onChange={(e) => set({ role: e.target.value })} sx={{ maxWidth: { sm: 200 } }}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}>
+            <option value="">{u.allRoles}</option>
+            {ROLES.map((r) => <option key={r} value={r}>{t.admin.roles[r]}</option>)}
+          </TextField>
+          <TextField select label={u.status} value={filters.active} onChange={(e) => set({ active: e.target.value })} sx={{ maxWidth: { sm: 200 } }}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}>
+            <option value="">{u.allStatuses}</option>
+            <option value="1">{u.active}</option>
+            <option value="0">{u.banned}</option>
+          </TextField>
+        </Stack>
+        {message && <Box sx={{ px: 2, pb: 2 }}><Notice kind={message.kind}>{message.text}</Notice></Box>}
+        <TableContainer>
+          <Table size="small" sx={{ minWidth: 820 }}>
+            <TableHead>
+              <TableRow>
+                <TableCell>{u.name}</TableCell><TableCell>{u.role}</TableCell><TableCell>{u.status}</TableCell>
+                <TableCell>{u.providers}</TableCell><TableCell align="right">{t.admin.actions}</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {users.data?.data.map((user) => {
+                const self = user.id === me.data?.id;
+                return (
+                  <TableRow key={user.id} hover>
+                    <TableCell>
+                      <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+                        <Avatar sx={{ width: 34, height: 34, fontSize: 13, bgcolor: "primary.light", color: "#fff" }}>{initials(user.name)}</Avatar>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="body2" sx={{ fontWeight: 600 }}>{user.name}</Typography>
+                          <Typography variant="caption" color="text.secondary">{user.email}</Typography>
+                        </Box>
+                      </Stack>
+                    </TableCell>
+                    <TableCell>
+                      <TextField select value={user.role} disabled={self} onChange={(e) => update(user, { role: e.target.value as Role })}
+                        slotProps={{ select: { native: true }, htmlInput: { "aria-label": `${u.role}: ${user.name}` } }} sx={{ minWidth: 150 }}>
+                        {ROLES.map((r) => <option key={r} value={r}>{t.admin.roles[r]}</option>)}
+                      </TextField>
+                    </TableCell>
+                    <TableCell>
+                      <Chip size="small" label={user.is_active ? u.active : u.banned} color={user.is_active ? "success" : "error"} variant={user.is_active ? "outlined" : "filled"} />
+                    </TableCell>
+                    <TableCell>
+                      <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap" }}>
+                        {user.has_password && <Chip size="small" variant="outlined" label="Email" />}
+                        {user.providers.map((p) => <Chip key={p} size="small" variant="outlined" label={PROVIDER[p] ?? p} />)}
+                      </Stack>
+                    </TableCell>
+                    <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                      {!self && (user.is_active
+                        ? <Tooltip title={u.ban}><IconButton aria-label={u.ban} onClick={() => update(user, { is_active: false })}><BlockOutlined fontSize="small" /></IconButton></Tooltip>
+                        : <Tooltip title={u.unban}><IconButton aria-label={u.unban} onClick={() => update(user, { is_active: true })}><LockOpenOutlined fontSize="small" /></IconButton></Tooltip>)}
+                      <Tooltip title={u.resetPassword}>
+                        <IconButton aria-label={u.resetPassword} onClick={() => window.confirm(`${u.resetPassword}?`) && reset(user)}><LockResetOutlined fontSize="small" /></IconButton>
+                      </Tooltip>
+                      {!self && (
+                        <Tooltip title={t.admin.merge.action}>
+                          <IconButton aria-label={`${t.admin.merge.action}: ${user.name}`} onClick={() => setMerging(user)}><CallMergeOutlined fontSize="small" /></IconButton>
+                        </Tooltip>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <Box sx={{ pb: 2 }}><Pager meta={users.data?.meta} onPage={(page) => setFilters((f) => ({ ...f, page }))} /></Box>
+      </Card>
 
-      <form onSubmit={create} className="mt-10 flex max-w-3xl flex-wrap items-end gap-3 rounded-xl border border-line p-4">
-        <h2 className="w-full font-bold">{u.create}</h2>
-        <input aria-label={u.name} placeholder={u.name} required value={creating.name} onChange={(e) => setCreating({ ...creating, name: e.target.value })} className={`${inputClass} max-w-56`} />
-        <input aria-label={u.email} placeholder={u.email} type="email" required value={creating.email} onChange={(e) => setCreating({ ...creating, email: e.target.value })} className={`${inputClass} max-w-64`} />
-        <select aria-label={u.role} value={creating.role} onChange={(e) => setCreating({ ...creating, role: e.target.value as Role })} className={`${inputClass} max-w-40`}>
-          {ROLES.map((r) => <option key={r} value={r}>{t.admin.roles[r]}</option>)}
-        </select>
-        <button type="submit" className={btn.primary}>{t.admin.create}</button>
-      </form>
+      <Card sx={{ mt: 3, maxWidth: 900 }}>
+        <CardContent>
+          <Typography variant="h6" component="h2" sx={{ mb: 2 }}>{u.create}</Typography>
+          <Stack component="form" onSubmit={create} direction={{ xs: "column", md: "row" }} spacing={1.5}>
+            <TextField label={u.name} required value={creating.name} onChange={(e) => setCreating({ ...creating, name: e.target.value })} />
+            <TextField label={u.email} type="email" required value={creating.email} onChange={(e) => setCreating({ ...creating, email: e.target.value })} />
+            <TextField select label={u.role} value={creating.role} onChange={(e) => setCreating({ ...creating, role: e.target.value as Role })}
+              sx={{ minWidth: 170 }}>
+              {ROLES.map((r) => <MenuItem key={r} value={r}>{t.admin.roles[r]}</MenuItem>)}
+            </TextField>
+            <Button type="submit" variant="contained" sx={{ flexShrink: 0 }}>{t.admin.create}</Button>
+          </Stack>
+        </CardContent>
+      </Card>
+
+      {merging && (
+        <MergeDialog title={t.admin.merge.userTitle(merging.name)} lead={t.admin.merge.userLead} targetLabel={t.admin.merge.targetUser}
+          sourceId={merging.id} search={searchUsers} onClose={() => setMerging(null)}
+          onConfirm={async (into) => {
+            const res = await client.post<One<Staff>>(`/users/${merging.id}/merge`, { into });
+            setMessage({ kind: "success", text: t.admin.merge.done(res.data.name) });
+            await queryClient.invalidateQueries({ queryKey: ["users"] });
+          }} />
+      )}
     </section>
   );
 }
