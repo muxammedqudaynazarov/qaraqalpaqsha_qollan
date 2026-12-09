@@ -47,6 +47,11 @@ describe("OAuthButtons", () => {
     expect(screen.queryByRole("link", { name: t.auth.withGoogle })).toBeNull();
   });
 
+  it("offers GitHub too", () => {
+    render(<OAuthButtons apiUrl="https://api.qollan.uz" providers={["github"]} />);
+    expect(screen.getByRole("link", { name: t.auth.withGithub }).getAttribute("href")).toBe("https://api.qollan.uz/auth/github/redirect");
+  });
+
   it("renders nothing without providers", () => {
     const { container } = render(<OAuthButtons apiUrl="https://api.qollan.uz" providers={[]} />);
     expect(container.innerHTML).toBe("");

@@ -166,7 +166,7 @@ Skript Cloudflare'ning joriy IP ro'yxatini yuklab, Nginx'ga haqiqiy mijoz IP'sin
   `chrome`, `edge`, `firefox`, `safari`, `opera`, `samsung`, `android`, `ios` nomli `.svg` (yoki `.png`, `.webp`) fayllarni qo'ying,
   keyin `sudo bash scripts/setup.sh prod` va `systemctl restart qollan-frontend`. Fayl bo'lmasa brauzer nomining bosh harfi ko'rinadi.
 
-## 11. Google, Yandex orqali kirish va Turnstile (ixtiyoriy)
+## 11. Google, Yandex, GitHub orqali kirish va Turnstile (ixtiyoriy)
 
 Kalitlar bo'lmasa ham sayt email va parol bilan ishlaydi; tugmalar kalit qo'shilganda o'zi paydo bo'ladi.
 Menyu nomlari vaqt o'tishi bilan biroz o'zgarishi mumkin.
@@ -187,6 +187,13 @@ Menyu nomlari vaqt o'tishi bilan biroz o'zgarishi mumkin.
 3. Ruxsatlar: email manziliga kirish, foydalanuvchi rasmi (avatar), login va ism.
 4. **ClientID** va **Client secret** ni saqlang.
 
+**GitHub:**
+
+1. https://github.com/settings/developers → **OAuth Apps → New OAuth App** (tashkilot nomidan bo'lsa — tashkilot sozlamalarida).
+2. Application name: `QollanUZ`, Homepage URL: `https://qollan.uz`,
+   **Authorization callback URL:** `https://api.qollan.uz/auth/github/callback`
+3. **Client ID** ni saqlang, **Generate a new client secret** bilan maxfiy kalitni oling.
+
 **Cloudflare Turnstile** (ro'yxatdan o'tish formasini botlardan himoya qiladi; Cloudflare proksisi shart emas):
 
 1. Cloudflare panelida **Turnstile → Add widget**: nomi "QollanUZ", hostname `qollan.uz`, rejim **Managed**.
@@ -198,13 +205,14 @@ Kalitlarni serverga yozish (bo'sh qoldirilganlari o'zgarmaydi, keyin ham shu buy
 cd /var/www/qollan
 sudo GOOGLE_CLIENT_ID='...' GOOGLE_CLIENT_SECRET='...' \
      YANDEX_CLIENT_ID='...' YANDEX_CLIENT_SECRET='...' \
+     GITHUB_CLIENT_ID='...' GITHUB_CLIENT_SECRET='...' \
      TURNSTILE_SITE_KEY='...' TURNSTILE_SECRET_KEY='...' \
      bash scripts/setup.sh prod
 sudo systemctl restart qollan-frontend && sudo systemctl reload php8.3-fpm
 ```
 
 Yoki `backend/.env` dagi shu qatorlarni qo'lda to'ldirib, `cd backend && sudo -u www-data php artisan optimize` bajaring.
-Tekshirish: `curl https://api.qollan.uz/api/admin/auth/config` → `providers` ro'yxatida `google`, `yandex`.
+Tekshirish: `curl https://api.qollan.uz/api/admin/auth/config` → `providers` ro'yxatida `google`, `yandex`, `github`.
 
 ## 12. Zaxira nusxa (backup)
 

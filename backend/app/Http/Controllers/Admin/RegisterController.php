@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 /** Ochiq ro'yxatdan o'tish (foydalanuvchi qarori C, spec 11): yangi hisob darhol faol volontyor. */
 class RegisterController extends Controller
 {
-    public const PROVIDERS = ['google', 'yandex'];
+    public const PROVIDERS = ['google', 'yandex', 'github'];
 
     public static function registrationOpen(): bool
     {

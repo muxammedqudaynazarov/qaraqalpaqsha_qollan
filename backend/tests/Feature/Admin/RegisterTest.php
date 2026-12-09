@@ -14,6 +14,8 @@ beforeEach(function () {
         'services.google.client_secret' => null,
         'services.yandex.client_id' => null,
         'services.yandex.client_secret' => null,
+        'services.github.client_id' => null,
+        'services.github.client_secret' => null,
     ]);
 });
 
@@ -87,6 +89,12 @@ it('validates password length and unique email', function () {
 it('refuses registration without a frontend session', function () {
     $this->withHeaders(['Origin' => 'https://evil.test'])
         ->postJson('/api/admin/register', registration())->assertForbidden();
+});
+
+it('lists GitHub among the providers once its keys are set', function () {
+    config(['services.github.client_id' => 'gh', 'services.github.client_secret' => 'ghs']);
+
+    $this->getJson('/api/admin/auth/config')->assertJsonPath('data.providers', ['github']);
 });
 
 it('hides the Turnstile site key while no secret is configured', function () {

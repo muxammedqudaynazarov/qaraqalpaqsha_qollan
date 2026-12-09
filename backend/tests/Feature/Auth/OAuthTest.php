@@ -10,6 +10,7 @@ beforeEach(function () {
     config([
         'services.google.client_id' => 'gid', 'services.google.client_secret' => 'gsecret',
         'services.yandex.client_id' => 'yid', 'services.yandex.client_secret' => 'ysecret',
+        'services.github.client_id' => 'ghid', 'services.github.client_secret' => 'ghsecret',
         'qollan.frontend_url' => 'http://localhost:3000',
     ]);
 });
@@ -128,7 +129,7 @@ it('returns 404 for a provider without keys or an unknown provider', function ()
     config(['services.yandex.client_id' => null]);
 
     $this->get('/auth/yandex/redirect')->assertNotFound();
-    $this->get('/auth/github/redirect')->assertNotFound();
+    $this->get('/auth/facebook/redirect')->assertNotFound();
 });
 
 it('keeps an uploaded avatar when the user logs in again', function () {
@@ -139,4 +140,25 @@ it('keeps an uploaded avatar when the user logs in again', function () {
     $this->get('/auth/google/callback');
 
     expect($user->author->fresh()->avatar_url)->toBe('https://example.com/own.png');
+});
+
+it('logs in with GitHub, using the login when there is no display name', function () {
+    Socialite::fake('github', SocialiteUser::fake([
+        'id' => 4242, 'nickname' => 'qaraqalpaq-dev', 'name' => null, 'email' => 'dev@example.com',
+        'avatar' => 'https://avatars.githubusercontent.com/u/4242',
+    ]));
+
+    $this->get('/auth/github/callback')->assertRedirect('http://localhost:3000/admin');
+
+    $user = User::where('email', 'dev@example.com')->firstOrFail();
+    expect($user->name)->toBe('qaraqalpaq-dev')
+        ->and($user->author->avatar_url)->toBe('https://avatars.githubusercontent.com/u/4242');
+});
+
+it('links GitHub to an existing account by its verified primary email', function () {
+    $existing = User::factory()->create(['email' => 'dev@example.com']);
+    Socialite::fake('github', SocialiteUser::fake(['id' => 7, 'nickname' => 'dev', 'email' => 'dev@example.com']));
+
+    $this->get('/auth/github/callback')->assertRedirect('http://localhost:3000/admin');
+    $this->assertAuthenticatedAs($existing);
 });

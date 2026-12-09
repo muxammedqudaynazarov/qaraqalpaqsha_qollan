@@ -163,6 +163,7 @@ export const t = {
     or: "yamasa",
     withGoogle: "Google arqalı kiriw",
     withYandex: "Yandex arqalı kiriw",
+    withGithub: "GitHub arqalı kiriw",
     registrationClosed: "Dizimnen ótiw házirshe jabıq.",
     turnstile: "Robot emes ekenińizdi tastıyıqlań.",
     generic: "Qátelik júz berdi. Qaytadan urınıp kóriń.",

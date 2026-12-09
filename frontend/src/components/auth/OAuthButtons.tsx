@@ -1,8 +1,8 @@
 import { t } from "@/lib/i18n/kaa";
 
-const LABELS = { google: t.auth.withGoogle, yandex: t.auth.withYandex } as const;
+const LABELS = { google: t.auth.withGoogle, yandex: t.auth.withYandex, github: t.auth.withGithub } as const;
 
-/** Google/Yandex tugmalari — oddiy havolalar: brauzer API'dagi `/auth/{provider}/redirect` ga o'tadi. */
+/** Google/Yandex/GitHub tugmalari — oddiy havolalar: brauzer API'dagi `/auth/{provider}/redirect` ga o'tadi. */
 export function OAuthButtons({ apiUrl, providers }: { apiUrl: string; providers: string[] }) {
   const enabled = providers.filter((p): p is keyof typeof LABELS => p in LABELS);
   if (enabled.length === 0) return null;

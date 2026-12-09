@@ -73,7 +73,7 @@ class SocialLogin
         return filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
     }
 
-    /** Google javobida `email_verified`; Yandex faqat tasdiqlangan pochtani beradi. */
+    /** Google javobida `email_verified`; Yandex va GitHub faqat tasdiqlangan pochtani beradi. */
     private function emailVerified(string $provider, ProviderUser $remote): bool
     {
         $raw = method_exists($remote, 'getRaw') ? $remote->getRaw() : [];
@@ -81,6 +81,8 @@ class SocialLogin
         return match ($provider) {
             'google' => ($raw['email_verified'] ?? false) === true,
             'yandex' => true,
+            // Socialite GitHub'dan faqat asosiy va tasdiqlangan emailni oladi.
+            'github' => true,
             default => false,
         };
     }
