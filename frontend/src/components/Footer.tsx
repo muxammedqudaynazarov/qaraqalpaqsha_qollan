@@ -28,6 +28,7 @@ export function Footer({ telegramUrl }: { telegramUrl?: string | null }) {
           <Link className={link} href={paths.page("about")}>{t.footer.aboutUs}</Link>
           <Link className={link} href={paths.page("help")}>{t.footer.help}</Link>
           <Link className={link} href={paths.page("terms")}>{t.footer.materials}</Link>
+          <Link className={link} href={paths.page("privacy")}>{t.footer.privacy}</Link>
           {telegramUrl && <a className={link} href={telegramUrl} rel="noopener noreferrer" target="_blank">{t.nav.telegram}</a>}
         </nav>
       </div>

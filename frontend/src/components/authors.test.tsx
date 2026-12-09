@@ -86,6 +86,10 @@ describe("Footer", () => {
     expect(out).not.toContain('href="/recipes"');
     expect(out).toContain("QollanUZ");
   });
+
+  it("links to the privacy policy (required by Google, Yandex and GitHub sign-in)", () => {
+    expect(html(<Footer />)).toContain('href="/privacy"');
+  });
 });
 
 describe("ArticleCard", () => {

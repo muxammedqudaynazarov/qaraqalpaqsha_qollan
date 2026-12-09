@@ -18,5 +18,5 @@ it('moves existing settings paths and page slugs to the English URLs', function 
         ['label' => '<a>', 'path' => '/reference/html/a'],
         ['label' => 'flexbox', 'path' => '/search?q=flexbox'],
     ]);
-    expect(Page::pluck('slug')->sort()->values()->all())->toBe(['about', 'terms']);
+    expect(Page::pluck('slug')->sort()->values()->all())->toBe(['about', 'privacy', 'terms']);
 });

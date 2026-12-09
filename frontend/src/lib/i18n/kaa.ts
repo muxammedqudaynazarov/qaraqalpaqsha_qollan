@@ -163,6 +163,7 @@ export const t = {
     aboutUs: "Biz haqqımızda",
     help: "Járdem",
     materials: "Materiallardı paydalanıw",
+    privacy: "Qupıyalıq siyasatı",
   },
   auth: {
     loginTitle: "Kiriw",
