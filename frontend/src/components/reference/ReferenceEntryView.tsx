@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AuthorLine } from "@/components/AuthorLine";
+import { SuggestEditLink } from "@/components/SuggestEditLink";
 import { ContentRenderer, renderContent } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Chip } from "@/components/ui/Chip";
@@ -85,6 +86,7 @@ export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEnt
               ))}
             </section>
           )}
+          <SuggestEditLink type="reference-entries" id={entry.id} />
         </article>
         <aside className="sticky top-4 hidden min-w-[170px] flex-[0_1_200px] xl:block"><Toc items={toc} /></aside>
       </div>

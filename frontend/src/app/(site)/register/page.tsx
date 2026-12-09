@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n/kaa";
 
 export const metadata: Metadata = { title: t.auth.registerTitle, robots: { index: false } };
 
-export default function RegisterPage() {
-  return <AuthScreen mode="register" apiUrl={publicApiUrl()} />;
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
+  return <AuthScreen mode="register" apiUrl={publicApiUrl()} next={typeof next === "string" ? next : undefined} />;
 }

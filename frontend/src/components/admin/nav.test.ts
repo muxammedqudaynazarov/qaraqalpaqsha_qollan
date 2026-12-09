@@ -19,7 +19,7 @@ describe("admin navigation", () => {
 
   it("gives everyone content, media, authors and profile", () => {
     expect(hrefs("volunteer")).toEqual(expect.arrayContaining([
-      "/admin", "/admin/content/articles", "/admin/content/lessons", "/admin/media", "/admin/authors", "/admin/profile",
+      "/admin", "/admin/suggestions", "/admin/content/articles", "/admin/content/lessons", "/admin/media", "/admin/authors", "/admin/profile",
     ]));
   });
 });

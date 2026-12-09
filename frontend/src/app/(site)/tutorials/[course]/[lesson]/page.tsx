@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AuthorLine } from "@/components/AuthorLine";
+import { SuggestEditLink } from "@/components/SuggestEditLink";
 import { ContentRenderer } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PrevNext } from "@/components/ui/PrevNext";
@@ -71,6 +72,7 @@ export default async function LessonPage({ params }: Props) {
           <h1 className="mt-1 text-4xl font-extrabold leading-tight tracking-tight">{lesson.title}</h1>
           <div className="mt-3"><AuthorLine authors={lesson.authors} /></div>
           <div className="mt-6"><ContentRenderer html={lesson.body_html} /></div>
+          <SuggestEditLink type="lessons" id={lesson.id} />
           <PrevNext prev={nav(lesson.prev, t.content.prev)} next={nav(lesson.next, t.content.next)} />
         </article>
         <aside className="sticky top-4 hidden min-w-[170px] flex-[0_1_190px] xl:block">

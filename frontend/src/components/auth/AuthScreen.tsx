@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { createAdminClient } from "@/lib/admin/client";
+import { safeNext } from "@/lib/auth";
 import type { AuthConfig } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
@@ -13,18 +14,20 @@ import { OAuthButtons } from "./OAuthButtons";
 import { RegisterForm } from "./RegisterForm";
 
 /** `/login` va `/register` sahifalari: kalitlar sozlangan OAuth tugmalari + forma. */
-export function AuthScreen({ mode, apiUrl, error }: { mode: "login" | "register"; apiUrl: string; error?: string }) {
+export function AuthScreen({ mode, apiUrl, error, next }: { mode: "login" | "register"; apiUrl: string; error?: string; next?: string }) {
   const client = useMemo(() => createAdminClient(apiUrl), [apiUrl]);
   const router = useRouter();
+  // Kirgandan keyin: boshlangan admin sahifasi (masalan, taklif formasi) yoki bosh panel.
+  const target = safeNext(next) ?? paths.admin();
   const [config, setConfig] = useState<AuthConfig | null>(null);
 
   useEffect(() => {
     client.get<{ data: AuthConfig }>("/auth/config").then((r) => setConfig(r.data)).catch(() => null);
     // Allaqachon kirgan bo'lsa — to'g'ridan-to'g'ri panelga.
-    client.get("/me").then(() => router.replace(paths.admin())).catch(() => null);
-  }, [client, router]);
+    client.get("/me").then(() => router.replace(target)).catch(() => null);
+  }, [client, router, target]);
 
-  const done = () => router.replace(paths.admin());
+  const done = () => router.replace(target);
   const errorMessage = error ? t.auth.errors[error as keyof typeof t.auth.errors] ?? t.auth.generic : null;
   const closed = mode === "register" && config && !config.registration_open;
 
@@ -40,7 +43,7 @@ export function AuthScreen({ mode, apiUrl, error }: { mode: "login" | "register"
           <>
             {config && config.providers.length > 0 && (
               <>
-                <OAuthButtons apiUrl={apiUrl} providers={config.providers} />
+                <OAuthButtons apiUrl={apiUrl} providers={config.providers} next={next} />
                 <p className="text-center text-sm text-subtle">{t.auth.or}</p>
               </>
             )}
@@ -51,7 +54,7 @@ export function AuthScreen({ mode, apiUrl, error }: { mode: "login" | "register"
         )}
         <p className="text-center text-sm text-muted">
           {mode === "login" ? t.auth.noAccount : t.auth.haveAccount}{" "}
-          <Link href={mode === "login" ? paths.register() : paths.login()}>{mode === "login" ? t.auth.registerButton : t.auth.loginButton}</Link>
+          <Link href={`${mode === "login" ? paths.register() : paths.login()}${safeNext(next) ? `?next=${encodeURIComponent(target)}` : ""}`}>{mode === "login" ? t.auth.registerButton : t.auth.loginButton}</Link>
         </p>
       </div>
     </section>

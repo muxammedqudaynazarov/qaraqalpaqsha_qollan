@@ -20,10 +20,11 @@ export default function DashboardPage() {
       <h1 className="text-2xl font-extrabold">{t.admin.dashboard.title(me.data?.name ?? "")}</h1>
       {!d ? <p className="mt-4 text-muted">{t.admin.loading}</p> : (
         <>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label={t.admin.dashboard.myDrafts} value={d.my_drafts} />
             {isReviewer(me.data) && <Stat label={t.admin.dashboard.inReview} value={reviewQueue} href="/admin/review" />}
             <Stat label={t.admin.dashboard.published} value={Object.values(d.published).reduce((a, b) => a + b, 0)} />
+            {(d.pending_suggestions > 0 || isReviewer(me.data)) && <Stat label={t.admin.dashboard.pendingSuggestions} value={d.pending_suggestions} href="/admin/suggestions" />}
           </div>
           <h2 className="mt-10 text-lg font-bold">{t.admin.dashboard.byType}</h2>
           <table className="mt-3 w-full max-w-xl text-sm">

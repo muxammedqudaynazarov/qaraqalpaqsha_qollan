@@ -46,6 +46,8 @@ export type Course = {
 };
 
 export type Lesson = {
+  /** Ichki id — "Ózgertiw usınıw" havolasi uchun. */
+  id?: number;
   slug: string;
   position: number;
   title: string;
@@ -67,6 +69,8 @@ export type ReferenceIndex = {
 };
 
 export type ReferenceEntry = {
+  /** Ichki id — "Ózgertiw usınıw" havolasi uchun. */
+  id?: number;
   slug: string;
   title: string;
   summary: string | null;
@@ -86,6 +90,8 @@ export type ReferenceEntry = {
 };
 
 export type Article = {
+  /** Ichki id — "Ózgertiw usınıw" havolasi uchun. */
+  id?: number;
   slug: string;
   title: string;
   excerpt: string | null;
@@ -96,9 +102,11 @@ export type Article = {
   body_html?: string;
 };
 
-export type Recipe = { slug: string; title: string; language: LanguageRef | null; authors?: AuthorRef[]; body_html?: string };
+export type Recipe = { id?: number; slug: string; title: string; language: LanguageRef | null; authors?: AuthorRef[]; body_html?: string };
 
 export type Task = {
+  /** Ichki id — "Ózgertiw usınıw" havolasi uchun. */
+  id?: number;
   slug: string;
   title: string;
   difficulty: "ansat" | "orta" | "quramali";

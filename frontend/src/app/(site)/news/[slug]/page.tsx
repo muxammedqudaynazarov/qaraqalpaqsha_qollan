@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AuthorLine } from "@/components/AuthorLine";
+import { SuggestEditLink } from "@/components/SuggestEditLink";
 import { ContentRenderer } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { api } from "@/lib/api";
@@ -33,6 +34,7 @@ export default async function ArticlePage({ params }: Props) {
         </div>
         {article.excerpt && <p className="mt-4 text-lg text-muted">{article.excerpt}</p>}
         <div className="mt-8"><ContentRenderer html={article.body_html ?? ""} /></div>
+        <SuggestEditLink type="articles" id={article.id} />
       </article>
     </>
   );

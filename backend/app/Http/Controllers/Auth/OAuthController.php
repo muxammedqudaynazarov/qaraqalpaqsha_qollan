@@ -16,9 +16,14 @@ use Throwable;
 /** `api.qollan.uz/auth/{provider}/…` — `web` middleware'da, sessiya umumiy cookie'da (spec 11). */
 class OAuthController extends Controller
 {
-    public function redirect(string $provider): SymfonyRedirect
+    /** Kirgandan keyin qaytiladigan admin sahifasi (masalan, taklif formasi); faqat `/admin…` yo'llari. */
+    private const NEXT_PATTERN = '#^/admin(/[A-Za-z0-9_-]+)*$#';
+
+    public function redirect(Request $request, string $provider): SymfonyRedirect
     {
         $this->ensureEnabled($provider);
+        $next = (string) $request->query('next', '');
+        $request->session()->put('oauth_next', preg_match(self::NEXT_PATTERN, $next) ? $next : null);
 
         return Socialite::driver($provider)->redirect();
     }
@@ -45,10 +50,11 @@ class OAuthController extends Controller
             return $this->toFrontend('/login?error=banned');
         }
 
+        $next = $request->session()->pull('oauth_next');
         Auth::guard('web')->login($user, remember: true);
         $request->session()->regenerate();
 
-        return $this->toFrontend('/admin');
+        return $this->toFrontend(is_string($next) && preg_match(self::NEXT_PATTERN, $next) ? $next : '/admin');
     }
 
     private function ensureEnabled(string $provider): void

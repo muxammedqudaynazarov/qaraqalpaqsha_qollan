@@ -13,6 +13,7 @@ export function adminNav(role: Role): NavGroup[] {
     { label: n.main, items: [
       { href: "/admin", label: n.dashboard },
       ...(reviewer ? [{ href: "/admin/review", label: n.review }] : []),
+      { href: "/admin/suggestions", label: n.suggestions },
     ] },
     { label: n.content, items: [
       { href: "/admin/content/lessons", label: n.lessons },

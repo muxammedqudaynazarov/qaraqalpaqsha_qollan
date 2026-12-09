@@ -162,3 +162,14 @@ it('links GitHub to an existing account by its verified primary email', function
     $this->get('/auth/github/callback')->assertRedirect('http://localhost:3000/admin');
     $this->assertAuthenticatedAs($existing);
 });
+
+it('returns to the admin page the user started from, and ignores other places', function () {
+    Socialite::fake('google', googleUser());
+
+    $this->get('/auth/google/redirect?next='.urlencode('/admin/suggest/articles/12'));
+    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/admin/suggest/articles/12');
+
+    $this->app['auth']->forgetGuards();
+    $this->get('/auth/google/redirect?next='.urlencode('//evil.example/admin'));
+    $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/admin');
+});

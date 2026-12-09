@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AuthorLine } from "@/components/AuthorLine";
+import { SuggestEditLink } from "@/components/SuggestEditLink";
 import { ContentRenderer } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
@@ -37,6 +38,7 @@ export default async function TaskPage({ params }: Props) {
           <div className="mt-4"><ContentRenderer html={task.solution_html} /></div>
         </details>
       )}
+      <SuggestEditLink type="tasks" id={task.id} />
     </article>
   );
 }

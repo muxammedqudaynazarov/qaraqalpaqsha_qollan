@@ -70,4 +70,29 @@ export type Dashboard = {
   in_review: Record<string, number>;
   published: Record<string, number>;
   my_drafts: number;
+  pending_suggestions: number;
 };
+
+export type SuggestionStatus = "pending" | "accepted" | "rejected";
+
+/** O'zgartirish taklifi (backend EditSuggestionResource). */
+export type EditSuggestion = {
+  id: number;
+  type: string;
+  target: { id: number; title: string; path: string | null } | null;
+  fields: string[];
+  note: string | null;
+  status: SuggestionStatus;
+  review_note: string | null;
+  user: { id: number; name: string } | null;
+  reviewer: { id: number; name: string } | null;
+  created_at: string | null;
+  reviewed_at: string | null;
+  proposed?: Record<string, string | null>;
+  base?: Record<string, string | null>;
+  current?: Record<string, string | null> | null;
+  stale?: boolean;
+};
+
+/** Taklif formasi uchun material (GET /suggestions/target/{type}/{id}). */
+export type SuggestionTarget = { type: string; id: number; title: string; editable: string[]; fields: Record<string, string | null> };

@@ -24,9 +24,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // 403 — hisob bloklangan (EnsureStaffIsActive): login sahifasi sababini ko'rsatadi.
-    if (unauthenticated) router.replace((me.error as AdminApiError).status === 403 ? `${paths.login()}?error=banned` : paths.login());
+    if (unauthenticated) router.replace((me.error as AdminApiError).status === 403 ? `${paths.login()}?error=banned` : `${paths.login()}?next=${encodeURIComponent(pathname)}`);
     else if (mustChange) router.replace("/admin/password");
-  }, [unauthenticated, mustChange, router, me.error]);
+  }, [unauthenticated, mustChange, router, me.error, pathname]);
 
   if (me.isPending || unauthenticated || mustChange) {
     return <p className="p-10 text-muted">{t.admin.loading}</p>;
