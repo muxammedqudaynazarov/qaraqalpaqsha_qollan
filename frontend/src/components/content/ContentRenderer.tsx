@@ -4,6 +4,7 @@ import { isElement, parseCodeBlock, type CodeBlockInfo } from "@/lib/content";
 import { highlight } from "@/lib/highlight";
 import { Callout, type CalloutKind } from "./Callout";
 import { CodeBlock } from "./CodeBlock";
+import { ContribRefs } from "./Contributors";
 
 /** Ruxsat etilgan teglar va atributlar (backend tozalaydi; bu — ikkinchi himoya qatlami). */
 const ALLOWED: Record<string, string[]> = {
@@ -36,7 +37,7 @@ function cleanAttribs(name: string, attribs: Record<string, string>): Record<str
 }
 
 /** `body_html` → React: kod bloklari ranglanadi, maxsus bloklar komponentga aylanadi. */
-export async function renderContent(html: string): Promise<ReactNode> {
+export async function renderContent(html: string, marks: Record<string, number[]> = {}): Promise<ReactNode> {
   const dom = htmlToDOM(html ?? "") as DOMNode[];
 
   const key = (info: CodeBlockInfo) => `${info.language}\u0000${info.code}`;
@@ -69,7 +70,12 @@ export async function renderContent(html: string): Promise<ReactNode> {
       }
       if (!(node.name in ALLOWED)) return <>{children()}</>;
 
-      const props = attributesToProps(cleanAttribs(node.name, node.attribs));
+      const attribs = cleanAttribs(node.name, node.attribs);
+      const props = attributesToProps(attribs);
+      // O'zgartirish kiritilgan bo'lim sarlavhasi: [n] belgisi (pastdagi "Ózgeris kirgizgenler" ga havola).
+      if (node.name === "h2" && attribs.id && marks[attribs.id]) {
+        return createElement(node.name, props, children(), <ContribRefs key="refs" numbers={marks[attribs.id]} />);
+      }
       return createElement(node.name, props, node.children.length ? children() : undefined);
     },
   };
@@ -77,6 +83,6 @@ export async function renderContent(html: string): Promise<ReactNode> {
   return domToReact(dom, options);
 }
 
-export async function ContentRenderer({ html }: { html: string }) {
-  return <div className="prose-kaa">{await renderContent(html)}</div>;
+export async function ContentRenderer({ html, marks }: { html: string; marks?: Record<string, number[]> }) {
+  return <div className="prose-kaa">{await renderContent(html, marks)}</div>;
 }

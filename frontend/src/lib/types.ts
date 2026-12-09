@@ -16,6 +16,9 @@ export type LanguageDetail = Language & {
   reference_groups: { slug: string; title: string; entries_count: number }[];
 };
 
+/** Taklifi qabul qilingan odam va u o'zgartirgan qismlar (backend Contributors::present). */
+export type Contributor = { n: number; name: string; slug: string | null; date: string | null; parts: { key: string; title: string }[] };
+
 /** Kontent muallifi (backend V1 AuthorResource::ref). */
 export type AuthorRef = { slug: string; name: string; avatar_url: string | null };
 
@@ -46,6 +49,7 @@ export type Course = {
 };
 
 export type Lesson = {
+  contributors?: Contributor[];
   /** Ichki id — "Ózgertiw usınıw" havolasi uchun. */
   id?: number;
   slug: string;
@@ -69,6 +73,7 @@ export type ReferenceIndex = {
 };
 
 export type ReferenceEntry = {
+  contributors?: Contributor[];
   /** Ichki id — "Ózgertiw usınıw" havolasi uchun. */
   id?: number;
   slug: string;
@@ -90,6 +95,7 @@ export type ReferenceEntry = {
 };
 
 export type Article = {
+  contributors?: Contributor[];
   /** Ichki id — "Ózgertiw usınıw" havolasi uchun. */
   id?: number;
   slug: string;
@@ -102,9 +108,10 @@ export type Article = {
   body_html?: string;
 };
 
-export type Recipe = { id?: number; slug: string; title: string; language: LanguageRef | null; authors?: AuthorRef[]; body_html?: string };
+export type Recipe = { id?: number; contributors?: Contributor[]; slug: string; title: string; language: LanguageRef | null; authors?: AuthorRef[]; body_html?: string };
 
 export type Task = {
+  contributors?: Contributor[];
   /** Ichki id — "Ózgertiw usınıw" havolasi uchun. */
   id?: number;
   slug: string;

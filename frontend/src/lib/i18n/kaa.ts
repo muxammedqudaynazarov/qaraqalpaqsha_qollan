@@ -92,6 +92,12 @@ export const t = {
     start: "Baslaw",
     levels: { baslawshi: "Baslawshılar ushın", orta: "Orta dáreje", joqari: "Joqarı dáreje" } as Record<string, string>,
   },
+  contributors: {
+    title: "Ózgeris kirgizgenler",
+    lead: "Bul materialǵa usınısları qabıl etilgen adamlar. Ózgergen bólimler tekstte [1], [2] belgileri menen kórsetilgen.",
+    parts: (n: number) => (n === 1 ? "bólimi" : "bólimleri"),
+    ref: (n: number) => `${n}-ózgeris kirgiziwshi`,
+  },
   suggestEdit: {
     prompt: "Qátelik yamasa eskirgen maǵlıwmat taptıńız ba?",
     link: "Ózgertiw usınıw",

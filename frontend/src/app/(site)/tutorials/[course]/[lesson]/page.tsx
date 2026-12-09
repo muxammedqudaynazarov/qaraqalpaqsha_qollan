@@ -1,3 +1,5 @@
+import { ContribRefs, ContributorsList } from "@/components/content/Contributors";
+import { marksFor } from "@/lib/contributors";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -27,6 +29,7 @@ export default async function LessonPage({ params }: Props) {
   const { course: courseSlug, lesson: lessonSlug } = await params;
   const [lesson, course] = await Promise.all([api.lesson(courseSlug, lessonSlug), api.course(courseSlug)]);
   if (!lesson || !course) notFound();
+  const marks = marksFor(lesson.contributors);
 
   const nav = (item: typeof lesson.prev, label: string) =>
     item ? { href: paths.lesson(course.slug, item.slug), label: `${label} · ${t.course.lesson(item.position ?? 0)}`, title: item.title } : null;
@@ -69,9 +72,10 @@ export default async function LessonPage({ params }: Props) {
         <article className="min-w-0 flex-[999_1_560px]">
           <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.courses, href: paths.courses() }, { label: course.title, href: paths.course(course.slug) }, { label: t.course.lesson(lesson.position) }]} />
           <p className="mt-5 text-sm font-semibold text-accent">{t.course.lesson(lesson.position)}</p>
-          <h1 className="mt-1 text-4xl font-extrabold leading-tight tracking-tight">{lesson.title}</h1>
+          <h1 className="mt-1 text-4xl font-extrabold leading-tight tracking-tight">{lesson.title}<ContribRefs numbers={marks.title} /></h1>
           <div className="mt-3"><AuthorLine authors={lesson.authors} /></div>
-          <div className="mt-6"><ContentRenderer html={lesson.body_html} /></div>
+          <div className="mt-6"><ContentRenderer html={lesson.body_html} marks={marks.headings} /></div>
+          <ContributorsList contributors={lesson.contributors} />
           <SuggestEditLink type="lessons" id={lesson.id} />
           <PrevNext prev={nav(lesson.prev, t.content.prev)} next={nav(lesson.next, t.content.next)} />
         </article>

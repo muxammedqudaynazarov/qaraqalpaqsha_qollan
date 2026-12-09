@@ -1,3 +1,5 @@
+import { ContribRefs, ContributorsList } from "@/components/content/Contributors";
+import { marksFor } from "@/lib/contributors";
 import Link from "next/link";
 import { AuthorLine } from "@/components/AuthorLine";
 import { SuggestEditLink } from "@/components/SuggestEditLink";
@@ -26,6 +28,7 @@ export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEnt
     ? await renderContent(`<pre><code class="language-${lang}">${escapeHtml(entry.syntax)}</code></pre>`)
     : null;
 
+  const marks = marksFor(entry.contributors);
   const toc = [
     ...(syntax ? [{ id: "sintaksis", label: t.reference.syntax }] : []),
     ...(entry.browser_support && Object.keys(entry.browser_support).length ? [{ id: "brauzerler", label: t.reference.browsers }] : []),
@@ -47,7 +50,7 @@ export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEnt
             { label: entry.title },
           ]} />
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <h1 className="font-mono text-4xl font-medium tracking-tight">{entry.title}</h1>
+            <h1 className="font-mono text-4xl font-medium tracking-tight">{entry.title}<ContribRefs numbers={marks.title} /></h1>
             {parent && <Link href={paths.referenceEntry(lang, parent.slug)} className="no-underline"><Chip mono>{t.reference.attributeOf(parent.title)}</Chip></Link>}
             {entry.summary && <Chip>{entry.summary}</Chip>}
           </div>
@@ -64,7 +67,7 @@ export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEnt
               <BrowserSupportTable support={entry.browser_support} icons={browserIcons()} />
             </section>
           )}
-          <div className="mt-8"><ContentRenderer html={entry.body_html} /></div>
+          <div className="mt-8"><ContentRenderer html={entry.body_html} marks={marks.headings} /></div>
           {entry.attributes.length > 0 && (
             <section className="mt-10">
               <h2 id="teg-atributlari" className="mb-4 text-2xl font-extrabold">{t.reference.attributes}</h2>
@@ -86,6 +89,7 @@ export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEnt
               ))}
             </section>
           )}
+          <ContributorsList contributors={entry.contributors} />
           <SuggestEditLink type="reference-entries" id={entry.id} />
         </article>
         <aside className="sticky top-4 hidden min-w-[170px] flex-[0_1_200px] xl:block"><Toc items={toc} /></aside>

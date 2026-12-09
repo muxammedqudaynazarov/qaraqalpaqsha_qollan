@@ -1,3 +1,5 @@
+import { ContribRefs, ContributorsList } from "@/components/content/Contributors";
+import { marksFor } from "@/lib/contributors";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AuthorLine } from "@/components/AuthorLine";
@@ -20,13 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RecipePage({ params }: Props) {
   const recipe = await api.recipe((await params).slug);
   if (!recipe) notFound();
+  const marks = marksFor(recipe.contributors);
 
   return (
     <article className={`${container} max-w-[1000px] py-10`}>
       <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.lists.recipes, href: paths.recipes() }, { label: recipe.title }]} />
-      <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight">{recipe.title}</h1>
+      <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight">{recipe.title}<ContribRefs numbers={marks.title} /></h1>
       <div className="mt-3"><AuthorLine authors={recipe.authors} /></div>
-      <div className="mt-8"><ContentRenderer html={recipe.body_html ?? ""} /></div>
+      <div className="mt-8"><ContentRenderer html={recipe.body_html ?? ""}  marks={marks.headings} /></div>
+      <ContributorsList contributors={recipe.contributors} />
       <SuggestEditLink type="recipes" id={recipe.id} />
     </article>
   );
