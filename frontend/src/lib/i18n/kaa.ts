@@ -121,7 +121,6 @@ export const t = {
     close: "Jabıw",
     result: "Nátiyje",
     console: "Konsol",
-    consoleEmpty: "Konsol bos.",
     loopLimit: "Kod júdá uzaq isledi hám toqtatıldı (shеksiz cikl bolıwı múmkin).",
     networkOff: "Bul mısalda internetke soraw jiberiw óshirilgen.",
   },

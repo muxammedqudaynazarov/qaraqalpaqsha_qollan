@@ -49,6 +49,8 @@ export function Playground({ language, initialCode, network }: { language: Sandb
   }, []);
 
   const button = "h-10 rounded-lg px-4 text-sm font-semibold";
+  // Tarmoq haqidagi eslatma faqat skript ishlaydigan misollarda kerak.
+  const hasScript = language === "javascript" || /<script\b/i.test(code);
 
   return (
     <div className="flex flex-col gap-3">
@@ -65,19 +67,21 @@ export function Playground({ language, initialCode, network }: { language: Sandb
           <div className="overflow-hidden rounded-xl border border-line bg-white">
             <div className="border-b border-line px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-subtle">{t.playground.result}</div>
             {srcdoc !== null && (
-              <iframe key={runId} ref={frame} title={t.playground.result} src={network ? "/sandbox?net=1" : "/sandbox"} {...SANDBOX_ATTRS} className="h-56 w-full" />
+              <iframe key={runId} ref={frame} title={t.playground.result} src={network ? "/sandbox?net=1" : "/sandbox"} {...SANDBOX_ATTRS} className={`${lines.length > 0 ? "h-56" : "h-80"} w-full`} />
             )}
           </div>
-          <div className="rounded-xl border border-[#1e2b3f] bg-code">
-            <div className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#8c99ad]">{t.playground.console}</div>
-            <pre className="max-h-36 overflow-auto px-3 pb-3 font-mono text-[0.8125rem] leading-relaxed" aria-live="polite">
-              {lines.length === 0 && <span className="text-[#8c99ad]">{t.playground.consoleEmpty}</span>}
-              {lines.map((line, i) => (
-                <div key={i} className={line.level === "error" ? "text-[#fca5a5]" : line.level === "warn" ? "text-[#f5d08a]" : "text-[#e2e8f0]"}>{line.text}</div>
-              ))}
-            </pre>
-          </div>
-          {!network && language !== "css" && <p className="text-xs text-subtle">{t.playground.networkOff}</p>}
+          {/* Konsol faqat chiqish (console.log) yoki xato bo'lganda ko'rinadi. */}
+          {lines.length > 0 && (
+            <div className="rounded-xl border border-[#1e2b3f] bg-code">
+              <div className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#8c99ad]">{t.playground.console}</div>
+              <pre className="max-h-36 overflow-auto px-3 pb-3 font-mono text-[0.8125rem] leading-relaxed" aria-live="polite">
+                {lines.map((line, i) => (
+                  <div key={i} className={line.level === "error" ? "text-[#fca5a5]" : line.level === "warn" ? "text-[#f5d08a]" : "text-[#e2e8f0]"}>{line.text}</div>
+                ))}
+              </pre>
+            </div>
+          )}
+          {!network && hasScript && <p className="text-xs text-subtle">{t.playground.networkOff}</p>}
         </div>
       </div>
     </div>
