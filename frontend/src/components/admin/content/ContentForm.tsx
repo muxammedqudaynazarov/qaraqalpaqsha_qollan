@@ -7,6 +7,7 @@ import { AdminApiError } from "@/lib/admin/client";
 import { publicPath } from "@/lib/admin/contentLinks";
 import { CONTENT_TYPES, type ContentTypeKey } from "@/lib/admin/contentTypes";
 import { addHeadingIds } from "@/lib/admin/editor/html";
+import { followSlug } from "@/lib/slug";
 import { isReviewer, useMe } from "@/lib/admin/hooks";
 import { useStructure } from "@/lib/admin/queries";
 import type { AuthorChip, ContentItem, One } from "@/lib/admin/types";
@@ -123,7 +124,11 @@ export function ContentForm({ type, item }: { type: ContentTypeKey; item: Conten
       {notice && <Notice kind="success">{notice}</Notice>}
 
       <Labeled label={`${t.admin.fields.title} *`} htmlFor="field-title" error={error?.field("title")}>
-        <input id="field-title" required disabled={!canEdit} value={state.title} onChange={(e) => setState({ ...state, title: e.target.value })} className={`${inputClass} text-lg font-semibold`} />
+        <input id="field-title" required disabled={!canEdit} value={state.title} onChange={(e) => {
+          const title = e.target.value;
+          // Yangi materialda slug sarlavhadan avtomatik (qo'lda o'zgartirilmaguncha); mavjudida slug o'zgarmaydi.
+          setState((s) => ({ ...s, title, slug: current ? s.slug : followSlug(s.title, s.slug, title) }));
+        }} className={`${inputClass} text-lg font-semibold`} />
       </Labeled>
       <Labeled label={t.admin.fields.slug} htmlFor="field-slug" error={error?.field("slug")} hint={t.admin.fields.slugHint}>
         <input id="field-slug" disabled={!canEdit || (!!current && !reviewer)} value={state.slug} onChange={(e) => setState({ ...state, slug: e.target.value })} className={`${inputClass} max-w-md font-mono text-sm`} />

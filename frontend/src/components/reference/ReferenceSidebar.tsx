@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { kaaSlug } from "@/lib/admin/editor/html";
+import { kaaSlug } from "@/lib/slug";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import type { ReferenceIndex } from "@/lib/types";

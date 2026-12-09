@@ -5,6 +5,7 @@ import { AuthorAvatar } from "@/components/AuthorAvatar";
 import { AdminApiError } from "@/lib/admin/client";
 import type { AuthorItem } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
+import { followSlug } from "@/lib/slug";
 import { MediaPicker } from "./editor/MediaPicker";
 import { btn, inputClass, Labeled, Notice, textareaClass } from "./ui";
 
@@ -54,7 +55,10 @@ export function AuthorForm({ author, withSlug, onSubmit, onCancel }: {
         {values.avatar_media_id && <button type="button" className={btn.small} onClick={() => { setValues({ ...values, avatar_media_id: null }); setAvatarUrl(author?.avatar_media_id ? null : author?.avatar_url ?? null); }}>{t.admin.media.remove}</button>}
       </div>
       <Labeled label={`${a.name} *`} htmlFor="author-name" error={error?.field("name")}>
-        <input id="author-name" value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} className={inputClass} />
+        <input id="author-name" value={values.name} className={inputClass} onChange={(e) => {
+          const name = e.target.value;
+          setValues({ ...values, name, slug: author === null && withSlug ? followSlug(values.name, values.slug ?? "", name) : values.slug });
+        }} />
       </Labeled>
       {withSlug && (
         <Labeled label={t.admin.fields.slug} htmlFor="author-slug" error={error?.field("slug")} hint={t.admin.fields.slugHint}>

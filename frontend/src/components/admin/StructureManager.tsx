@@ -6,6 +6,7 @@ import { AdminApiError } from "@/lib/admin/client";
 import { isReviewer, useMe } from "@/lib/admin/hooks";
 import { labelOf, useStructure, type StructureRow } from "@/lib/admin/queries";
 import { t } from "@/lib/i18n/kaa";
+import { followSlug } from "@/lib/slug";
 import { useAdmin } from "./AdminProviders";
 import { btn, inputClass, Labeled, Notice, textareaClass } from "./ui";
 
@@ -37,6 +38,15 @@ export const STRUCTURE_FIELDS: Record<StructureKind, Spec[]> = {
 
 const s = t.admin.structure;
 type Values = Record<string, unknown>;
+
+/** Yangi yozuvda slug nom/sarlavhadan avtomatik to'ldiriladi (qo'lda o'zgartirilmaguncha). */
+function withSlug(editing: { id: number | null; values: Values }, field: string, value: unknown) {
+  const values = { ...editing.values, [field]: value };
+  if (editing.id === null && (field === "name" || field === "title") && typeof value === "string") {
+    values.slug = followSlug(String(editing.values[field] ?? ""), String(editing.values.slug ?? ""), value);
+  }
+  return { ...editing, values };
+}
 
 /** Tuzilma jadvali: ro'yxat, qo'shish, tahrirlash, o'chirish (yozish — muharrir/admin). */
 export function StructureManager({ kind }: { kind: StructureKind }) {
@@ -88,7 +98,7 @@ export function StructureManager({ kind }: { kind: StructureKind }) {
           {error && <Notice kind="error">{error.message}</Notice>}
           {fields.map((f) => (
             <StructureInput key={f.name} spec={f} value={editing.values[f.name]} error={error?.field(f.name)} languages={languages.data ?? []}
-              onChange={(v) => setEditing({ ...editing, values: { ...editing.values, [f.name]: v } })} />
+              onChange={(v) => setEditing(withSlug(editing, f.name, v))} />
           ))}
           <div className="flex gap-3">
             <button type="submit" className={btn.primary}>{t.admin.save}</button>

@@ -222,7 +222,7 @@ export const t = {
     fields: {
       title: "Atı",
       slug: "Mánzil (slug)",
-      slugHint: "Bos qaldırsańız, atınan avtomat jasaladı.",
+      slugHint: "Atınan avtomat toltırıladı (arnawlı belgilersiz, probeller ornına defis); qálesańız ózgertiń.",
       course_id: "Kurs",
       position: "Tártip nomeri",
       summary: "Qısqasha",
