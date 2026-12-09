@@ -6,6 +6,7 @@ import { ListLink } from "@/components/ListLink";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { api } from "@/lib/api";
+import { displayName } from "@/lib/display";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
@@ -47,11 +48,11 @@ export default async function AuthorPage({ params }: Props) {
     <>
       <JsonLd data={profileLd(author)} />
       <div className={`${container} max-w-[1000px] py-10`}>
-        <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.authors.title }, { label: author.name }]} />
+        <Breadcrumbs items={[{ label: t.nav.home, href: "/" }, { label: t.authors.title }, { label: displayName(author.name) }]} />
         <header className="mt-6 flex flex-wrap items-center gap-5">
           <AuthorAvatar name={author.name} url={author.avatar_url} size={88} />
           <div className="min-w-0 flex-1">
-            <h1 className="text-3xl font-extrabold tracking-tight">{author.name}</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight">{displayName(author.name)}</h1>
             {author.bio && <p className="mt-2 max-w-2xl leading-relaxed text-muted">{author.bio}</p>}
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
               <span className="text-subtle">{t.authors.materials(author.published_count)}</span>

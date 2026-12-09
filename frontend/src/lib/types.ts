@@ -1,10 +1,14 @@
 /** Laravel `/api/v1` javoblarining shakllari (backend API Resource'lari bilan bir xil). */
 export type LanguageRef = { slug: string; name: string };
 
+/** Tildagi ko'rinadigan materiallar soni (backend LanguageStats). */
+export type LanguageStats = { courses: number; lessons: number; reference_entries: number; attributes: number };
+
 export type Language = LanguageRef & {
   short_description: string | null;
   category_label: string | null;
   sample_snippet: string | null;
+  stats?: LanguageStats;
 };
 
 export type LanguageDetail = Language & {

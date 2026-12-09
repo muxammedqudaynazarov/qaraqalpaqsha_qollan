@@ -103,13 +103,13 @@ describe('settings, home and search', function () {
         Language::factory()->count(2)->create();
         Article::factory()->published()->count(5)->create();
         Recipe::factory()->published()->count(6)->create();
-        Task::factory()->published()->count(6)->create();
+        Task::factory()->published()->count(7)->create();
 
         $this->getJson('/api/v1/home')
             ->assertOk()
             ->assertJsonCount(4, 'data.latest_articles')
             ->assertJsonCount(5, 'data.recipes')
-            ->assertJsonCount(5, 'data.tasks')
+            ->assertJsonCount(6, 'data.tasks')
             ->assertJsonStructure(['data' => ['languages', 'latest_articles', 'recipes', 'tasks', 'settings' => ['telegram_url']]]);
     });
 

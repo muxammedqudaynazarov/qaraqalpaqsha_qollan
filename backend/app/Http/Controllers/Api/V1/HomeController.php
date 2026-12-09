@@ -30,7 +30,7 @@ class HomeController extends Controller
                 $latest(PublicContent::articles()->with(['languages', 'cover', 'authors.avatarMedia']), 4)
             )->resolve($request),
             'recipes' => RecipeResource::collection($latest(PublicContent::recipes()->with('language'), 5))->resolve($request),
-            'tasks' => TaskResource::collection($latest(PublicContent::tasks()->with('language'), 5))->resolve($request),
+            'tasks' => TaskResource::collection($latest(PublicContent::tasks()->with('language'), 6))->resolve($request),
             'authors' => AuthorResource::collection(PublicAuthors::top(8))->resolve($request),
             'settings' => PublicSettings::all(),
         ]]);

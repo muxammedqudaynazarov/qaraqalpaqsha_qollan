@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthorCard } from "@/components/AuthorCard";
-import { ArticleCard } from "@/components/ArticleCard";
-import { LanguageCard } from "@/components/LanguageCard";
-import { ListLink } from "@/components/ListLink";
+import { LanguageExplorer } from "@/components/home/LanguageExplorer";
+import { NewsCard } from "@/components/home/NewsCard";
+import { TaskCard } from "@/components/home/TaskCard";
 import { SearchBox } from "@/components/SearchBox";
-import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { api } from "@/lib/api";
 import { highlight } from "@/lib/highlight";
 import { t } from "@/lib/i18n/kaa";
@@ -32,6 +31,9 @@ export default async function Home() {
   const [home, sample] = await Promise.all([api.home(), highlight(SAMPLE, "html")]);
   if (!home) throw new Error("home missing");
   const { languages, latest_articles: articles, tasks, authors, settings } = home;
+  const snippets = Object.fromEntries(await Promise.all(
+    languages.filter((l) => l.sample_snippet).map(async (l) => [l.slug, await highlight(l.sample_snippet!, l.slug)] as const),
+  ));
 
   return (
     <>
@@ -70,44 +72,52 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className={`${container} pb-10 pt-16`}>
+      <section className={`${container} pb-14 pt-16`}>
         <h2 className="text-3xl font-extrabold tracking-tight">{t.home.languagesTitle}</h2>
         <p className="mt-2 text-[1.0625rem] text-muted">{t.home.languagesLead}</p>
-        <div className="mt-8 flex flex-wrap gap-5">
-          {languages.map((l) => <LanguageCard key={l.slug} language={l} />)}
-        </div>
+        <div className="mt-8"><LanguageExplorer languages={languages} snippets={snippets} /></div>
       </section>
 
-      <section className={`${container} flex flex-wrap items-start gap-10 pb-16 pt-6`}>
-        <div className="min-w-0 flex-[2_1_560px]">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-2xl font-extrabold tracking-tight">{t.home.latestArticles}</h2>
-            <Link href={paths.articles()} className="text-[0.9375rem] font-semibold">{t.home.allArticles}</Link>
-          </div>
-          {articles.length === 0 && <p className="mt-4 text-muted">{t.lists.empty}</p>}
-          <div className="mt-5 flex flex-col gap-4">
-            {articles.map((a) => <ArticleCard key={a.slug} article={a} headingLevel={3} />)}
-          </div>
-        </div>
-        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
-          <div className="rounded-2xl border border-line p-6">
-            <h2 className="text-xl font-extrabold">{t.home.tasksTitle}</h2>
-            <p className="mb-3 mt-1 text-sm text-subtle">{t.home.tasksLead}</p>
-            <ul>{tasks.map((x) => <ListLink key={x.slug} href={paths.task(x.slug)} title={x.title} aside={<DifficultyBadge value={x.difficulty} />} />)}</ul>
-          </div>
-        </aside>
-      </section>
-
-      {authors.length > 0 && (
+      {articles.length > 0 && (
         <section className={`${container} pb-16`}>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t.authors.title}</h2>
-          <p className="mt-1 text-muted">{t.authors.homeLead}</p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {authors.map((a) => <AuthorCard key={a.slug} author={a} />)}
+          <SectionHead title={t.home.latestArticles} href={paths.articles()} more={t.home.allArticles} />
+          <div className="mt-6 grid gap-5 sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
+            {articles.map((a) => <NewsCard key={a.slug} article={a} />)}
           </div>
         </section>
       )}
 
+      {tasks.length > 0 && (
+        <section className="border-y border-line bg-surface">
+          <div className={`${container} py-14`}>
+            <SectionHead title={t.home.tasksTitle} lead={t.home.tasksLead} href={paths.tasks()} more={t.home.allTasks} />
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {tasks.map((x) => <TaskCard key={x.slug} task={x} />)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {authors.length > 0 && (
+        <section className={`${container} py-16`}>
+          <SectionHead title={t.authors.title} lead={t.authors.homeLead} href={paths.authors()} more={t.authors.all} />
+          <div className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+            {authors.map((a) => <AuthorCard key={a.slug} author={a} />)}
+          </div>
+        </section>
+      )}
     </>
+  );
+}
+
+function SectionHead({ title, lead, href, more }: { title: string; lead?: string; href: string; more: string }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div>
+        <h2 className="text-2xl font-extrabold tracking-tight">{title}</h2>
+        {lead && <p className="mt-1 text-muted">{lead}</p>}
+      </div>
+      <Link href={href} className="text-[0.9375rem] font-semibold">{more}</Link>
+    </div>
   );
 }

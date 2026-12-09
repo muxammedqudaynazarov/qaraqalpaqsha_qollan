@@ -103,3 +103,12 @@ describe("ArticleCard", () => {
     expect(out).toContain('href="/authors/ali"');
   });
 });
+
+describe("AuthorCard (new look)", () => {
+  it("shows ALL-CAPS names in normal case with tinted initials", () => {
+    const out = html(<AuthorCard author={{ slug: "b", name: "BARLÍQBAEV KUANISH MURATBEK ULI", avatar_url: null, bio: null, published_count: 7 }} />);
+    expect(out).toContain("Barlıqbaev Kuanish Muratbek Uli");
+    expect(out).toContain(">BK<");
+    expect(out).toContain("7 material");
+  });
+});

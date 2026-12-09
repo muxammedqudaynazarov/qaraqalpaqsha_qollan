@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { displayName } from "@/lib/display";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import type { AuthorRef } from "@/lib/types";
@@ -14,7 +15,7 @@ export function AuthorLine({ authors, compact = false }: { authors: AuthorRef[] 
       {authors.map((a) => (
         <Link key={a.slug} href={paths.author(a.slug)} className="inline-flex items-center gap-1.5 font-medium text-ink no-underline hover:text-accent">
           <AuthorAvatar name={a.name} url={a.avatar_url} size={compact ? 20 : 28} />
-          {a.name}
+          {displayName(a.name)}
         </Link>
       ))}
     </p>
