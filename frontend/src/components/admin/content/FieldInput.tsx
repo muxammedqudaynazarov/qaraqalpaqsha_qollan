@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { FieldSpec } from "@/lib/admin/contentTypes";
 import { BROWSERS } from "@/lib/browsers";
 import { labelOf, query, useStructure } from "@/lib/admin/queries";
-import type { ContentItem, MediaItem, One, Page } from "@/lib/admin/types";
+import type { ContentItem, One, Page } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
 import { useAdmin } from "../AdminProviders";
 import { MediaPicker } from "../editor/MediaPicker";
@@ -103,22 +103,23 @@ function StructureChecks({ spec, label, value, onChange, error, disabled }: { sp
   );
 }
 
-function MediaField({ label, value, onChange, error, disabled }: { label: string; value: unknown; onChange: (v: unknown) => void; error?: string; disabled?: boolean }) {
+/** Rasm tanlash maydoni; `previewUrl` — avval tanlangan rasmning manzili (tahrirlashda ko'rsatish uchun). */
+export function MediaField({ label, value, onChange, error, disabled, previewUrl = null }: { label: string; value: unknown; onChange: (v: unknown) => void; error?: string; disabled?: boolean; previewUrl?: string | null }) {
   const [open, setOpen] = useState(false);
-  const [preview, setPreview] = useState<MediaItem | null>(null);
+  const [preview, setPreview] = useState<string | null>(value ? previewUrl : null);
 
   return (
     <Labeled label={label} error={error}>
       <div className="flex items-center gap-3">
         {preview && (
           // eslint-disable-next-line @next/next/no-img-element -- admin oldindan ko'rish
-          <img src={preview.url} alt="" className="h-16 w-28 rounded-md border border-line object-cover" />
+          <img src={preview} alt="" className="h-16 w-28 rounded-md border border-line object-cover" />
         )}
-        {value ? <span className="text-sm text-muted">#{String(value)}</span> : null}
+        {value && !preview ? <span className="text-sm text-muted">#{String(value)}</span> : null}
         {!disabled && <button type="button" className={btn.secondary} onClick={() => setOpen(true)}>{t.admin.media.choose}</button>}
         {!disabled && value ? <button type="button" className={btn.small} onClick={() => { onChange(null); setPreview(null); }}>{t.admin.media.remove}</button> : null}
       </div>
-      {open && <MediaPicker onClose={() => setOpen(false)} onPick={(m) => { onChange(m.id); setPreview(m); setOpen(false); }} />}
+      {open && <MediaPicker onClose={() => setOpen(false)} onPick={(m) => { onChange(m.id); setPreview(m.url); setOpen(false); }} />}
     </Labeled>
   );
 }

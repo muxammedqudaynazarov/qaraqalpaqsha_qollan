@@ -20,6 +20,10 @@ describe("site CSP", () => {
     expect(csp).toContain("frame-src 'self' https://challenges.cloudflare.com");
   });
 
+  it("shows uploaded images from the API origin even when it is plain http (local development)", () => {
+    expect(buildCsp("n", { dev: true, apiOrigin: "http://localhost:8000" })).toContain("img-src 'self' data: blob: https: http://localhost:8000");
+  });
+
   it("ignores an API origin that is not a URL", () => {
     expect(buildCsp("n", { dev: false, apiOrigin: "javascript:alert(1)" })).not.toContain("javascript:");
     expect(buildCsp("n", { dev: false, apiOrigin: "https://api.qollan.uz/path?x" })).toContain("https://api.qollan.uz https://challenges");

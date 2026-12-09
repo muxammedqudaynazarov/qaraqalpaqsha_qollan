@@ -12,7 +12,7 @@ export type Language = LanguageRef & {
 };
 
 export type LanguageDetail = Language & {
-  courses: { slug: string; title: string; description: string | null; level: string | null; lessons_count: number }[];
+  courses: { slug: string; title: string; description: string | null; level: string | null; cover_url: string | null; lessons_count: number }[];
   reference_groups: { slug: string; title: string; entries_count: number }[];
 };
 
@@ -39,6 +39,7 @@ export type Course = {
   title: string;
   description: string | null;
   level: string | null;
+  cover_url: string | null;
   language: LanguageRef;
   lessons_count: number;
   lessons?: { slug: string; position: number; title: string; summary: string | null }[];

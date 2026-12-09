@@ -28,7 +28,7 @@ export function buildCsp(nonce: string, { dev, apiOrigin }: { dev: boolean; apiO
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
     // Shiki va CodeMirror inline style ishlatadi; style skript bajara olmaydi.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https:",
+    `img-src 'self' data: blob: https:${api ? ` ${api}` : ""}`,
     "font-src 'self' data:",
     `connect-src ${connect}`,
     `frame-src 'self' ${TURNSTILE}`,

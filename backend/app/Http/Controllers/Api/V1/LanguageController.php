@@ -22,7 +22,7 @@ class LanguageController extends Controller
     {
         $model = Language::visible()->where('slug', $language)
             ->with([
-                'courses' => fn ($q) => $q->where('is_published', true)
+                'courses' => fn ($q) => $q->where('is_published', true)->with('cover')
                     ->withCount(['lessons' => fn (Builder $l) => $l->published()])
                     ->orderBy('sort_order'),
                 'referenceGroups' => fn ($q) => $q

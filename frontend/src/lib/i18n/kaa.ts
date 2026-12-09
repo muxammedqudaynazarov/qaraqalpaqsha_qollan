@@ -357,7 +357,7 @@ export const t = {
       fields: {
         slug: "Mánzil (slug)", name: "Atı", title: "Atı", short_description: "Qısqasha táriyp", category_label: "Kategoriya",
         sample_snippet: "Mısal kod", sort_order: "Tártip", is_published: "Saytta kórinedi", language_id: "Til", description: "Táriyp",
-        level: "Dárejesi", setup_sql: "SQL (CREATE TABLE + INSERT)", is_active: "Aktiv",
+        level: "Dárejesi", setup_sql: "SQL (CREATE TABLE + INSERT)", is_active: "Aktiv", cover_media_id: "Muqova súwreti",
       } as Record<string, string>,
       levels: { baslawshi: "Baslawshı", orta: "Orta", joqari: "Joqarı" } as Record<string, string>,
     },

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CourseCard } from "@/components/CourseCard";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { api } from "@/lib/api";
 import { t } from "@/lib/i18n/kaa";
@@ -29,13 +30,7 @@ export default async function LanguagePage({ params }: Props) {
           <h2 className="text-2xl font-extrabold">{t.language.courses}</h2>
           {language.courses.length === 0 && <p className="mt-3 text-muted">{t.language.noCourses}</p>}
           <ul className="mt-4 flex flex-col gap-3">
-            {language.courses.map((c) => (
-              <li key={c.slug} className="rounded-xl border border-line p-5">
-                <Link href={paths.course(c.slug)} className="text-lg font-bold text-ink no-underline hover:text-accent">{c.title}</Link>
-                {c.description && <p className="mt-1 text-[0.9375rem] text-muted">{c.description}</p>}
-                <p className="mt-2 text-sm text-subtle">{t.language.lessonsCount(c.lessons_count)}</p>
-              </li>
-            ))}
+            {language.courses.map((c) => <li key={c.slug}><CourseCard course={c} headingLevel={3} /></li>)}
           </ul>
         </section>
         <section>

@@ -17,6 +17,9 @@ class Course extends Model
 
     protected $casts = ['is_published' => 'boolean'];
 
+    /** Admin panel muqovani oldindan ko'rsatishi uchun. */
+    protected $appends = ['cover_url'];
+
     /** Kurs va uning tili ikkalasi ham nashr qilingan. */
     public function scopeVisible(Builder $query): Builder
     {
@@ -27,6 +30,16 @@ class Course extends Model
     public function language(): BelongsTo
     {
         return $this->belongsTo(Language::class);
+    }
+
+    public function cover(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'cover_media_id');
+    }
+
+    public function getCoverUrlAttribute(): ?string
+    {
+        return $this->cover?->url();
     }
 
     public function lessons(): HasMany

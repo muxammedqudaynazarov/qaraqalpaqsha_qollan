@@ -35,6 +35,7 @@ class CourseController extends StructureController
             'slug' => ['nullable', ...self::slugRule(), Rule::unique('courses', 'slug')->ignore($existing)],
             'description' => ['nullable', 'string', 'max:2000'],
             'level' => ['nullable', Rule::in(['baslawshi', 'orta', 'joqari'])],
+            'cover_media_id' => ['nullable', 'integer', 'exists:media,id'],
             'sort_order' => ['nullable', 'integer'],
             'is_published' => ['sometimes', 'boolean'],
         ];

@@ -35,7 +35,7 @@ class CourseController extends Controller
     /** Ko'rinadigan kurslar, tili va nashr qilingan darslar soni bilan. */
     public static function query(): Builder
     {
-        return Course::visible()->with('language')
+        return Course::visible()->with(['language', 'cover'])
             ->withCount(['lessons' => fn (Builder $q) => $q->published()]);
     }
 }

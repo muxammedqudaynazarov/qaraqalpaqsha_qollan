@@ -102,10 +102,11 @@ export function articleLd({ type, title, description, path, publishedTime, autho
 }
 
 /** Kurs (Sabaqlıq). */
-export const courseLd = (c: { title: string; description?: string | null; path: string }) => ({
+export const courseLd = (c: { title: string; description?: string | null; path: string; image?: string | null }) => ({
   "@type": "Course",
   name: c.title,
   ...(c.description ? { description: c.description } : {}),
+  ...(c.image ? { image: c.image } : {}),
   url: absolute(c.path),
   inLanguage: "kaa",
   provider: publisherLd(),

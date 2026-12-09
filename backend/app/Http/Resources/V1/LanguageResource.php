@@ -23,6 +23,7 @@ class LanguageResource extends JsonResource
                 'title' => $c->title,
                 'description' => $c->description,
                 'level' => $c->level,
+                'cover_url' => $c->cover?->url(),
                 'lessons_count' => (int) $c->lessons_count,
             ])),
             'reference_groups' => $this->whenLoaded('referenceGroups', fn () => $this->referenceGroups->map(fn ($g) => [

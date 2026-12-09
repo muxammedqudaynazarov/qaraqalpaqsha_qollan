@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { authorsMeta } from "./seo";
+import { authorsMeta, courseLd } from "./seo";
 
 vi.mock("server-only", () => ({}));
 
@@ -134,5 +134,12 @@ describe("structured data builders", () => {
       inLanguage: "kaa", author: [{ "@type": "Person", name: "Ali Avtor", url: "https://qollan.uz/authors/ali" }],
       publisher: { "@type": "Organization", name: "QollanUZ" },
     });
+  });
+});
+
+describe("courseLd", () => {
+  it("adds the cover as the course image", () => {
+    expect(courseLd({ title: "HTML", path: "/tutorials/html", image: "https://qollan.uz/storage/media/k.webp" }).image).toBe("https://qollan.uz/storage/media/k.webp");
+    expect(courseLd({ title: "HTML", path: "/tutorials/html" })).not.toHaveProperty("image");
   });
 });

@@ -8,11 +8,13 @@ import { labelOf, useStructure, type StructureRow } from "@/lib/admin/queries";
 import { t } from "@/lib/i18n/kaa";
 import { followSlug } from "@/lib/slug";
 import { useAdmin } from "./AdminProviders";
+import { MediaField } from "./content/FieldInput";
 import { btn, inputClass, Labeled, Notice, textareaClass } from "./ui";
 
 export type StructureKind = "languages" | "courses" | "reference-groups" | "sql-datasets";
-type Kind = "text" | "textarea" | "code" | "number" | "bool" | "language" | "level";
-type Spec = { name: string; kind: Kind; required?: boolean };
+type Kind = "text" | "textarea" | "code" | "number" | "bool" | "language" | "level" | "media";
+/** `preview` — rasm maydoni uchun backend qaytaradigan manzil maydoni (masalan cover_url). */
+type Spec = { name: string; kind: Kind; required?: boolean; preview?: string };
 
 /** Backend StructureController qoidalari bilan bir xil maydonlar. */
 export const STRUCTURE_FIELDS: Record<StructureKind, Spec[]> = {
@@ -24,6 +26,7 @@ export const STRUCTURE_FIELDS: Record<StructureKind, Spec[]> = {
   courses: [
     { name: "language_id", kind: "language", required: true }, { name: "title", kind: "text", required: true },
     { name: "slug", kind: "text" }, { name: "description", kind: "textarea" }, { name: "level", kind: "level" },
+    { name: "cover_media_id", kind: "media", preview: "cover_url" },
     { name: "sort_order", kind: "number" }, { name: "is_published", kind: "bool" },
   ],
   "reference-groups": [
@@ -94,10 +97,10 @@ export function StructureManager({ kind }: { kind: StructureKind }) {
       {error && !editing && <div className="mt-4"><Notice kind="error">{error.message}</Notice></div>}
 
       {editing && (
-        <form onSubmit={save} className="mt-5 flex max-w-2xl flex-col gap-4 rounded-xl border border-line p-5">
+        <form key={editing.id ?? "new"} onSubmit={save} className="mt-5 flex max-w-2xl flex-col gap-4 rounded-xl border border-line p-5">
           {error && <Notice kind="error">{error.message}</Notice>}
           {fields.map((f) => (
-            <StructureInput key={f.name} spec={f} value={editing.values[f.name]} error={error?.field(f.name)} languages={languages.data ?? []}
+            <StructureInput key={f.name} spec={f} value={editing.values[f.name]} preview={f.preview ? editing.values[f.preview] : null} error={error?.field(f.name)} languages={languages.data ?? []}
               onChange={(v) => setEditing(withSlug(editing, f.name, v))} />
           ))}
           <div className="flex gap-3">
@@ -127,11 +130,14 @@ export function StructureManager({ kind }: { kind: StructureKind }) {
   );
 }
 
-function StructureInput({ spec, value, onChange, error, languages }: { spec: Spec; value: unknown; onChange: (v: unknown) => void; error?: string; languages: StructureRow[] }) {
+function StructureInput({ spec, value, preview, onChange, error, languages }: { spec: Spec; value: unknown; preview?: unknown; onChange: (v: unknown) => void; error?: string; languages: StructureRow[] }) {
   const id = `structure-${spec.name}`;
   const label = `${s.fields[spec.name] ?? spec.name}${spec.required ? " *" : ""}`;
   const str = value === null || value === undefined ? "" : String(value);
 
+  if (spec.kind === "media") {
+    return <MediaField label={label} value={value} previewUrl={typeof preview === "string" ? preview : null} onChange={onChange} error={error} />;
+  }
   if (spec.kind === "bool") {
     return <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} /> {label}</label>;
   }

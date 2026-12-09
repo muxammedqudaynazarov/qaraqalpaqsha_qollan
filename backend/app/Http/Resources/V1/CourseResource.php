@@ -16,6 +16,7 @@ class CourseResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
             'level' => $this->level,
+            'cover_url' => $this->cover?->url(),
             'language' => LanguageResource::ref($this->language),
             'lessons_count' => (int) $this->lessons_count,
             'lessons' => $this->whenLoaded('lessons', fn () => $this->lessons->map(fn ($l) => [
