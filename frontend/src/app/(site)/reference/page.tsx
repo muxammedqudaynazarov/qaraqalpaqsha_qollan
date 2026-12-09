@@ -5,8 +5,9 @@ import { api } from "@/lib/api";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: t.lists.references, description: t.lists.referencesLead };
+export const metadata: Metadata = pageMeta({ title: t.lists.references, description: t.lists.referencesLead, path: paths.references() });
 
 export default async function ReferencesPage() {
   const languages = (await api.languages()) ?? [];

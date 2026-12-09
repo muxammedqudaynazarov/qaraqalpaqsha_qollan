@@ -3,12 +3,14 @@ import { notFound } from "next/navigation";
 import { ContentRenderer } from "@/components/content/ContentRenderer";
 import { api } from "@/lib/api";
 import { container } from "@/lib/server";
+import { pageMeta } from "@/lib/seo";
+import { paths } from "@/lib/paths";
 
 type Props = { params: Promise<{ page: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await api.page((await params).page);
-  return page ? { title: page.title } : {};
+  return page ? pageMeta({ title: page.title, path: paths.page(page.slug) }) : {};
 }
 
 export default async function StaticPage({ params }: Props) {

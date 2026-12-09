@@ -214,6 +214,28 @@ sudo systemctl restart qollan-frontend && sudo systemctl reload php8.3-fpm
 Yoki `backend/.env` dagi shu qatorlarni qo'lda to'ldirib, `cd backend && sudo -u www-data php artisan optimize` bajaring.
 Tekshirish: `curl https://api.qollan.uz/api/admin/auth/config` → `providers` ro'yxatida `google`, `yandex`, `github`.
 
+## 11a. Qidiruv tizimlariga qo'shish (Google, Yandex, Bing)
+
+Sayt qidiruv tizimlari uchun tayyor: `sitemap.xml`, `robots.txt`, har bir sahifada canonical, Open Graph va
+schema.org (JSON-LD) ma'lumotlari, muallif sahifalarida `Person`. Lekin yangi domenni qidiruv tizimlari o'zi juda
+sekin topadi — saytni ularga **qo'lda qo'shish** kerak:
+
+1. **Google Search Console** — https://search.google.com/search-console
+   - **Domain** turini tanlang (`qollan.uz`) → Google bergan **TXT** yozuvini Cloudflare'da
+     **DNS → Add record → TXT**, Name: `@` sifatida qo'shing → **Verify**.
+     (Yoki **URL prefix** turi → "HTML tag" usuli → `content="…"` ichidagi kodni admin panel →
+     **Sazlawlar → Google Search Console kodı** ga yozing.)
+   - **Sitemaps** → `https://qollan.uz/sitemap.xml` → **Submit**.
+   - **URL Inspection** → bosh sahifa va muhim sahifalar uchun **Request indexing**.
+2. **Yandex Webmaster** — https://webmaster.yandex.com → saytni qo'shing → tasdiqlash: **meta-teg** (kodni
+   admin → Sazlawlar → **Yandex Webmaster kodı** ga) yoki **DNS** (TXT yozuvi Cloudflare'da) →
+   **Indeksatsiya → Sitemap fayllari** → `https://qollan.uz/sitemap.xml`.
+3. **Bing Webmaster Tools** — https://www.bing.com/webmasters → **Import from Google Search Console**.
+
+Cloudflare'da **Security → Bots** bo'limida qidiruv robotlari bloklanmaganini tekshiring ("verified bots"
+ruxsat etilgan bo'lishi kerak). Indekslash odatda bir necha kundan bir necha haftagacha davom etadi; muallif
+ismi bo'yicha natijalar muallif sahifasi (`/authors/...`) indekslangandan keyin chiqadi.
+
 ## 12. Zaxira nusxa (backup)
 
 Har kuni 03:30 da bazani saqlash, 14 kundan eskilarini o'chirish:

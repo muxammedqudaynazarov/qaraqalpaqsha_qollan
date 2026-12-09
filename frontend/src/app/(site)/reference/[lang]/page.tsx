@@ -7,12 +7,13 @@ import { api } from "@/lib/api";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
+import { pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const index = await api.reference((await params).lang);
-  return index ? { title: `${index.language.name} ${t.language.reference.toLowerCase()}` } : {};
+  return index ? pageMeta({ title: `${index.language.name} ${t.language.reference.toLowerCase()}`, path: paths.referenceIndex(index.language.slug) }) : {};
 }
 
 export default async function ReferenceIndexPage({ params }: Props) {

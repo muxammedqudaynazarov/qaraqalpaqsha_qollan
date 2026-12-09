@@ -25,7 +25,11 @@ export const t = {
     byMany: "Avtorlar:",
     title: "Avtorlar",
     homeLead: "Materiallardı tayarlaǵan adamlar",
+    pageLead: "QollanUZ saytında sabaqlıq, qollanba hám jańalıqlardı tayarlaǵan avtorlar.",
+    all: "Barlıq avtorlar →",
     materials: (n: number) => `${n} material`,
+    metaDescription: (name: string, count: number, titles: string[], bio: string | null) =>
+      [`${name} — QollanUZ saytındaǵı ${count} materialdıń avtorı`, bio?.trim(), titles.slice(0, 4).join(", ")].filter(Boolean).join(". ").slice(0, 300),
     articles: "Jańalıqlar",
     lessons: "Sabaqlar",
     referenceEntries: "Qollanba jazıwları",
@@ -49,7 +53,8 @@ export const t = {
       article: "Jańalıq",
       recipe: "Retsept",
       task: "Tapsırma",
-    },
+      author: "Avtor",
+    } as Record<string, string>,
   },
   home: {
     eyebrow: "Web hám programmalastırıw · qaraqalpaq tilinde",
@@ -384,7 +389,10 @@ export const t = {
       path: "Mánzil (/reference/html/a)",
       addRow: "+ qatar",
       registrationOpen: "Dizimnen ótiw ashıq",
-      registrationHint: "Spam kóbeyse waqıtsha jabıń: jańa hisaplar (Google/Yandex arqalı da) ashılmaydı.",
+      registrationHint: "Spam kóbeyse waqıtsha jabıń: jańa hisaplar (Google/Yandex/GitHub arqalı da) ashılmaydı.",
+      google: "Google Search Console kodı",
+      yandex: "Yandex Webmaster kodı",
+      verificationHint: "Tek content=«…» ishindegi kod, mısalı AbC123-x. Saytqa <meta> teg bolıp qosıladı.",
     },
     profile: {
       title: "Profil",

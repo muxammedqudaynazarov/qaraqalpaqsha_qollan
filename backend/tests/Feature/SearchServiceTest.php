@@ -2,6 +2,7 @@
 
 use App\Enums\ContentStatus;
 use App\Models\Article;
+use App\Models\Author;
 use App\Models\Course;
 use App\Models\Language;
 use App\Models\Lesson;
@@ -61,4 +62,25 @@ it('filters results by type', function () {
     expect($results)->toHaveCount(1)
         ->and($results[0]->type)->toBe('article')
         ->and($results[0]->path)->toStartWith('/news/');
+});
+
+describe('authors', function () {
+    it('finds an author with published material by name, whatever the letters', function () {
+        $author = Author::factory()->create(['name' => 'ABILKASÍMOV QUDAYBERGEN ABILKASÍM ULÍ', 'bio' => 'Mug\'allim']);
+        Article::factory()->published()->create()->syncAuthors([$author->id]);
+
+        $results = app(SearchService::class)->search('abilkasimov qudaybergen');
+
+        expect($results)->not->toBeEmpty()
+            ->and($results[0]->type)->toBe('author')
+            ->and($results[0]->title)->toBe('ABILKASÍMOV QUDAYBERGEN ABILKASÍM ULÍ')
+            ->and($results[0]->path)->toBe("/authors/{$author->slug}");
+        expect(app(SearchService::class)->search('Abilkasímov', 'author'))->toHaveCount(1);
+    });
+
+    it('does not find authors without published material', function () {
+        Author::factory()->create(['name' => 'Spam Avtor']);
+
+        expect(app(SearchService::class)->search('spam avtor'))->toBeEmpty();
+    });
 });

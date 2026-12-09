@@ -4,7 +4,7 @@ import { AuthorLine } from "@/components/AuthorLine";
 import { ContentRenderer } from "@/components/content/ContentRenderer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { api } from "@/lib/api";
-import { authorsMeta } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
@@ -13,7 +13,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const recipe = await api.recipe((await params).slug);
-  return recipe ? { title: recipe.title, authors: authorsMeta(recipe.authors) } : {};
+  return recipe ? pageMeta({ title: recipe.title, path: paths.recipe(recipe.slug), type: "article", authors: recipe.authors }) : {};
 }
 
 export default async function RecipePage({ params }: Props) {

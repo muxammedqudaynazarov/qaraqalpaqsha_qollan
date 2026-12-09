@@ -6,8 +6,9 @@ import { api } from "@/lib/api";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: t.lists.recipes };
+export const metadata: Metadata = pageMeta({ title: t.lists.recipes, path: paths.recipes() });
 
 export default async function RecipesPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const page = Math.max(1, Number((await searchParams).page) || 1);

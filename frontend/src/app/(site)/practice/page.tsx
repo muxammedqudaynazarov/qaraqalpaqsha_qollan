@@ -8,8 +8,9 @@ import { api } from "@/lib/api";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: t.lists.tasks };
+export const metadata: Metadata = pageMeta({ title: t.lists.tasks, description: t.home.tasksLead, path: paths.tasks() });
 
 const LEVELS = ["ansat", "orta", "quramali"];
 

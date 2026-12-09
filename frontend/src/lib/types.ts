@@ -109,6 +109,8 @@ export type Settings = {
   telegram_url: string | null;
   site_description: string | null;
   popular_searches: { label: string; path: string }[];
+  google_site_verification?: string | null;
+  yandex_verification?: string | null;
 };
 
 export type Home = {

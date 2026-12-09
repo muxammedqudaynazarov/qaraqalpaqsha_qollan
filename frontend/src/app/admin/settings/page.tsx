@@ -13,6 +13,8 @@ type SettingsData = {
   site_description: string | null;
   popular_searches: { label: string; path: string }[];
   registration_open: boolean;
+  google_site_verification: string | null;
+  yandex_verification: string | null;
 };
 
 const s = t.admin.settingsPage;
@@ -70,6 +72,12 @@ function SettingsForm({ initial, save }: { initial: SettingsData; save: (data: S
       </Labeled>
       <Labeled label={s.description} htmlFor="set-description" error={error?.field("site_description")}>
         <textarea id="set-description" rows={3} value={form.site_description ?? ""} onChange={(e) => setForm({ ...form, site_description: e.target.value || null })} className={textareaClass} />
+      </Labeled>
+      <Labeled label={s.google} htmlFor="set-google" error={error?.field("google_site_verification")} hint={s.verificationHint}>
+        <input id="set-google" value={form.google_site_verification ?? ""} onChange={(e) => setForm({ ...form, google_site_verification: e.target.value.trim() || null })} className={`${inputClass} font-mono text-sm`} />
+      </Labeled>
+      <Labeled label={s.yandex} htmlFor="set-yandex" error={error?.field("yandex_verification")}>
+        <input id="set-yandex" value={form.yandex_verification ?? ""} onChange={(e) => setForm({ ...form, yandex_verification: e.target.value.trim() || null })} className={`${inputClass} font-mono text-sm`} />
       </Labeled>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold">{s.popular}</legend>

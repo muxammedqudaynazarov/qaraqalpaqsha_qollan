@@ -3,11 +3,13 @@
 namespace App\Services\Search;
 
 use App\Models\Article;
+use App\Models\Author;
 use App\Models\Lesson;
 use App\Models\Recipe;
 use App\Models\ReferenceEntry;
 use App\Models\Task;
 use App\Support\Kaa;
+use App\Support\PublicAuthors;
 use App\Support\PublicContent;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,7 +22,7 @@ use Illuminate\Support\Str;
  */
 class SearchService
 {
-    public const TYPES = ['lesson', 'reference', 'article', 'recipe', 'task'];
+    public const TYPES = ['lesson', 'reference', 'article', 'recipe', 'task', 'author'];
 
     /** @return array<int, SearchResult> */
     public function search(string $query, ?string $type = null, int $limit = 20): array
@@ -40,6 +42,10 @@ class SearchService
             foreach ($rows as $row) {
                 $results[] = $toResult($row, (float) $row->score);
             }
+        }
+
+        if ($type === null || $type === 'author') {
+            array_push($results, ...$this->authors($term, $limit));
         }
 
         usort($results, fn (SearchResult $a, SearchResult $b) => $b->score <=> $a->score);
@@ -96,6 +102,36 @@ class SearchService
                 ),
             ],
         ];
+    }
+
+    /**
+     * Mualliflar ismi bo'yicha (spec 11: nashr qilingan materiali borlar). Mualliflar soni kichik —
+     * ismlar PHP'da Kaa::normalize bilan solishtiriladi (í/ı/ǵ… farqlanmaydi).
+     *
+     * @return list<SearchResult>
+     */
+    private function authors(string $term, int $limit): array
+    {
+        $counts = PublicAuthors::counts();
+        if ($counts === []) {
+            return [];
+        }
+
+        return Author::whereKey(array_keys($counts))->get()
+            ->map(function (Author $a) use ($term, $counts) {
+                $name = Kaa::normalize($a->name);
+                $score = match (true) {
+                    $name === $term => 1.0,
+                    str_starts_with($name, $term) => 0.9,
+                    str_contains($name, $term) => 0.7,
+                    default => 0.0,
+                };
+
+                return $score > 0 ? new SearchResult(
+                    'author', $a->name, Str::limit((string) ($a->bio ?: $counts[$a->id].' material'), 160), "/authors/{$a->slug}", $score,
+                ) : null;
+            })
+            ->filter()->sortByDesc('score')->take($limit)->values()->all();
     }
 
     private function snippet(?string $summary, ?string $html): string

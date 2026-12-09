@@ -6,8 +6,9 @@ import { api } from "@/lib/api";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: t.lists.articles, description: t.lists.newsLead };
+export const metadata: Metadata = pageMeta({ title: t.lists.articles, description: t.lists.newsLead, path: paths.articles() });
 
 type Props = { searchParams: Promise<{ page?: string; language?: string }> };
 

@@ -19,6 +19,7 @@ export const paths = {
   tasks: () => "/practice",
   task: (slug: string) => `/practice/${e(slug)}`,
   page: (slug: string) => `/${e(slug)}`,
+  authors: () => "/authors",
   author: (slug: string) => `/authors/${e(slug)}`,
   admin: () => "/admin",
   login: () => "/login",

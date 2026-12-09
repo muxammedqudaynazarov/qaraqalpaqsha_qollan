@@ -28,6 +28,8 @@ class SettingsController extends Controller
             'popular_searches.*.label' => ['required', 'string', 'max:40'],
             'popular_searches.*.path' => ['required', 'string', 'max:200', 'regex:/^\/(?!\/)/'],
             'registration_open' => ['sometimes', 'boolean'],
+            'google_site_verification' => ['sometimes', 'nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'yandex_verification' => ['sometimes', 'nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9_-]+$/'],
         ]);
 
         foreach ($data as $key => $value) {

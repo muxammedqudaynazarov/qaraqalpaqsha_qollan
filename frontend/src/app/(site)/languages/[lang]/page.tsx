@@ -6,12 +6,13 @@ import { api } from "@/lib/api";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
+import { pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const language = await api.language((await params).lang);
-  return language ? { title: language.name, description: language.short_description ?? undefined } : {};
+  return language ? pageMeta({ title: language.name, description: language.short_description, path: paths.language(language.slug) }) : {};
 }
 
 export default async function LanguagePage({ params }: Props) {

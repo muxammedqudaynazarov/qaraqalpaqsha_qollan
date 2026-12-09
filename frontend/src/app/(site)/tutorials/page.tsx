@@ -5,8 +5,9 @@ import { api } from "@/lib/api";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: t.lists.courses, description: t.lists.coursesLead };
+export const metadata: Metadata = pageMeta({ title: t.lists.courses, description: t.lists.coursesLead, path: paths.courses() });
 
 export default async function CoursesPage() {
   const courses = (await api.courses()) ?? [];

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthorCard } from "@/components/AuthorCard";
 import { ArticleCard } from "@/components/ArticleCard";
@@ -10,6 +11,11 @@ import { highlight } from "@/lib/highlight";
 import { t } from "@/lib/i18n/kaa";
 import { paths } from "@/lib/paths";
 import { container } from "@/lib/server";
+import { websiteLd } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+
+/** Bosh sahifa canonical manzili (sarlavha root layout'dagi standart). */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const SAMPLE = `<!DOCTYPE html>
 <html lang="kaa">
@@ -29,6 +35,7 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={websiteLd()} />
       <section className="border-b border-line bg-hero">
         <div className={`${container} flex flex-wrap items-center gap-12 py-16 lg:py-20`}>
           <div className="flex min-w-0 flex-[1.2_1_480px] flex-col gap-5">

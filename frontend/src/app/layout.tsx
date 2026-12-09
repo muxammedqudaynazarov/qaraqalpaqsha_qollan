@@ -3,16 +3,29 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import { connection } from "next/server";
 import { t } from "@/lib/i18n/kaa";
+import { safeSettings } from "@/lib/server";
 import "./globals.css";
 
 // Shriftlar o'z serverimizdan (Fontsource, latin-ext bilan: á ǵ ı ń ó ú) — Google'ga so'rov yo'q.
 
-export const metadata: Metadata = {
-  // Nisbiy manzillar (muallif sahifasi havolasi va b.) to'liq URL'ga aylanadi.
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
-  title: { default: `${t.site.name} — ${t.home.eyebrow}`, template: `%s — ${t.site.name}` },
-  description: t.site.tagline,
-};
+/** Umumiy metadata + Google/Yandex tasdiqlash kodlari (admin → Sazlawlar). */
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await safeSettings();
+  const description = settings?.site_description || t.site.tagline;
+
+  return {
+    // Nisbiy manzillar (canonical, og:url, muallif havolasi) to'liq URL'ga aylanadi.
+    metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+    title: { default: `${t.site.name} — ${t.home.eyebrow}`, template: `%s — ${t.site.name}` },
+    description,
+    applicationName: t.site.name,
+    openGraph: { siteName: t.site.name, locale: "kaa", type: "website", title: t.site.name, description },
+    verification: {
+      ...(settings?.google_site_verification ? { google: settings.google_site_verification } : {}),
+      ...(settings?.yandex_verification ? { yandex: settings.yandex_verification } : {}),
+    },
+  };
+}
 
 /** Faqat html/body: ochiq sayt `(site)`, kirish `(auth)`, admin `admin` o'z qobig'iga ega. */
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
