@@ -9,6 +9,7 @@ export type Language = LanguageRef & {
   category_label: string | null;
   sample_snippet: string | null;
   stats?: LanguageStats;
+  keywords?: string[];
 };
 
 export type LanguageDetail = Language & {
@@ -38,6 +39,7 @@ export type AuthorDetail = AuthorRef & {
 export type Nav = { slug: string; title: string; position?: number } | null;
 
 export type Course = {
+  keywords?: string[];
   slug: string;
   title: string;
   description: string | null;
@@ -49,6 +51,7 @@ export type Course = {
 };
 
 export type Lesson = {
+  keywords?: string[];
   contributors?: Contributor[];
   /** Ichki id — "Ózgertiw usınıw" havolasi uchun. */
   id?: number;
@@ -73,6 +76,7 @@ export type ReferenceIndex = {
 };
 
 export type ReferenceEntry = {
+  keywords?: string[];
   contributors?: Contributor[];
   /** Ichki id — "Ózgertiw usınıw" havolasi uchun. */
   id?: number;
@@ -95,6 +99,7 @@ export type ReferenceEntry = {
 };
 
 export type Article = {
+  keywords?: string[];
   contributors?: Contributor[];
   /** Ichki id — "Ózgertiw usınıw" havolasi uchun. */
   id?: number;
@@ -108,9 +113,10 @@ export type Article = {
   body_html?: string;
 };
 
-export type Recipe = { id?: number; contributors?: Contributor[]; slug: string; title: string; language: LanguageRef | null; authors?: AuthorRef[]; body_html?: string };
+export type Recipe = { id?: number; keywords?: string[]; contributors?: Contributor[]; slug: string; title: string; language: LanguageRef | null; authors?: AuthorRef[]; body_html?: string };
 
 export type Task = {
+  keywords?: string[];
   contributors?: Contributor[];
   /** Ichki id — "Ózgertiw usınıw" havolasi uchun. */
   id?: number;
@@ -123,7 +129,7 @@ export type Task = {
   solution_html?: string | null;
 };
 
-export type Page = { slug: string; title: string; body_html: string };
+export type Page = { slug: string; title: string; body_html: string; keywords?: string[] };
 
 export type Settings = {
   telegram_url: string | null;
@@ -131,6 +137,9 @@ export type Settings = {
   popular_searches: { label: string; path: string }[];
   google_site_verification?: string | null;
   yandex_verification?: string | null;
+  /** Bosh sahifa <title> va kalit so'zlar (admin → Sazlawlar). */
+  seo_title?: string | null;
+  seo_keywords?: string[];
 };
 
 export type Home = {

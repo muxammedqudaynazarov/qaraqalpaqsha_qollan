@@ -1,6 +1,6 @@
 import { t } from "@/lib/i18n/kaa";
 
-export type FieldKind = "text" | "textarea" | "number" | "rich" | "select" | "multiselect" | "media" | "browsers" | "code" | "difficulty" | "reference-parent";
+export type FieldKind = "text" | "textarea" | "number" | "rich" | "select" | "multiselect" | "media" | "browsers" | "code" | "difficulty" | "reference-parent" | "keywords";
 export type StructureSource = "languages" | "courses" | "reference-groups";
 export type FieldSpec = {
   name: string;
@@ -15,6 +15,8 @@ export type FieldSpec = {
 
 const f = t.admin.fields;
 const body: FieldSpec = { name: "body_html", label: f.body_html, kind: "rich" };
+/** Qidiruv tizimlari uchun kalit so'zlar (har bir turda, oxirida). */
+const keywords: FieldSpec = { name: "keywords", label: f.keywords, kind: "keywords", hint: f.keywordsHint };
 
 /** Backend `ContentType` enum bilan bir xil kalitlar va maydonlar. */
 export const CONTENT_TYPES = {
@@ -25,6 +27,7 @@ export const CONTENT_TYPES = {
       { name: "position", label: f.position, kind: "number" },
       { name: "summary", label: f.summary, kind: "textarea" },
       body,
+      keywords,
     ],
   },
   "reference-entries": {
@@ -36,6 +39,7 @@ export const CONTENT_TYPES = {
       { name: "syntax", label: f.syntax, kind: "code" },
       body,
       { name: "browser_support", label: f.browser_support, kind: "browsers" },
+      keywords,
     ],
   },
   articles: {
@@ -45,11 +49,12 @@ export const CONTENT_TYPES = {
       { name: "language_ids", label: f.language_ids, kind: "multiselect", source: "languages" },
       { name: "cover_media_id", label: f.cover_media_id, kind: "media" },
       body,
+      keywords,
     ],
   },
   recipes: {
     label: t.admin.nav.recipes, hasAuthors: true,
-    fields: [{ name: "language_id", label: f.language_id, kind: "select", source: "languages" }, body],
+    fields: [{ name: "language_id", label: f.language_id, kind: "select", source: "languages" }, body, keywords],
   },
   tasks: {
     label: t.admin.nav.tasks, hasAuthors: true,
@@ -58,9 +63,10 @@ export const CONTENT_TYPES = {
       { name: "difficulty", label: f.difficulty, kind: "difficulty", required: true },
       body,
       { name: "solution_html", label: f.solution_html, kind: "rich" },
+      keywords,
     ],
   },
-  pages: { label: t.admin.nav.pages, hasAuthors: false, fields: [body] },
+  pages: { label: t.admin.nav.pages, hasAuthors: false, fields: [body, keywords] },
 } satisfies Record<string, { label: string; hasAuthors: boolean; fields: FieldSpec[] }>;
 
 export type ContentTypeKey = keyof typeof CONTENT_TYPES;

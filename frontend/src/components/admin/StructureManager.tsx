@@ -29,10 +29,11 @@ import { t } from "@/lib/i18n/kaa";
 import { followSlug } from "@/lib/slug";
 import { useAdmin } from "./AdminProviders";
 import { MediaField } from "./content/FieldInput";
+import { KeywordsInput } from "./content/KeywordsInput";
 import { Notice, PageHeader } from "./ui";
 
 export type StructureKind = "languages" | "courses" | "reference-groups" | "sql-datasets";
-type Kind = "text" | "textarea" | "code" | "number" | "bool" | "language" | "level" | "media";
+type Kind = "text" | "textarea" | "code" | "number" | "bool" | "language" | "level" | "media" | "keywords";
 /** `preview` — rasm maydoni uchun backend qaytaradigan manzil maydoni (masalan cover_url). */
 type Spec = { name: string; kind: Kind; required?: boolean; preview?: string };
 
@@ -41,12 +42,14 @@ export const STRUCTURE_FIELDS: Record<StructureKind, Spec[]> = {
   languages: [
     { name: "name", kind: "text", required: true }, { name: "slug", kind: "text", required: true },
     { name: "category_label", kind: "text" }, { name: "short_description", kind: "textarea" },
-    { name: "sample_snippet", kind: "code" }, { name: "sort_order", kind: "number" }, { name: "is_published", kind: "bool" },
+    { name: "sample_snippet", kind: "code" }, { name: "keywords", kind: "keywords" },
+    { name: "sort_order", kind: "number" }, { name: "is_published", kind: "bool" },
   ],
   courses: [
     { name: "language_id", kind: "language", required: true }, { name: "title", kind: "text", required: true },
     { name: "slug", kind: "text" }, { name: "description", kind: "textarea" }, { name: "level", kind: "level" },
     { name: "cover_media_id", kind: "media", preview: "cover_url" },
+    { name: "keywords", kind: "keywords" },
     { name: "sort_order", kind: "number" }, { name: "is_published", kind: "bool" },
   ],
   "reference-groups": [
@@ -166,6 +169,9 @@ function StructureInput({ spec, value, preview, onChange, error, languages }: { 
   const label = `${s.fields[spec.name] ?? spec.name}${spec.required ? " *" : ""}`;
   const str = value === null || value === undefined ? "" : String(value);
 
+  if (spec.kind === "keywords") {
+    return <KeywordsInput id={id} label={label} value={Array.isArray(value) ? (value as string[]) : []} onChange={onChange} error={error} hint={t.admin.fields.keywordsHint} />;
+  }
   if (spec.kind === "media") {
     return <MediaField label={label} value={value} previewUrl={typeof preview === "string" ? preview : null} onChange={onChange} error={error} />;
   }

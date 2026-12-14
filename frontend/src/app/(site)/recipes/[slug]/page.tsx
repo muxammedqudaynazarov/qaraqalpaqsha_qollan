@@ -1,4 +1,5 @@
 import { ContribRefs, ContributorsList } from "@/components/content/Contributors";
+import { KeywordTags } from "@/components/content/KeywordTags";
 import { marksFor } from "@/lib/contributors";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -16,7 +17,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const recipe = await api.recipe((await params).slug);
-  return recipe ? pageMeta({ title: recipe.title, path: paths.recipe(recipe.slug), type: "article", authors: recipe.authors }) : {};
+  return recipe ? pageMeta({ title: recipe.title, path: paths.recipe(recipe.slug), type: "article", authors: recipe.authors, keywords: recipe.keywords }) : {};
 }
 
 export default async function RecipePage({ params }: Props) {
@@ -30,6 +31,7 @@ export default async function RecipePage({ params }: Props) {
       <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight">{recipe.title}<ContribRefs numbers={marks.title} /></h1>
       <div className="mt-3"><AuthorLine authors={recipe.authors} /></div>
       <div className="mt-8"><ContentRenderer html={recipe.body_html ?? ""}  marks={marks.headings} /></div>
+      <KeywordTags keywords={recipe.keywords} />
       <ContributorsList contributors={recipe.contributors} />
       <SuggestEditLink type="recipes" id={recipe.id} />
     </article>

@@ -10,7 +10,7 @@ type Props = { params: Promise<{ page: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await api.page((await params).page);
-  return page ? pageMeta({ title: page.title, path: paths.page(page.slug) }) : {};
+  return page ? pageMeta({ title: page.title, path: paths.page(page.slug), keywords: page.keywords }) : {};
 }
 
 export default async function StaticPage({ params }: Props) {

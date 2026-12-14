@@ -13,7 +13,7 @@ type Props = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const language = await api.language((await params).lang);
-  return language ? pageMeta({ title: language.name, description: language.short_description, path: paths.language(language.slug) }) : {};
+  return language ? pageMeta({ title: t.language.metaTitle(language.name), description: language.short_description, path: paths.language(language.slug), keywords: language.keywords }) : {};
 }
 
 export default async function LanguagePage({ params }: Props) {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { authorsMeta, courseLd } from "./seo";
+import { articleLd, authorsMeta, courseLd, pageMeta } from "./seo";
 
 vi.mock("server-only", () => ({}));
 
@@ -141,5 +141,16 @@ describe("courseLd", () => {
   it("adds the cover as the course image", () => {
     expect(courseLd({ title: "HTML", path: "/tutorials/html", image: "https://qollan.uz/storage/media/k.webp" }).image).toBe("https://qollan.uz/storage/media/k.webp");
     expect(courseLd({ title: "HTML", path: "/tutorials/html" })).not.toHaveProperty("image");
+  });
+});
+
+describe("pageMeta keywords", () => {
+  it("lists the keywords with their plain-keyboard spellings", () => {
+    expect(pageMeta({ title: "HTML", path: "/reference/html", keywords: ["Sayt jaratıw"] }).keywords).toEqual(["Sayt jaratıw", "Sayt jaratiw"]);
+    expect(pageMeta({ title: "HTML", path: "/reference/html" })).not.toHaveProperty("keywords");
+  });
+
+  it("puts keywords into the article structured data", () => {
+    expect(articleLd({ type: "TechArticle", title: "a", path: "/a", keywords: ["HTML qollanba", "teg"] }).keywords).toBe("HTML qollanba, teg");
   });
 });

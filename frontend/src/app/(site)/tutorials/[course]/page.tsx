@@ -13,7 +13,7 @@ type Props = { params: Promise<{ course: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = await api.course((await params).course);
-  return course ? pageMeta({ title: course.title, description: course.description, path: paths.course(course.slug), image: course.cover_url }) : {};
+  return course ? pageMeta({ title: course.title, description: course.description, path: paths.course(course.slug), image: course.cover_url, keywords: course.keywords }) : {};
 }
 
 export default async function CoursePage({ params }: Props) {

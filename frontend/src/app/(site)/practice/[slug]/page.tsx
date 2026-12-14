@@ -1,4 +1,5 @@
 import { ContribRefs, ContributorsList } from "@/components/content/Contributors";
+import { KeywordTags } from "@/components/content/KeywordTags";
 import { marksFor } from "@/lib/contributors";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -17,7 +18,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const task = await api.task((await params).slug);
-  return task ? pageMeta({ title: task.title, path: paths.task(task.slug), type: "article", authors: task.authors }) : {};
+  return task ? pageMeta({ title: task.title, path: paths.task(task.slug), type: "article", authors: task.authors, keywords: task.keywords }) : {};
 }
 
 export default async function TaskPage({ params }: Props) {
@@ -41,6 +42,7 @@ export default async function TaskPage({ params }: Props) {
           <div className="mt-4"><ContentRenderer html={task.solution_html} /></div>
         </details>
       )}
+      <KeywordTags keywords={task.keywords} />
       <ContributorsList contributors={task.contributors} />
       <SuggestEditLink type="tasks" id={task.id} />
     </article>

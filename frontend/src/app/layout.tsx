@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import { connection } from "next/server";
 import { t } from "@/lib/i18n/kaa";
+import { keywordVariants } from "@/lib/keywords";
 import { safeSettings } from "@/lib/server";
 import "./globals.css";
 
@@ -16,7 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     // Nisbiy manzillar (canonical, og:url, muallif havolasi) to'liq URL'ga aylanadi.
     metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
-    title: { default: `${t.site.name} — ${t.home.eyebrow}`, template: `%s — ${t.site.name}` },
+    // Bosh sahifa sarlavhasi va kalit so'zlari admin → Sazlawlar'dan (bo'lmasa — standart).
+    title: { default: settings?.seo_title || `${t.site.name} — ${t.home.seoTitle}`, template: `%s — ${t.site.name}` },
+    ...(settings?.seo_keywords?.length ? { keywords: keywordVariants(settings.seo_keywords) } : {}),
     description,
     applicationName: t.site.name,
     openGraph: { siteName: t.site.name, locale: "kaa", type: "website", title: t.site.name, description },

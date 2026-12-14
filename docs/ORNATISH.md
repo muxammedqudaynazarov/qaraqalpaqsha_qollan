@@ -239,6 +239,14 @@ Cloudflare'da **Security → Bots** bo'limida qidiruv robotlari bloklanmaganini 
 ruxsat etilgan bo'lishi kerak). Indekslash odatda bir necha kundan bir necha haftagacha davom etadi; muallif
 ismi bo'yicha natijalar muallif sahifasi (`/authors/...`) indekslangandan keyin chiqadi.
 
+### Kalit so'zlar (gilt sózler)
+
+- **Bosh sahifa:** admin → Sazlawlar → "Bas bettiń atı" (Google/Yandex natijasidagi sarlavha) va "Saytqa tiyisli gilt sózler".
+- **Har bir material, til va kurs:** tahrirlash formasining oxirida "Gilt sózler" maydoni (Enter yoki vergul bilan qo'shiladi).
+- Kalit so'zlar `<meta name="keywords">` ga (ı→i kabi oddiy klaviatura shakli bilan), JSON-LD'ga va sahifa oxiridagi
+  ko'rinadigan "Gilt sózler" blokiga tushadi. Google meta keywords'ni hisobga olmaydi — eng muhimi so'zlarning
+  sarlavha, matn va havolalarda bo'lishi hamda boshqa saytlardan havolalar.
+
 ## 12. Zaxira nusxa (backup)
 
 Har kuni 03:30 da bazani saqlash, 14 kundan eskilarini o'chirish:

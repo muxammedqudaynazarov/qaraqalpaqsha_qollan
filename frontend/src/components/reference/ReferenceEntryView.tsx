@@ -1,4 +1,5 @@
 import { ContribRefs, ContributorsList } from "@/components/content/Contributors";
+import { KeywordTags } from "@/components/content/KeywordTags";
 import { marksFor } from "@/lib/contributors";
 import Link from "next/link";
 import { AuthorLine } from "@/components/AuthorLine";
@@ -38,7 +39,7 @@ export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEnt
 
   return (
     <>
-      <JsonLd data={articleLd({ type: "TechArticle", title: parent ? `${parent.title} ${entry.title}` : entry.title, description: entry.summary, path: parent ? paths.referenceAttribute(lang, parent.slug, entry.slug) : paths.referenceEntry(lang, entry.slug), authors: entry.authors })} />
+      <JsonLd data={articleLd({ type: "TechArticle", title: parent ? `${parent.title} ${entry.title}` : entry.title, description: entry.summary, path: parent ? paths.referenceAttribute(lang, parent.slug, entry.slug) : paths.referenceEntry(lang, entry.slug), authors: entry.authors, keywords: entry.keywords })} />
       <div className={`${container} flex flex-col gap-8 py-10 lg:flex-row lg:items-start lg:gap-10`}>
         <ReferenceSidebar index={index} current={parent ? { entry: parent.slug, attribute: entry.slug } : { entry: entry.slug }} />
         <article className="min-w-0 flex-1">
@@ -89,6 +90,7 @@ export async function ReferenceEntryView({ entry, index }: { entry: ReferenceEnt
               ))}
             </section>
           )}
+          <KeywordTags keywords={entry.keywords} />
           <ContributorsList contributors={entry.contributors} />
           <SuggestEditLink type="reference-entries" id={entry.id} />
         </article>

@@ -3,6 +3,7 @@
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import TextField from "@mui/material/TextField";
+import { KeywordsInput } from "./KeywordsInput";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FieldSpec } from "@/lib/admin/contentTypes";
@@ -40,6 +41,11 @@ export function FieldInput({ spec, value, onChange, error, disabled }: {
       return (
         <TextField id={id} label={label} type="number" disabled={disabled} value={value === null || value === undefined ? "" : String(value)}
           onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} error={!!error} helperText={error} sx={{ maxWidth: 200 }} />
+      );
+    case "keywords":
+      return (
+        <KeywordsInput id={id} label={label} value={Array.isArray(value) ? (value as string[]) : []} onChange={onChange}
+          error={error} hint={spec.hint} disabled={disabled} />
       );
     case "difficulty":
       return (

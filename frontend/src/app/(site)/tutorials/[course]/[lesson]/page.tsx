@@ -1,4 +1,5 @@
 import { ContribRefs, ContributorsList } from "@/components/content/Contributors";
+import { KeywordTags } from "@/components/content/KeywordTags";
 import { marksFor } from "@/lib/contributors";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -22,7 +23,7 @@ type Props = { params: Promise<{ course: string; lesson: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { course, lesson } = await params;
   const data = await api.lesson(course, lesson);
-  return data ? pageMeta({ title: `${data.title} · ${data.course.title}`, description: data.summary, path: paths.lesson(course, lesson), type: "article", publishedTime: data.published_at, authors: data.authors }) : {};
+  return data ? pageMeta({ title: `${data.title} — ${data.course.title}`, description: data.summary, path: paths.lesson(course, lesson), type: "article", publishedTime: data.published_at, authors: data.authors, keywords: data.keywords }) : {};
 }
 
 export default async function LessonPage({ params }: Props) {
@@ -37,7 +38,7 @@ export default async function LessonPage({ params }: Props) {
 
   return (
     <>
-      <JsonLd data={articleLd({ type: "TechArticle", title: lesson.title, description: lesson.summary, path: paths.lesson(courseSlug, lessonSlug), publishedTime: lesson.published_at, authors: lesson.authors })} />
+      <JsonLd data={articleLd({ type: "TechArticle", title: lesson.title, description: lesson.summary, path: paths.lesson(courseSlug, lessonSlug), publishedTime: lesson.published_at, authors: lesson.authors, keywords: lesson.keywords })} />
       <div className="bg-ink text-white">
         <div className={`${container} flex flex-wrap items-center justify-between gap-4 py-4`}>
           <div className="flex items-center gap-3">
@@ -75,6 +76,7 @@ export default async function LessonPage({ params }: Props) {
           <h1 className="mt-1 text-4xl font-extrabold leading-tight tracking-tight">{lesson.title}<ContribRefs numbers={marks.title} /></h1>
           <div className="mt-3"><AuthorLine authors={lesson.authors} /></div>
           <div className="mt-6"><ContentRenderer html={lesson.body_html} marks={marks.headings} /></div>
+          <KeywordTags keywords={lesson.keywords} />
           <ContributorsList contributors={lesson.contributors} />
           <SuggestEditLink type="lessons" id={lesson.id} />
           <PrevNext prev={nav(lesson.prev, t.content.prev)} next={nav(lesson.next, t.content.next)} />

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { t } from "./i18n/kaa";
+import { keywordVariants } from "./keywords";
 import { paths } from "./paths";
 import type { AuthorRef } from "./types";
 
@@ -17,16 +18,20 @@ type PageMeta = {
   publishedTime?: string | null;
   authors?: AuthorRef[];
   image?: string | null;
+  /** Admin kiritgan kalit so'zlar (`<meta name="keywords">`, oddiy klaviatura shakli bilan). */
+  keywords?: string[];
 };
 
-/** Qidiruv tizimlari uchun sahifa metadatasi: canonical, Open Graph, Twitter, mualliflar. */
-export function pageMeta({ title, description, path, type = "website", publishedTime, authors, image }: PageMeta): Metadata {
+/** Qidiruv tizimlari uchun sahifa metadatasi: canonical, Open Graph, Twitter, mualliflar, kalit so'zlar. */
+export function pageMeta({ title, description, path, type = "website", publishedTime, authors, image, keywords }: PageMeta): Metadata {
   const desc = description?.trim() || t.site.tagline;
   const images = image ? [{ url: image }] : undefined;
+  const words = keywordVariants(keywords);
 
   return {
     title,
     description: desc,
+    ...(words.length ? { keywords: words } : {}),
     alternates: { canonical: path },
     authors: authorsMeta(authors),
     openGraph: {
@@ -83,9 +88,9 @@ export function profileLd(a: AuthorRef & { bio?: string | null; links?: Partial<
 }
 
 /** Material: yangilik (NewsArticle), dars va qollanba (TechArticle). */
-export function articleLd({ type, title, description, path, publishedTime, authors, image }: {
+export function articleLd({ type, title, description, path, publishedTime, authors, image, keywords }: {
   type: "NewsArticle" | "TechArticle" | "Article"; title: string; description?: string | null; path: string;
-  publishedTime?: string | null; authors?: AuthorRef[]; image?: string | null;
+  publishedTime?: string | null; authors?: AuthorRef[]; image?: string | null; keywords?: string[];
 }) {
   return {
     "@type": type,
@@ -96,6 +101,7 @@ export function articleLd({ type, title, description, path, publishedTime, autho
     inLanguage: "kaa",
     ...(publishedTime ? { datePublished: publishedTime } : {}),
     ...(image ? { image } : {}),
+    ...(keywords?.length ? { keywords: keywords.join(", ") } : {}),
     ...(authors?.length ? { author: authors.map(personLd) } : {}),
     publisher: publisherLd(),
   };

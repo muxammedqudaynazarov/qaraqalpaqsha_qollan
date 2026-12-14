@@ -3,12 +3,12 @@ import { CONTENT_TYPES, type ContentTypeKey } from "./contentTypes";
 
 // Backend ContentType::fields() bilan bir xil (related_ids — keyingi bosqichda).
 const BACKEND_FIELDS: Record<ContentTypeKey, string[]> = {
-  lessons: ["course_id", "position", "summary", "body_html"],
-  "reference-entries": ["group_id", "parent_id", "summary", "syntax", "body_html", "browser_support"],
-  articles: ["excerpt", "body_html", "cover_media_id", "language_ids"],
-  recipes: ["language_id", "body_html"],
-  tasks: ["language_id", "difficulty", "body_html", "solution_html"],
-  pages: ["body_html"],
+  lessons: ["course_id", "position", "summary", "body_html", "keywords"],
+  "reference-entries": ["group_id", "parent_id", "summary", "syntax", "body_html", "browser_support", "keywords"],
+  articles: ["excerpt", "body_html", "cover_media_id", "language_ids", "keywords"],
+  recipes: ["language_id", "body_html", "keywords"],
+  tasks: ["language_id", "difficulty", "body_html", "solution_html", "keywords"],
+  pages: ["body_html", "keywords"],
 };
 
 describe("content types", () => {

@@ -15,6 +15,7 @@ import Typography from "@mui/material/Typography";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProviders";
+import { KeywordsInput } from "@/components/admin/content/KeywordsInput";
 import { Notice, PageHeader } from "@/components/admin/ui";
 import { AdminApiError } from "@/lib/admin/client";
 import { useMe } from "@/lib/admin/hooks";
@@ -27,6 +28,8 @@ type SettingsData = {
   registration_open: boolean;
   google_site_verification: string | null;
   yandex_verification: string | null;
+  seo_title?: string | null;
+  seo_keywords?: string[];
 };
 
 const s = t.admin.settingsPage;
@@ -91,6 +94,11 @@ function SettingsForm({ initial, save }: { initial: SettingsData; save: (data: S
         </CardContent></Card>
         <Card><CardContent>
           <Stack spacing={2.5}>
+            <TextField id="set-seo-title" label={s.seoTitle} value={form.seo_title ?? ""} slotProps={{ htmlInput: { maxLength: 70 } }}
+              onChange={(e) => setForm({ ...form, seo_title: e.target.value || null })}
+              error={!!error?.field("seo_title")} helperText={error?.field("seo_title") ?? s.seoTitleHint} />
+            <KeywordsInput id="set-seo-keywords" label={s.seoKeywords} value={form.seo_keywords ?? []} max={30}
+              onChange={(seo_keywords) => setForm({ ...form, seo_keywords })} error={error?.field("seo_keywords")} hint={t.admin.fields.keywordsHint} />
             <TextField id="set-google" label={s.google} value={form.google_site_verification ?? ""} slotProps={mono}
               onChange={(e) => setForm({ ...form, google_site_verification: e.target.value.trim() || null })}
               error={!!error?.field("google_site_verification")} helperText={error?.field("google_site_verification") ?? s.verificationHint} />

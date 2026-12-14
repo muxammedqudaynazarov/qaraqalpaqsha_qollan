@@ -12,8 +12,14 @@ import { pageMeta } from "@/lib/seo";
 type Props = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const index = await api.reference((await params).lang);
-  return index ? pageMeta({ title: t.reference.title(index.language.name), path: paths.referenceIndex(index.language.slug) }) : {};
+  const lang = (await params).lang;
+  const [index, language] = await Promise.all([api.reference(lang), api.language(lang)]);
+  return index ? pageMeta({
+    title: t.reference.title(index.language.name),
+    description: t.reference.metaDescription(index.language.name),
+    path: paths.referenceIndex(index.language.slug),
+    keywords: language?.keywords,
+  }) : {};
 }
 
 export default async function ReferenceIndexPage({ params }: Props) {
