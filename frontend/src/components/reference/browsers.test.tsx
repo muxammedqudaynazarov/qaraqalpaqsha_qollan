@@ -14,8 +14,13 @@ describe("browser support", () => {
 
   it("reads versions and levels", () => {
     expect(supportCell("1.0+")).toEqual({ kind: "yes", text: "1.0+" });
-    expect(supportCell("12")).toEqual({ kind: "yes", text: "12" });
-    expect(supportCell("full")).toEqual({ kind: "yes", text: t.reference.support.full });
+    expect(supportCell("partial")).toEqual({ kind: "partial", text: t.reference.support.partial });
+  });
+
+  it("shows the lowest supported version with a plus, and 1.0+ when no version is given", () => {
+    expect(supportCell("12")).toEqual({ kind: "yes", text: "12+" });
+    expect(supportCell("10.50")).toEqual({ kind: "yes", text: "10.50+" });
+    expect(supportCell("full")).toEqual({ kind: "yes", text: "1.0+" });
     expect(supportCell("partial")).toEqual({ kind: "partial", text: t.reference.support.partial });
     expect(supportCell("none")).toEqual({ kind: "no", text: t.reference.support.none });
   });

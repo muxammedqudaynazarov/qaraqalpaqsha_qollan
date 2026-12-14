@@ -7,7 +7,7 @@ import { KeywordsInput } from "./KeywordsInput";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FieldSpec } from "@/lib/admin/contentTypes";
-import { BROWSERS } from "@/lib/browsers";
+import { BROWSERS, withPlus } from "@/lib/browsers";
 import { labelOf, query, useStructure } from "@/lib/admin/queries";
 import type { ContentItem, One, Page } from "@/lib/admin/types";
 import { t } from "@/lib/i18n/kaa";
@@ -153,7 +153,10 @@ function BrowserSupport({ label, value, onChange, disabled }: { label: string; v
               </select>
               {status === "yes" && (
                 <input aria-label={`${b.name}: ${f.version}`} disabled={disabled} placeholder="1.0+" value={v === "full" ? "" : v}
-                  onChange={(e) => set(b.key, e.target.value.trim() || "full")} className="h-9 w-24 rounded-md border border-line bg-white px-2 font-mono" />
+                  onChange={(e) => set(b.key, e.target.value.trim() || "full")}
+                  // "10.50" → "10.50+" (backend ham shunday saqlaydi).
+                  onBlur={() => { if (v && v !== "full" && withPlus(v) !== v) set(b.key, withPlus(v)); }}
+                  className="h-9 w-24 rounded-md border border-line bg-white px-2 font-mono" />
               )}
             </div>
           );

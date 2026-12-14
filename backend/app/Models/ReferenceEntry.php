@@ -31,6 +31,13 @@ class ReferenceEntry extends Model
             } elseif ($entry->group_id && ! $entry->language_id) {
                 $entry->language_id = ReferenceGroup::whereKey($entry->group_id)->value('language_id');
             }
+            // Eng past qo'llab-quvvatlanadigan versiya: "10.50" → "10.50+" (darajalar — full/partial/none — o'zgarmaydi).
+            if (is_array($entry->browser_support)) {
+                $entry->browser_support = array_map(
+                    fn ($v) => is_string($v) && preg_match('/^\d{1,3}(\.\d{1,3}){0,2}$/', $v) ? "{$v}+" : $v,
+                    $entry->browser_support,
+                );
+            }
         });
     }
 
