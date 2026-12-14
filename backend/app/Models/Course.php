@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\KeywordList;
 use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +16,7 @@ class Course extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['is_published' => 'boolean'];
+    protected $casts = ['is_published' => 'boolean', 'keywords' => KeywordList::class];
 
     /** Admin panel muqovani oldindan ko'rsatishi uchun. */
     protected $appends = ['cover_url'];

@@ -15,6 +15,7 @@ class ArticleResource extends JsonResource
         return [
             'id' => $this->id,
             'slug' => $this->slug,
+            'keywords' => $this->keywords ?? [],
             'title' => $this->title,
             'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),
             'contributors' => $this->whenLoaded('contributions', fn () => Contributors::present($this->contributions)),

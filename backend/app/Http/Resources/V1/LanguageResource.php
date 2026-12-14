@@ -13,6 +13,7 @@ class LanguageResource extends JsonResource
     {
         return [
             'slug' => $this->slug,
+            'keywords' => $this->keywords ?? [],
             'name' => $this->name,
             'short_description' => $this->short_description,
             'category_label' => $this->category_label,

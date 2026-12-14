@@ -22,6 +22,7 @@ class LessonResource extends JsonResource
         return [
             'id' => $this->id,
             'slug' => $this->slug,
+            'keywords' => $this->keywords ?? [],
             'position' => $this->position,
             'title' => $this->title,
             'authors' => $this->whenLoaded('authors', fn () => AuthorResource::refs($this->authors)),

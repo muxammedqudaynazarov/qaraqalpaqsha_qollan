@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\KeywordList;
 use App\Enums\Difficulty;
 use App\Models\Concerns\HasAuthors;
 use App\Models\Concerns\HasContentStatus;
@@ -16,7 +17,7 @@ class Task extends Model
 
     protected $guarded = ['id', 'search_text'];
 
-    protected $casts = ['difficulty' => Difficulty::class];
+    protected $casts = ['difficulty' => Difficulty::class, 'keywords' => KeywordList::class];
 
     public function searchableText(): array
     {

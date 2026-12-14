@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\KeywordList;
 use App\Models\Concerns\HasAuthors;
 use App\Models\Concerns\HasContentStatus;
 use App\Models\Concerns\HasContributions;
@@ -15,6 +16,8 @@ class Article extends Model
     use HasAuthors, HasContentStatus, HasContributions, HasFactory;
 
     protected $guarded = ['id', 'search_text'];
+
+    protected $casts = ['keywords' => KeywordList::class];
 
     public function searchableText(): array
     {

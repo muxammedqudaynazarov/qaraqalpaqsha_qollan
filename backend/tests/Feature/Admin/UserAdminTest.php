@@ -87,7 +87,7 @@ describe('users list', function () {
         User::factory()->create(['name' => 'Spam Bot', 'email' => 'spam@bot.test', 'role' => Role::Volunteer, 'is_active' => false]);
         User::factory()->create(['name' => 'Aqılbek', 'email' => 'aqilbek@qollan.uz', 'role' => Role::Volunteer]);
 
-        $this->actingAs($this->admin)->getJson('/api/admin/users?q=bot')->assertOk()
+        $this->actingAs($this->admin)->getJson('/api/admin/users?q=spam%40bot')->assertOk()
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.email', 'spam@bot.test')
             ->assertJsonPath('meta.total', 1);
         $this->actingAs($this->admin)->getJson('/api/admin/users?q=QOLLAN')->assertJsonPath('data.0.email', 'aqilbek@qollan.uz');

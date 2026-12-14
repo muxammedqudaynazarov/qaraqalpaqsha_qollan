@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\Recipe;
 use App\Models\ReferenceEntry;
 use App\Models\Task;
+use App\Support\Keywords;
 use App\Support\PublicContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -76,12 +77,12 @@ enum ContentType: string
     public function fields(): array
     {
         return match ($this) {
-            self::Lessons => ['course_id', 'position', 'summary', 'body_html'],
-            self::ReferenceEntries => ['group_id', 'parent_id', 'summary', 'syntax', 'body_html', 'browser_support'],
-            self::Articles => ['excerpt', 'body_html', 'cover_media_id'],
-            self::Recipes => ['language_id', 'body_html'],
-            self::Tasks => ['language_id', 'difficulty', 'body_html', 'solution_html'],
-            self::Pages => ['body_html'],
+            self::Lessons => ['course_id', 'position', 'summary', 'body_html', 'keywords'],
+            self::ReferenceEntries => ['group_id', 'parent_id', 'summary', 'syntax', 'body_html', 'browser_support', 'keywords'],
+            self::Articles => ['excerpt', 'body_html', 'cover_media_id', 'keywords'],
+            self::Recipes => ['language_id', 'body_html', 'keywords'],
+            self::Tasks => ['language_id', 'difficulty', 'body_html', 'solution_html', 'keywords'],
+            self::Pages => ['body_html', 'keywords'],
         };
     }
 
@@ -143,7 +144,7 @@ enum ContentType: string
             'authors.*.name' => ['required_without:authors.*.id', 'nullable', 'string', 'min:2', 'max:120'],
         ] : [];
 
-        return $common + $authors + match ($this) {
+        return $common + $authors + Keywords::rules() + match ($this) {
             self::Lessons => [
                 'course_id' => [$required, 'integer', 'exists:courses,id'],
                 'position' => ['nullable', 'integer', 'min:0', 'max:10000'],

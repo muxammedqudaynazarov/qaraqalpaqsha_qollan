@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Language;
+use App\Support\Keywords;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 
@@ -30,6 +31,7 @@ class LanguageController extends StructureController
             'sample_snippet' => ['nullable', 'string', 'max:200'],
             'sort_order' => ['nullable', 'integer'],
             'is_published' => ['sometimes', 'boolean'],
+            ...Keywords::rules(),
         ];
     }
 }

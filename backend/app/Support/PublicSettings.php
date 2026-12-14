@@ -18,6 +18,8 @@ final class PublicSettings
             'popular_searches' => Setting::get('popular_searches', []),
             'google_site_verification' => Setting::get('google_site_verification'),
             'yandex_verification' => Setting::get('yandex_verification'),
+            'seo_title' => Setting::get('seo_title'),
+            'seo_keywords' => Setting::get('seo_keywords', []),
         ];
     }
 }

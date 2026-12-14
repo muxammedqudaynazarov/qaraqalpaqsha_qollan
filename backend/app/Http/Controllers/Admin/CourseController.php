@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Course;
+use App\Support\Keywords;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -38,6 +39,7 @@ class CourseController extends StructureController
             'cover_media_id' => ['nullable', 'integer', 'exists:media,id'],
             'sort_order' => ['nullable', 'integer'],
             'is_published' => ['sometimes', 'boolean'],
+            ...Keywords::rules(),
         ];
     }
 }

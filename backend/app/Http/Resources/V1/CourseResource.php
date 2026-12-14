@@ -13,6 +13,7 @@ class CourseResource extends JsonResource
     {
         return [
             'slug' => $this->slug,
+            'keywords' => $this->keywords ?? [],
             'title' => $this->title,
             'description' => $this->description,
             'level' => $this->level,

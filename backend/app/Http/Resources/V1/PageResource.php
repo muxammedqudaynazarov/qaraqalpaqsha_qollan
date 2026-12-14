@@ -11,6 +11,6 @@ class PageResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        return ['slug' => $this->slug, 'title' => $this->title, 'body_html' => $this->body_html];
+        return ['slug' => $this->slug, 'title' => $this->title, 'body_html' => $this->body_html, 'keywords' => $this->keywords ?? []];
     }
 }
