@@ -24,6 +24,7 @@ class AuthorResource extends JsonResource
     public function toArray(Request $request): array
     {
         return self::ref($this->resource) + [
+            'headline' => $this->headline,
             'bio' => $this->bio,
             'published_count' => (int) $this->published_count,
         ];

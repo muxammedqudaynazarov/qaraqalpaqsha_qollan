@@ -9,6 +9,7 @@ use App\Models\EditSuggestion;
 use App\Models\Media;
 use App\Models\Revision;
 use App\Models\User;
+use App\Support\AuthorProfile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -42,17 +43,44 @@ class AccountMerger
             if ($userId !== null) {
                 $from->forceFill(['user_id' => null])->saveQuietly(); // unique(user_id)
             }
-            $into->forceFill([
+            $filled = [];
+            foreach ([...AuthorProfile::TEXT_FIELDS, ...AuthorProfile::LIST_FIELDS, 'bio', 'avatar_url', 'avatar_media_id', 'cover_media_id'] as $field) {
+                $filled[$field] = filled($into->{$field}) ? $into->{$field} : $from->{$field};
+            }
+            $into->forceFill($filled + [
                 'user_id' => $into->user_id ?? $userId,
-                'bio' => $into->bio ?: $from->bio,
-                'avatar_url' => $into->avatar_url ?: $from->avatar_url,
-                'avatar_media_id' => $into->avatar_media_id ?? $from->avatar_media_id,
-                'links' => array_filter(($into->links ?? []) + ($from->links ?? [])),
+                'links' => array_filter(($into->links ?? []) + ($from->links ?? [])) ?: null,
             ])->save();
             $from->delete();
 
             return $into->fresh();
         });
+    }
+
+    /**
+     * Avtorni akkauntga bog'laydi: foydalanuvchining o'z (avtomatik) profili bo'lsa, u materiallari va
+     * to'ldirilgan maydonlari bilan shu avtorga birlashtiriladi. `null` — akkauntdan ajratadi.
+     */
+    public function linkAuthor(Author $author, ?User $user): Author
+    {
+        if ($user === null) {
+            $author->forceFill(['user_id' => null])->save();
+
+            return $author;
+        }
+        if ((int) $author->user_id === (int) $user->id) {
+            return $author;
+        }
+        if ($author->user_id !== null) {
+            throw ValidationException::withMessages(['user_id' => 'Bul avtor basqa hisapqa baylanǵan: aldın onı ajıratıń.']);
+        }
+        $own = Author::where('user_id', $user->id)->first();
+        if ($own) {
+            return $this->mergeAuthors($own, $author);
+        }
+        $author->forceFill(['user_id' => $user->id])->save();
+
+        return $author;
     }
 
     /** $from hisobidagi hamma narsa $into ga o'tadi: kirish usullari, materiallar, takliflar, tarix, rasmlar, avtorlik. */

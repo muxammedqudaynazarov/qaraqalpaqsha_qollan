@@ -1,3 +1,5 @@
+import type { AuthorProfile } from "@/lib/authorProfile";
+
 /** Laravel `/api/admin` javoblarining shakllari. */
 export type Role = "admin" | "editor" | "volunteer";
 export type ContentStatus = "draft" | "in_review" | "published";
@@ -23,15 +25,20 @@ export type One<T> = { data: T };
 
 export type AuthConfig = { registration_open: boolean; providers: string[]; turnstile_site_key: string | null };
 
-export type AuthorItem = {
+export type AuthorItem = Omit<AuthorProfile, "name"> & {
   id: number;
   slug: string;
   name: string;
   bio: string | null;
   avatar_url: string | null;
   avatar_media_id: number | null;
-  links: Partial<Record<"website" | "github" | "telegram", string>>;
+  cover_url: string | null;
+  cover_media_id: number | null;
   user_id: number | null;
+  /** Bitta avtor javobida: ochiq saytdagi faktlar (tayyor matn oldindan ko'rinishi uchun). */
+  public_stats?: { published_count: number; topics: string[]; sample: string[] };
+  /** Faqat admin ko'radi. */
+  user?: { id: number; name: string; email: string };
 };
 
 /** Kontentdagi muallif: mavjud profil (`id` bilan) yoki qo'lda yozilgan yangi nom (`id` siz). */

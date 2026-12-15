@@ -94,15 +94,19 @@ describe("author page metadata", () => {
   it("is titled with the author's name and describes their materials", async () => {
     vi.doMock("@/lib/api", () => ({
       api: { author: async () => ({ slug: "abilkasimov", name: "ABILKASÍMOV QUDAYBERGEN", avatar_url: null, bio: null, links: {}, published_count: 3,
+        headline: null, status: null, city: null, region: null, country: null, education: [], experience: [], skills: [], email: null, phone: null,
+        cover_url: null, topics: [], sample: ["HTML kirispe"], created_at: null, updated_at: null,
         articles: [], lessons: [{ slug: "l", title: "HTML kirispe", course: { slug: "c", title: "C" } }], reference_entries: [], recipes: [], tasks: [] }) },
     }));
     vi.resetModules();
     const page = await import("@/app/(site)/authors/[slug]/page");
     const meta = await page.generateMetadata({ params: Promise.resolve({ slug: "abilkasimov" }) });
 
-    expect(meta.title).toBe("ABILKASÍMOV QUDAYBERGEN");
-    expect(String(meta.description)).toContain("ABILKASÍMOV QUDAYBERGEN");
-    expect(String(meta.description)).toContain("3");
+    const { displayName } = await import("@/lib/display");
+    const name = displayName("ABILKASÍMOV QUDAYBERGEN");
+    expect(meta.title).toBe(name);
+    // Tavsif — anketadan tuzilgan tayyor matn.
+    expect(String(meta.description)).toBe(`${name} — QollanUZ saytında 3 material jazǵan avtor, olardıń arasında: HTML kirispe.`);
     expect(meta.alternates?.canonical).toBe("/authors/abilkasimov");
     expect(meta.openGraph).toMatchObject({ type: "profile" });
   });
@@ -123,6 +127,32 @@ describe("structured data builders", () => {
     expect(ld).toMatchObject({
       "@type": "ProfilePage",
       mainEntity: { "@type": "Person", name: "ABILKASÍMOV QUDAYBERGEN", url: "https://qollan.uz/authors/ali", description: "Mug'allim", image: "https://x/a.png", sameAs: ["https://github.com/ali"] },
+    });
+  });
+
+  it("describes a full author profile for search engines and AI", async () => {
+    const { profileLd } = await import("./seo");
+    const ld = profileLd({
+      slug: "kuanish", name: "Kuanish", avatar_url: null, bio: "Óz haqqımda",
+      headline: "Frontend programmist", status: "student", city: "Nókis", region: "Qaraqalpaqstan", country: "Ózbekstan",
+      education: [{ school: "QMU", field: "Informatika", start: 2023, end: null }, { school: "5-mektep", field: null, start: 2012, end: 2023 }],
+      experience: [{ org: "IT Park", role: "stajyor", start: 2025, end: null }],
+      skills: ["HTML", "CSS"], email: "k@example.com", phone: "+998 90 123 45 67",
+      links: { telegram: "https://t.me/k", website: "https://k.uz" },
+      published_count: 7, created_at: "2026-12-02T10:00:00+00:00", updated_at: "2026-12-15T10:00:00+00:00",
+    }, { summary: "Kuanish — Frontend programmist.", topics: ["HTML", "JavaScript"] });
+    expect(ld).toMatchObject({
+      "@type": "ProfilePage", dateCreated: "2026-12-02T10:00:00+00:00", dateModified: "2026-12-15T10:00:00+00:00",
+      mainEntity: {
+        "@type": "Person", name: "Kuanish", description: "Kuanish — Frontend programmist.", jobTitle: "Frontend programmist",
+        alumniOf: [{ "@type": "EducationalOrganization", name: "QMU" }, { "@type": "EducationalOrganization", name: "5-mektep" }],
+        affiliation: { "@type": "EducationalOrganization", name: "QMU" },
+        worksFor: { "@type": "Organization", name: "IT Park" },
+        homeLocation: { "@type": "Place", name: "Nókis, Qaraqalpaqstan, Ózbekstan", address: { "@type": "PostalAddress", addressLocality: "Nókis", addressRegion: "Qaraqalpaqstan", addressCountry: "Ózbekstan" } },
+        knowsAbout: ["HTML", "CSS", "JavaScript"],
+        sameAs: ["https://t.me/k", "https://k.uz"], email: "k@example.com", telephone: "+998 90 123 45 67",
+        agentInteractionStatistic: { "@type": "InteractionCounter", interactionType: "https://schema.org/WriteAction", userInteractionCount: 7 },
+      },
     });
   });
 

@@ -22,7 +22,7 @@ class Author extends Model
 
     protected function casts(): array
     {
-        return ['links' => 'array'];
+        return ['links' => 'array', 'education' => 'array', 'experience' => 'array', 'skills' => 'array'];
     }
 
     public static function forUser(User $user): self
@@ -44,6 +44,16 @@ class Author extends Model
     public function avatarMedia(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'avatar_media_id');
+    }
+
+    public function coverMedia(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'cover_media_id');
+    }
+
+    public function coverUrl(): ?string
+    {
+        return $this->coverMedia?->url();
     }
 
     /** Yuklangan rasm bo'lsa o'sha, aks holda Google/Yandex rasmi. */

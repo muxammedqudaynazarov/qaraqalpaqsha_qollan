@@ -65,6 +65,37 @@ final class PublicAuthors
         return self::counts()[$author->id] ?? 0;
     }
 
+    /**
+     * Tayyor matn (frontend authorSummary) uchun faktlar: nashr soni, materiallar tillari (ko'pidan boshlab)
+     * va bir nechta sarlavha. Ochiq sahifa ham, panel oldindan ko'rinishi ham shu bilan bir xil matn chiqaradi.
+     *
+     * @return array{published_count: int, topics: list<string>, sample: list<string>}
+     */
+    public static function summary(Author $author): array
+    {
+        $titles = [];
+        // Tillar tartibi: qollanba, maqolalar, retsept/topshiriqlar — keyin eng ko'p uchragani oldin (barqaror saralash).
+        $languages = ['reference-entries' => [], 'articles' => [], 'recipes' => [], 'tasks' => []];
+        foreach (['articles' => 'languages', 'lessons' => null, 'reference-entries' => 'language', 'recipes' => 'language', 'tasks' => 'language'] as $source => $relation) {
+            foreach (self::contentOf($author, $source)->with($relation ? [$relation] : [])->get() as $item) {
+                $titles[] = $item->title;
+                if ($relation === 'languages') {
+                    array_push($languages['articles'], ...$item->languages->pluck('name'));
+                } elseif ($relation) {
+                    $languages[$source][] = $item->language?->name;
+                }
+            }
+        }
+        $counts = array_count_values(array_filter(array_merge(...array_values($languages))));
+        arsort($counts);
+
+        return [
+            'published_count' => self::count($author),
+            'topics' => array_keys($counts),
+            'sample' => array_slice($titles, 0, 3),
+        ];
+    }
+
     /** Muallifning ko'rinadigan kontenti (`$source` — sources() kaliti). */
     public static function contentOf(Author $author, string $source): Builder
     {

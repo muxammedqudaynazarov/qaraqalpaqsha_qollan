@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { currentOf, placeOf, STATUS_LABELS, type AuthorProfile } from "./authorProfile";
 import { t } from "./i18n/kaa";
 import { keywordVariants } from "./keywords";
 import { paths } from "./paths";
@@ -74,15 +75,49 @@ export const websiteLd = () => ({
 });
 
 /** Muallif sahifasi: ProfilePage → Person (ism bo'yicha qidiruvda topilishi uchun). */
-export function profileLd(a: AuthorRef & { bio?: string | null; links?: Partial<Record<string, string>> }) {
+type ProfileLdInput = AuthorRef & { bio?: string | null; links?: Partial<Record<string, string>> }
+  & Partial<Omit<AuthorProfile, "name" | "links">> & { published_count?: number; created_at?: string | null; updated_at?: string | null };
+
+/**
+ * Avtor sahifasi: ProfilePage → Person (Google ProfilePage tavsiyalari). Faqat sahifada ko'rinadigan
+ * faktlar: kasbi, o'qish/ish joyi, yashash joyi, bilim sohalari, tarmoqlar, yozgan materiallar soni.
+ */
+export function profileLd(a: ProfileLdInput, extra: { summary?: string; topics?: string[] } = {}) {
   const sameAs = Object.values(a.links ?? {}).filter((u): u is string => Boolean(u));
+  const education = a.education ?? [];
+  const study = a.status === "student" || a.status === "pupil" ? currentOf(education) : undefined;
+  const work = currentOf(a.experience ?? []);
+  const place = placeOf({ city: a.city ?? null, region: a.region ?? null, country: a.country ?? null });
+  const knowsAbout = [...new Set([...(a.skills ?? []), ...(extra.topics ?? [])])];
+  const description = extra.summary || a.bio;
+  const jobTitle = a.headline || (a.status && a.status !== "other" ? STATUS_LABELS[a.status] : null);
+  const school = (name: string) => ({ "@type": "EducationalOrganization", name });
+
   return {
     "@type": "ProfilePage",
+    ...(a.created_at ? { dateCreated: a.created_at } : {}),
+    ...(a.updated_at ? { dateModified: a.updated_at } : {}),
     mainEntity: {
       ...personLd(a),
-      ...(a.bio ? { description: a.bio } : {}),
+      ...(description ? { description } : {}),
       ...(a.avatar_url ? { image: a.avatar_url } : {}),
+      ...(jobTitle ? { jobTitle } : {}),
+      ...(education.length ? { alumniOf: education.map((e) => school(e.school)) } : {}),
+      ...(study ? { affiliation: school(study.school) } : {}),
+      ...(work ? { worksFor: { "@type": "Organization", name: work.org } } : {}),
+      ...(place ? { homeLocation: { "@type": "Place", name: place, address: {
+        "@type": "PostalAddress",
+        ...(a.city ? { addressLocality: a.city } : {}),
+        ...(a.region ? { addressRegion: a.region } : {}),
+        ...(a.country ? { addressCountry: a.country } : {}),
+      } } } : {}),
+      ...(knowsAbout.length ? { knowsAbout } : {}),
       ...(sameAs.length ? { sameAs } : {}),
+      ...(a.email ? { email: a.email } : {}),
+      ...(a.phone ? { telephone: a.phone } : {}),
+      ...(a.published_count ? { agentInteractionStatistic: {
+        "@type": "InteractionCounter", interactionType: "https://schema.org/WriteAction", userInteractionCount: a.published_count,
+      } } : {}),
     },
   };
 }

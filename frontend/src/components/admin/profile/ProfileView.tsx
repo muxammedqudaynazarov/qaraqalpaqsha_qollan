@@ -1,7 +1,5 @@
 "use client";
 
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,9 +19,11 @@ export function ProfileView({ icons, params }: { icons: Partial<Record<string, s
   const author = useQuery({ queryKey: ["me", "author"], queryFn: () => client.get<One<AuthorItem>>("/me/author").then((r) => r.data) });
 
   async function save(values: AuthorValues) {
-    await client.put("/me/author", values);
-    await queryClient.invalidateQueries({ queryKey: ["me"] });
+    const res = await client.put<One<AuthorItem>>("/me/author", values);
+    queryClient.setQueryData(["me", "author"], res.data);
+    await queryClient.invalidateQueries({ queryKey: ["me"], predicate: (q) => q.queryKey[1] !== "author" });
     await queryClient.invalidateQueries({ queryKey: ["authors"] });
+    return res.data;
   }
 
   return (
@@ -31,13 +31,9 @@ export function ProfileView({ icons, params }: { icons: Partial<Record<string, s
       <PageHeader title={p.title} />
       <Grid container spacing={3} sx={{ alignItems: "flex-start" }}>
         <Grid size={{ xs: 12, lg: 7 }}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" component="h2">{p.authorCard}</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2.5 }}>{p.lead}</Typography>
-              {author.data && <AuthorForm key={author.data.id} author={author.data} withSlug={false} onSubmit={save} />}
-            </CardContent>
-          </Card>
+          <Typography variant="h6" component="h2">{p.authorCard}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>{p.lead}</Typography>
+          {author.data && <AuthorForm key={`${author.data.id}-${author.data.user_id}`} author={author.data} withSlug={false} onSubmit={save} />}
         </Grid>
         <Grid size={{ xs: 12, lg: 5 }}>
           <SignInMethods icons={icons} params={params} />

@@ -31,6 +31,7 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
             Route::post('users/{id}/reset-password', [Admin\UserController::class, 'resetPassword'])->whereNumber('id')->name('users.reset-password');
             Route::post('users/{id}/merge', [Admin\UserController::class, 'merge'])->whereNumber('id')->name('users.merge');
             Route::post('authors/{id}/merge', [Admin\AuthorController::class, 'merge'])->whereNumber('id')->name('authors.merge');
+            Route::put('authors/{id}/user', [Admin\AuthorController::class, 'linkUser'])->whereNumber('id')->name('authors.user');
 
             Route::apiResource('languages', Admin\LanguageController::class)->parameters(['languages' => 'id']);
             Route::apiResource('courses', Admin\CourseController::class)->parameters(['courses' => 'id']);

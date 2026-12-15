@@ -8,7 +8,6 @@ import OpenInNewOutlined from "@mui/icons-material/OpenInNewOutlined";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
@@ -26,6 +25,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AuthorAvatar } from "@/components/AuthorAvatar";
 import { useAdmin } from "@/components/admin/AdminProviders";
+import { AuthorEditor } from "@/components/admin/AuthorEditor";
 import { AuthorForm, type AuthorValues } from "@/components/admin/AuthorForm";
 import { MergeDialog } from "@/components/admin/MergeDialog";
 import { Notice, PageHeader, Pager } from "@/components/admin/ui";
@@ -45,19 +45,19 @@ export default function AuthorsPage() {
   const queryClient = useQueryClient();
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
-  const [editing, setEditing] = useState<AuthorItem | "new" | null>(null);
+  const [editing, setEditing] = useState<number | "new" | null>(null);
   const [merging, setMerging] = useState<AuthorItem | null>(null);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
   const authors = useAuthorsSearch(q, page, 30);
   const reviewer = isReviewer(me.data);
   const admin = isApprover(me.data);
-  const canEdit = (author: AuthorItem) => reviewer || author.user_id === me.data?.id;
+  // Bog'langan anketa — admin va egasi; tashqi avtor — muharrir ham.
+  const canEdit = (author: AuthorItem) => admin || (reviewer && author.user_id === null) || author.user_id === me.data?.id;
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["authors"] });
 
-  async function save(values: AuthorValues) {
-    if (editing === "new") await client.post("/authors", values);
-    else if (editing) await client.put(`/authors/${editing.id}`, values);
+  async function create(values: AuthorValues) {
+    await client.post("/authors", values);
     await refresh();
     setEditing(null);
   }
@@ -75,16 +75,15 @@ export default function AuthorsPage() {
   const searchAuthors = (term: string) => client.get<Page<AuthorItem>>(`/authors${query({ q: term, per_page: 10 })}`)
     .then((r) => r.data.map((x) => ({ id: x.id, label: displayName(x.name), secondary: x.user_id ? a.linked : a.external })));
 
-  if (editing) {
+  if (editing === "new") {
     return (
       <section>
-        <PageHeader title={editing === "new" ? `${a.title}: ${t.admin.create}` : displayName(editing.name)} />
-        <Card><CardContent>
-          <AuthorForm author={editing === "new" ? null : editing} withSlug={reviewer} onSubmit={save} onCancel={() => setEditing(null)} />
-        </CardContent></Card>
+        <PageHeader title={`${a.title}: ${t.admin.create}`} />
+        <Box sx={{ maxWidth: 1040 }}><AuthorForm author={null} withSlug={reviewer} onSubmit={create} onCancel={() => setEditing(null)} /></Box>
       </section>
     );
   }
+  if (editing !== null) return <AuthorEditor id={editing} admin={admin} reviewer={reviewer} onClose={() => setEditing(null)} />;
 
   return (
     <section>
@@ -108,7 +107,7 @@ export default function AuthorsPage() {
                       <AuthorAvatar name={author.name} url={author.avatar_url} size={36} />
                       <Box sx={{ minWidth: 0 }}>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>{displayName(author.name)}</Typography>
-                        {author.bio && <Typography variant="caption" color="text.secondary" noWrap component="p" sx={{ maxWidth: 420 }}>{author.bio}</Typography>}
+                        {(author.headline || author.bio) && <Typography variant="caption" color="text.secondary" noWrap component="p" sx={{ maxWidth: 420 }}>{author.headline || author.bio}</Typography>}
                       </Box>
                     </Stack>
                   </TableCell>
@@ -121,7 +120,7 @@ export default function AuthorsPage() {
                         <OpenInNewOutlined fontSize="small" />
                       </IconButton>
                     </Tooltip>
-                    {canEdit(author) && <Tooltip title={t.admin.edit}><IconButton aria-label={`${t.admin.edit}: ${author.name}`} onClick={() => setEditing(author)}><EditOutlined fontSize="small" /></IconButton></Tooltip>}
+                    {canEdit(author) && <Tooltip title={t.admin.edit}><IconButton aria-label={`${t.admin.edit}: ${author.name}`} onClick={() => setEditing(author.id)}><EditOutlined fontSize="small" /></IconButton></Tooltip>}
                     {admin && <Tooltip title={t.admin.merge.action}><IconButton aria-label={`${t.admin.merge.action}: ${author.name}`} onClick={() => setMerging(author)}><CallMergeOutlined fontSize="small" /></IconButton></Tooltip>}
                     {reviewer && !author.user_id && (
                       <Tooltip title={t.admin.delete}>

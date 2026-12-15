@@ -9,6 +9,7 @@ use App\Http\Resources\V1\LanguageResource;
 use App\Http\Resources\V1\RecipeResource;
 use App\Http\Resources\V1\TaskResource;
 use App\Models\Author;
+use App\Support\AuthorProfileFields;
 use App\Support\PublicAuthors;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class AuthorController extends Controller
 
     public function show(Request $request, string $slug): JsonResponse
     {
-        $author = Author::with('avatarMedia')->where('slug', $slug)->firstOrFail();
+        $author = Author::with(['avatarMedia', 'coverMedia'])->where('slug', $slug)->firstOrFail();
         $count = PublicAuthors::count($author);
         abort_if($count === 0, 404);
 
@@ -30,8 +31,12 @@ class AuthorController extends Controller
 
         return response()->json(['data' => AuthorResource::ref($author) + [
             'bio' => $author->bio,
+            ...AuthorProfileFields::of($author),
             'links' => (object) ($author->links ?? []),
             'published_count' => $count,
+            ...array_intersect_key(PublicAuthors::summary($author), ['topics' => 1, 'sample' => 1]),
+            'created_at' => $author->created_at?->toIso8601String(),
+            'updated_at' => $author->updated_at?->toIso8601String(),
             'articles' => ArticleResource::collection($content('articles', ['languages', 'cover', 'authors.avatarMedia']))->resolve($request),
             'lessons' => $content('lessons', ['course'])->map(fn ($l) => [
                 'slug' => $l->slug, 'title' => $l->title,

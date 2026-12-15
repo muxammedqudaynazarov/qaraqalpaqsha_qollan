@@ -1,3 +1,5 @@
+import type { AuthorProfile } from "./authorProfile";
+
 /** Laravel `/api/v1` javoblarining shakllari (backend API Resource'lari bilan bir xil). */
 export type LanguageRef = { slug: string; name: string };
 
@@ -23,12 +25,18 @@ export type Contributor = { n: number; name: string; slug: string | null; date: 
 /** Kontent muallifi (backend V1 AuthorResource::ref). */
 export type AuthorRef = { slug: string; name: string; avatar_url: string | null };
 
-export type AuthorSummary = AuthorRef & { bio: string | null; published_count: number };
+export type AuthorSummary = AuthorRef & { headline?: string | null; bio: string | null; published_count: number };
 
-export type AuthorDetail = AuthorRef & {
+/** Ochiq avtor sahifasi: anketa (lib/authorProfile) + materiallar. */
+export type AuthorDetail = AuthorRef & Omit<AuthorProfile, "name"> & {
   bio: string | null;
-  links: Partial<Record<"website" | "github" | "telegram", string>>;
+  cover_url: string | null;
   published_count: number;
+  /** Tayyor matn uchun (backend PublicAuthors::summary): materiallar tillari va bir nechta sarlavha. */
+  topics: string[];
+  sample: string[];
+  created_at: string | null;
+  updated_at: string | null;
   articles: Article[];
   lessons: { slug: string; title: string; course: { slug: string; title: string } }[];
   reference_entries: { slug: string; title: string; language: LanguageRef; parent: { slug: string; title: string } | null }[];

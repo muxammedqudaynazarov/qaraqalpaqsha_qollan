@@ -247,6 +247,21 @@ ismi bo'yicha natijalar muallif sahifasi (`/authors/...`) indekslangandan keyin 
   ko'rinadigan "Gilt sózler" blokiga tushadi. Google meta keywords'ni hisobga olmaydi — eng muhimi so'zlarning
   sarlavha, matn va havolalarda bo'lishi hamda boshqa saytlardan havolalar.
 
+### Avtor anketasi va AI uchun tayyor matn
+
+- **Kim to'ldiradi:** avtorning o'zi — admin panel → **Profil**; admin — **Avtorlar** → ✎. Akkauntga bog'langan
+  anketani faqat admin va egasi o'zgartiradi; akkauntsiz (tashqi) avtorni muharrir ham o'zgartiradi.
+- **Akkauntga bog'lash** (faqat admin): Avtorlar → ✎ → "Hisap" kartasi. Bog'langanda foydalanuvchining o'z
+  profili (materiallari bilan) shu avtorga qo'shiladi.
+- **Maydonlar:** qisqacha tanishtiruv, statusi (student, o'quvchi, o'qituvchi, dasturchi), o'qish va ish joylari
+  (yillari bilan), yashash joyi (faqat shahar/viloyat), bilim sohalari, ochiq e-pochta/telefon, ijtimoiy tarmoqlar
+  (`@username` ham bo'ladi — tizim havolaga aylantiradi), rasm va muqova.
+- **"Google hám AI ushın tayın tekst":** tizim anketadan faktlarga asoslangan paragraf tuzadi. U avtor sahifasida
+  ("Qısqasha maǵlıwmat"), `<meta name="description">` va JSON-LD (`ProfilePage` → `Person`: o'qish/ish joyi,
+  yashash joyi, bilim sohalari, tarmoqlar, materiallar soni) ichida bo'ladi. Google AI Overviews uchun alohida
+  talab yo'q — sahifa indekslangan bo'lishi yetarli; yangilangan sahifani Search Console'da qayta indekslashni so'rang.
+- Ochiq avtor sahifasi faqat kamida bitta materiali e'lon qilingan avtorda ochiladi.
+
 ## 12. Zaxira nusxa (backup)
 
 Har kuni 03:30 da bazani saqlash, 14 kundan eskilarini o'chirish:

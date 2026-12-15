@@ -11,7 +11,7 @@ export function AuthorCard({ author }: { author: AuthorSummary }) {
       <AuthorAvatar name={author.name} url={author.avatar_url} size={52} />
       <span className="min-w-0">
         <span className="block font-semibold leading-snug group-hover:text-accent">{displayName(author.name)}</span>
-        {author.bio && <span className="mt-0.5 block truncate text-sm text-muted">{author.bio}</span>}
+        {(author.headline || author.bio) && <span className="mt-0.5 block truncate text-sm text-muted">{author.headline || author.bio}</span>}
         <span className="mt-0.5 block text-sm text-subtle">{t.authors.materials(author.published_count)}</span>
       </span>
     </Link>
